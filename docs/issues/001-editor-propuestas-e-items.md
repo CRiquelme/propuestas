@@ -25,6 +25,7 @@ Entregar el flujo monousuario completo para crear, consultar, editar y eliminar 
 6. Una propuesta nueva recibe la tarifa base configurada. Al cambiar esa configuración, una propuesta existente conserva su tarifa; una propuesta nueva usa el nuevo valor.
 7. La lista muestra propuestas ordenadas por modificación más reciente. El borrado pide confirmación y, confirmado, desaparece de la lista y de la API.
 8. Los cambios se prueban primero con TDD. El issue incluye pruebas API/feature para persistencia y validación, pruebas de UI para edición/autoguardado y una prueba del cálculo visible por ítem.
+9. Un test e2e de Playwright recorre el flujo principal: crear una propuesta, completar y guardar un ítem, y verificar el costo tras el autoguardado. El test guarda una captura de pantalla como evidencia en `artifacts/e2e/issue-001-editor.png`.
 
 ## Casos de prueba de cálculo
 
