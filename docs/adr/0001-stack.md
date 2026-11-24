@@ -5,7 +5,7 @@
 
 ## Contexto
 
-La aplicación se construye como demostración de producto como proyecto de portafolio. Debe cubrir reglas de negocio tributarias, una interfaz editable y un entorno fácil de levantar y revisar. El stack está fijado por la decisión del proyecto.
+La aplicación es un proyecto de portafolio para mostrar el flujo de desarrollo con agentes. Debe cubrir reglas de negocio tributarias, una interfaz editable y un entorno fácil de levantar y revisar. El stack está fijado por la decisión del proyecto.
 
 ## Decisión
 
