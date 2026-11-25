@@ -52,7 +52,8 @@ test("el listado ordena por última modificación y abre otra propuesta desde la
   await page.getByLabel("Solicitante").fill("Solicitante segunda");
   const applicantSaveResponse = await applicantSave;
   expect(applicantSaveResponse.ok()).toBe(true);
-  await page.waitForTimeout(1100);
+  const proposalLinks = page.getByRole("navigation", { name: "Lista de propuestas" }).getByRole("link");
+  await expect(proposalLinks.nth(0)).toHaveText("Propuesta segunda");
 
   await page.getByRole("link", { name: "Propuesta primera" }).click();
   await expect(page.getByLabel("Título")).toHaveValue("Propuesta primera");
@@ -61,7 +62,6 @@ test("el listado ordena por última modificación y abre otra propuesta desde la
   const firstEditResponse = await firstEditSave;
   expect(firstEditResponse.ok()).toBe(true);
   expect(await responseTitle(firstEditResponse)).toBe("Propuesta primera editada");
-  const proposalLinks = page.getByRole("navigation", { name: "Lista de propuestas" }).getByRole("link");
   await expect(proposalLinks.nth(0)).toHaveText("Propuesta primera editada");
 
   await page.getByRole("navigation", { name: "Lista de propuestas" }).locator('a[href="/proposals/' + secondProposalId + '"]').click();
@@ -73,7 +73,13 @@ test("el listado ordena por última modificación y abre otra propuesta desde la
   await expect(page.getByLabel("Título")).toHaveValue("Propuesta segunda");
   await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
   await expect(page.getByLabel("Solicitante")).toHaveValue("Solicitante segunda");
-  await page.screenshot({ path: "../evidence/issue-2.png", fullPage: true });
+  await expect(page.getByRole("columnheader", { name: "Trabajo" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Horas" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Valor hora" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Costo" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Quitar" })).toBeVisible();
+  await expect(page.getByText("Total", { exact: true })).toBeVisible();
+  await page.screenshot({ path: "../evidence/refactor-frontend-1.png", fullPage: true });
 });
 
 test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el borrado", async ({ page }) => {
@@ -97,9 +103,11 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
   await expect(page.locator('div[role="status"]')).toContainText("Error");
   await expect(page.getByLabel("Valor hora").nth(0)).toHaveValue("");
   await page.getByLabel("Valor hora").nth(0).fill("25000");
+  await expect(workInputs.nth(0)).toHaveValue("Consultoría");
+  await expect(page.getByLabel("Horas").nth(0)).toHaveValue("2");
   await workInputs.nth(1).fill("Borrador incompleto");
 
-  await expect(page.getByText("$50.000").first()).toBeVisible();
+  await expect(page.getByRole("table").getByText(/50\.000/).first()).toBeVisible();
   await expect(page.getByText("Guardado")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Título")).toHaveValue("Cotización de identidad");
@@ -109,7 +117,7 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
   await expect(page.getByLabel("Descripción")).toHaveValue("Diseño de marca");
   await expect(page.getByLabel("Trabajo").nth(0)).toHaveValue("Consultoría");
   await expect(page.getByLabel("Trabajo").nth(1)).toHaveValue("Borrador incompleto");
-  await expect(page.getByText("$50.000").first()).toBeVisible();
+  await expect(page.getByRole("table").getByText(/50\.000/).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Quitar ítem" }).nth(1).click();
   await expect(page.getByLabel("Trabajo")).toHaveCount(1);

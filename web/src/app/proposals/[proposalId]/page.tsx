@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { ProposalEditor } from "@/features/proposals/proposal-editor";
-import type { ApiResponse, Proposal } from "@/features/proposals/proposal-types";
+import { getProposal, getProposals } from "@/features/proposals/api";
+import type { Proposal } from "@/features/proposals/proposal-types";
 
 type ProposalPageProps = {
   params: Promise<{ proposalId: string }>;
@@ -22,19 +23,12 @@ async function ProposalDetails({ params }: ProposalPageProps) {
   const serverApiBaseUrl =
     process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
   const clientApiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-  const response = await fetch(
-    `${serverApiBaseUrl}/api/proposals/${encodeURIComponent(proposalId)}`,
-    { cache: "no-store" },
-  );
-
-  if (!response.ok) {
+  let proposal: Proposal;
+  try { proposal = await getProposal(serverApiBaseUrl, proposalId); } catch {
     notFound();
   }
+  let proposals: Proposal[] = [];
+  try { proposals = await getProposals(serverApiBaseUrl); } catch { proposals = []; }
 
-  const result = (await response.json()) as ApiResponse<Proposal>;
-
-  const listResponse = await fetch(serverApiBaseUrl + "/api/proposals", { cache: "no-store" });
-  const proposals = listResponse.ok ? ((await listResponse.json()) as ApiResponse<Proposal[]>).data : [];
-
-  return <ProposalEditor initialProposal={result.data} initialProposals={proposals} apiBaseUrl={clientApiBaseUrl} />;
+  return <ProposalEditor key={proposal.id} initialProposal={proposal} initialProposals={proposals} apiBaseUrl={clientApiBaseUrl} />;
 }
