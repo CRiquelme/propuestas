@@ -36,40 +36,39 @@ La lista para armar Propuestas, el cotizador por horas en Laravel, Next.js y Doc
 
 ## Avance
 
-Estado al 24 nov 2026, 16:40 (hora de Chile).
+Estado al 25 nov 2026 (hora de Chile).
 
-- [x] Paso 0 · WSL con PHP, Composer, Node, pnpm, gitleaks y Docker (listo en Nitro)
-- [x] Paso 1 · git init, skills y primer commit (0883885)
-- [x] Paso 2 · grill-me terminado y confirmado (alcance monousuario)
-- [x] Paso 3 · CONTEXT.md, PRD e issues (c3c0cbc)
-- [ ] Paso 4 · Esqueleto con pnpm check en verde (pendiente)
-- [ ] Paso 5 · Los 8 checks probados en rojo y vueltos a verde (pendiente)
-- [ ] Paso 6 · AGENTS.md y skill verificar (pendiente)
-- [ ] Paso 7 · gitleaks bloquea una clave falsa (pendiente)
-- [ ] Paso 8 · Repo público, Actions en verde y main protegida (pendiente)
-- [ ] Paso 9 · Issue #1 con TDD, e2e, captura y PR (pendiente)
-- [ ] Paso 10 · Retro (pendiente)
+- [x] Paso 0 · WSL con PHP 8.4, Composer 2.8, Node, pnpm, gitleaks y Docker (verificado en Nitro; entorno descrito en `f6b57e5`)
+- [x] Paso 1 · git init, skills y primer commit (`0883885`)
+- [x] Paso 2 · grill-me terminado y confirmado (alcance monousuario; documentado en `b187ced`)
+- [x] Paso 3 · CONTEXT.md, PRD e issues (`2f573bc`)
+- [x] Paso 4 · Esqueleto con `pnpm check` (`f6b57e5`)
+- [x] Paso 5 · Los 8 checks probados en rojo y vueltos a verde (ejercicio completado sobre el esqueleto; no dejó cambio independiente, `f6b57e5`)
+- [x] Paso 6 · AGENTS.md y skill verificar (`42ede21`)
+- [x] Paso 7 · gitleaks bloquea una clave falsa (`195b2db`)
+- [~] Paso 8 · Repo y workflow preparados (`c9b97a8`); GitHub Actions está desactivado porque la facturación está bloqueada. El runner self-hosted está detenido y no se ha verificado una corrida real ni la protección de main.
+- [x] Paso 9 · Issues 1 a 3 con TDD, e2e y capturas (`5d5d737`, `0502518`, `67e491b`, `b94d2d5`, `a9f1578`, `5b74d4d`)
+- [x] Paso 10 · Retro de los issues 1 a 3 (`docs/retro/retro-1.md`)
 
 ## Qué probé y qué no
 
 | Parte | Estado | Detalle |
 |---|---|---|
-| Instalar grill-me y grilling | Probado | skills 1.9.0. Con -y no pregunta nada. |
-| Laravel 13.44.1 con PHP 8.4 | Probado | Pint, PHPStan con Larastan al máximo y Pest 4.7. |
-| Next.js 16.4.6 | Probado | ESLint estricto, tsc, Vitest 5.1 y Playwright 1.65. |
-| Un solo pnpm check | Probado | Verde en unos 16 s. También en un clon limpio. |
-| Cada check falla a propósito | Probado | Los 8 casos dieron rojo y volvieron a verde. |
-| Docker compose (api y web) | Probado | Docker 26.1 en Linux: health dio ok y la web respondió, también con shadcn. |
-| shadcn/ui con Tailwind 4 | Probado | shadcn 4.23.0: sidebar plegable en el e2e, checks en verde y useEffect sigue vetado fuera de ui/. |
-| gitleaks en pre-commit y pre-push | Probado | Bloqueó una clave falsa en ambos hooks. |
-| PHP con php.new | Probado | Binario estático: pasó composer check. |
-| Archivo ci.yml | A medias | Validado con actionlint, sin correr en GitHub. |
-| e2e en la imagen de Playwright | Probado | Imagen v1.65.1-noble: verde con capturas y rojo con una aserción rota. |
-| Playwright con Chromium en Ubuntu 20.04 | No funciona | Confirmado en Nitro: no instala Chromium. Por eso el e2e va en Docker. |
-| Docker Desktop en Nitro | Funciona | Compose 5.7.1 y engine 29.9.3, visto en Nitro. |
-| e2e en Docker en Nitro | Sin probar | |
-| GitHub Actions y protección de main | Sin probar | |
-| Agente de T3 Code siguiendo los prompts | Sin probar | |
+| Instalar grill-me y grilling | Probado | Skills instaladas para el flujo inicial. |
+| Laravel 13 con PHP 8.4 y Composer 2.8 | Probado | Pint, PHPStan/Larastan y Pest pasan en el check del repo. |
+| Next.js con ESLint estricto, TypeScript, Vitest y Playwright | Probado | `pnpm check` ejecuta lint, typecheck, Vitest y e2e. |
+| Un solo `pnpm check` | Probado | Se ejecuta en WSL; la versión de pnpm depende de si la shell es de login (ver retro-1). |
+| Checks fallan ante regresiones | Probado | El Paso 5 ejercitó ocho fallos y su recuperación; AGENTS.md identifica la herramienta de cada regla. |
+| Docker Compose (API y web) | Probado | Compose levanta la API y la web; el e2e usa Docker. |
+| shadcn/ui con Tailwind 4 | Probado | Sidebar y tabla se usan en los flujos e2e. |
+| gitleaks en pre-commit y pre-push | Probado | Los hooks bloquearon un secreto falso; los pushes recientes pasaron sin hallazgos. |
+| PHP con php.new en WSL | Probado | PHP 8.4 y Composer 2.8 disponibles en el entorno herd-lite de Nitro. |
+| Archivo `ci.yml` | Preparado, sin ejecución | Existe y está versionado; la ejecución real está desactivada por el bloqueo de facturación. |
+| e2e en la imagen de Playwright | Probado | La corrida en Docker pasó los 5 flujos y guardó capturas en `evidence/`. |
+| Playwright con Chromium instalado en Ubuntu 20.04 | No funciona | Chromium no se instala en ese host; el e2e se ejecuta en Docker. |
+| Docker Desktop en Nitro y Docker desde WSL sin sudo | Probado | El check e2e levantó y bajó el contenedor API desde WSL. |
+| Protección de main y workflow CI real | Bloqueado / sin probar | Facturación bloqueada; workflow conservado y runner self-hosted detenido. |
+| Agente siguiendo los prompts y reglas del repo | Probado | Issues 1 a 3 se trabajaron con explicación, TDD, verificación y commits en sus ramas. |
 
 ## Paso 0 · Preparar WSL
 
@@ -874,13 +873,9 @@ Fuente: https://www.skills.sh/dietrichgebert/ponytail/ponytail
 
 ## Falta probar en Nitro
 
-- Si T3 Code corre los comandos en WSL o en Windows. Por eso el paso 1 parte con uname.
-- php.new en Ubuntu 20.04. Es un binario estático, así que debería andar.
-- scripts/e2e-docker.sh con Docker Desktop desde ~/code/propuestas: verde, capturas en evidence/ con el usuario del host y rojo con una aserción rota.
-- Que docker funcione sin sudo dentro de WSL (integración WSL de Docker Desktop).
-- Que los hooks queden ejecutables en /mnt/d.
-- GitHub Actions real, la protección de main y la acción de gitleaks en la cuenta.
-- Que el agente de T3 siga los prompts, usando modelos gratis de OpenCode.
+- Que los hooks conserven permisos ejecutables sobre `/mnt/d`; el trabajo verificado se hizo en `~/code/propuestas` dentro del filesystem WSL.
+- Una corrida real de GitHub Actions y la protección de main cuando se resuelva el bloqueo de facturación y vuelva a estar activo el runner self-hosted.
+- Que `pnpm` se invoque siempre en versión `10.34.6` en shells no interactivas; la shell directa de WSL devolvió `11.24.0` durante la retro.
 
 ## Referencias
 
