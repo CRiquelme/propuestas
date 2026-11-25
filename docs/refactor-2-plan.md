@@ -1,6 +1,6 @@
 # Plan del refactor 2
 
-Estado: propuesta para revisión. Base inspeccionada: main en 1210818. Esta rama solo documenta; no cambia código ni dependencias.
+Estado: implementación completada en refactor-2, pendiente de aprobación para merge. Base inspeccionada: main en 1210818. La propuesta se ejecutó en seis commits separados; se instaló únicamente @tanstack/react-query@5.108.4 como dependencia directa.
 
 ## Evidencia revisada
 
@@ -166,8 +166,8 @@ Se conserva Domain/ProposalTotals como lógica pura; Form Requests como validaci
 - Mantener los fetch tipados y serialización de payloads exclusivamente en api.ts. Componentes no llaman fetch.
 - Definir claves estables para lista, detalle y tasas: propuestas, propuesta por id y tasas. useQuery leerá esos recursos en hooks de la feature.
 - Las páginas de servidor conservan su carga inicial actual y pasan los datos como initialData a las queries. Configurar staleTime para que el montaje no repita inmediatamente la misma petición; al cambiar una propuesta, las query keys separan su caché.
-- useMutation coordinará crear, editar, añadir/quitar ítems y eliminar. Las respuestas confirmadas actualizarán la caché de detalle y el listado ordenado; los errores conservarán el borrador y el estado Error.
-- El editor mantendrá un draft local inmediato en proposalRef y revisión creciente. No se usará la caché de Query como campo editable por cada tecla.
+- useMutation coordina crear, editar, añadir/quitar ítems y eliminar. Las respuestas confirmadas actualizan la caché de detalle y el listado ordenado; los errores conservan el borrador y el estado Error.
+- El editor mantiene un draft local inmediato en proposalRef y revisión creciente. La caché de Query no se usa como campo editable por cada tecla.
 - La cola SerializedSaveQueue se conserva dentro del hook de autoguardado. Su save ejecutará mutateAsync para PATCH; la cola serializa escrituras, colapsa valores pendientes al más reciente y vuelve a drenar tras un rechazo.
 - Solo una respuesta cuya revisión siga vigente puede reemplazar el draft, limpiar rateDrafts o marcar Guardado. Respuestas viejas no pisan la referencia ni la caché visible.
 - Añadir/quitar ítems aplicará su respuesta sobre getCurrentProposal() después del await, no sobre un snapshot del render. La mutación se prueba durante una edición pendiente.
@@ -180,7 +180,7 @@ Se mantienen los tests actuales, moviéndolos junto con sus módulos:
 - proposal-item-mutations.test.ts deja el alta del segundo ítem pendiente, edita el primero y comprueba que trabajo, horas, tarifa y costo sobrevivan.
 - proposal-totals.test.ts mantiene los casos de cambio de tipo/base/año y cálculo.
 - Los tests Feature de Laravel caracterizan CRUD, snapshot de tasas y persistencia durante la extracción a ProposalService.
-- Añadir tests Vitest de hooks/query para que una respuesta vieja no reemplace una revisión nueva, que initialData evite un estado inicial vacío y que errores de mutation conserven el borrador.
+- use-queries.test.ts verifica initialData, claves separadas de detalle y que la carga inicial no duplique el fetch. save-queue.test.ts y item-mutations.test.ts cubren escrituras seriales, rechazo y edición durante el alta de otro ítem. Playwright cubre la conservación del borrador ante error.
 - Playwright sigue cubriendo navegación, autoguardado, error sin pérdida de texto y cálculos; la captura se actualiza solo mediante corepack pnpm evidence.
 
 ## Riesgos y límites
@@ -189,24 +189,24 @@ Se mantienen los tests actuales, moviéndolos junto con sus módulos:
 - Mutaciones de ítem y PATCH de propuesta pueden competir; se verificará que cada respuesta se aplique al estado actual y que no quite ítems recién creados.
 - La hidratación del App Router puede provocar una petición duplicada si initialData o staleTime se configuran mal.
 - El cambio de rutas de importación es amplio; la etapa estructural será mecánica y terminará con corepack pnpm check.
-- No se rediseñan pantallas, no cambia el contrato HTTP, las tasas, cálculos, validaciones ni persistencia; no se instala nada en esta fase. No se añade autenticación, Zod, Impeccable ni otras abstracciones generales; tampoco se editan a mano componentes shadcn.
+- No se rediseñaron pantallas ni cambió el contrato HTTP, las tasas, cálculos, validaciones o persistencia. Se añadió solo @tanstack/react-query@5.108.4 en web y no se requirió una dependencia de pruebas adicional. No se añadió autenticación, Zod, Impeccable ni otra abstracción general; tampoco se editaron a mano componentes shadcn.
 
-## Secuencia propuesta de commits
+## Commits ejecutados
 
-Cada commit es pequeño, mantiene el comportamiento y deja corepack pnpm check en verde. Los cambios de estructura preceden a la migración de datos; reglas y documentación se actualizan al final.
+Cada commit pasó `corepack pnpm check` y terminó con el árbol limpio. La rama se subió en cada parada solicitada.
 
-1. refactor(web): renombrar lógica pura de propuestas. Mover items, mutaciones, cola, totales, tipos y tests a lib/ con nombres cortos; actualizar imports.
-2. refactor(web): organizar componentes y hooks de propuestas. Mover vistas a components/ y autosave/queries a hooks/; actualizar imports y rutas de tests.
-3. refactor(api): extraer orquestación a ProposalService. Mantener endpoints y respuestas; usar Feature tests como caracterización.
-4. feat(web): añadir proveedor y queries. Instalar TanStack Query en la futura fase implementada, añadir provider, query keys, queries e initialData.
-5. feat(web): integrar mutations con autoguardado serial. Conectar mutateAsync al queue existente, proteger ref/revision, actualizar caché y añadir tests de respuestas fuera de orden y errores.
-6. docs: actualizar mapa y reglas frontend. Actualizar AGENTS.md y docs/mejoras-frontend.md para reflejar carpetas, api.ts, Query, cola y pruebas.
+1. `0f5f64d refactor(web): mover logica pura a lib`: movimientos y cambios de imports sin alterar implementaciones.
+2. `465455b refactor(web): organizar componentes y hooks de propuestas`: movimientos mecánicos a components/ y hooks/.
+3. `23e6966 refactor(api): extraer orquestacion a ProposalService`: movimiento de creación y actualización transaccional fuera del controlador.
+4. `e7e2d73 refactor(web): adoptar TanStack Query para consultas`: proveedor, consultas inicializadas con datos del servidor, mutaciones CRUD y tests de caché.
+5. `c90d660 refactor(web): integrar autoguardado serial con mutaciones`: mutateAsync dentro de SerializedSaveQueue y protección por revisión.
+6. `docs: actualizar mapa y reglas frontend`: este cierre documental; registra estructura, criterios y dependencia exacta.
 
-La instalación se hará solo al implementar el commit 4, después de aprobación. No se instala ni modifica código en esta fase de planificación.
+La interfaz mantiene los datos iniciales renderizados por servidor. Los tests existentes de cola, mutaciones de ítems, errores de guardado y cálculos permanecen activos.
 
-## Cambios previstos en AGENTS.md
+## Cambios aplicados a AGENTS.md
 
-Solo en la fase final de implementación/documentación:
+La tabla de mapa ahora describe features con api.ts, types.ts, components/, hooks/ y lib/, los tests puros junto al módulo, providers/ y app/Services/ProposalService.php. Las reglas de frontend especifican useQuery/useMutation, claves y caché estables, acceso de red por api.ts, y la autoridad del draft en proposalRef con SerializedSaveQueue y revisión.
 
 - Mapa: documentar features/<feature>/{api.ts,components/,hooks/,lib/}; indicar que los tests puros viven junto al módulo; incluir providers/ para el QueryClient.
 - Mapa API: añadir app/Services/ProposalService.php, manteniendo Domain, Http, Models, routes y tests en la estructura Laravel actual.
