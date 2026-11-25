@@ -17,7 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { ProposalSidebar } from "@/features/proposals/proposal-sidebar";
-import { calculateProposalItemsCost } from "@/features/proposals/proposal-items";
+import { calculateProposalItemsCost, isCompleteProposalItem } from "@/features/proposals/proposal-items";
 import { SerializedSaveQueue } from "@/features/proposals/proposal-save-queue";
 import type { ApiResponse, Proposal, ProposalItem } from "@/features/proposals/proposal-types";
 
@@ -41,6 +41,8 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl }
   const [headerExpanded, setHeaderExpanded] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [rateDrafts, setRateDrafts] = useState<Record<number, string>>({});
+  const rateDraftsRef = useRef<Record<number, string>>({});
   const revision = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveQueue = useRef<SerializedSaveQueue<QueuedSave> | null>(null);
@@ -51,6 +53,13 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl }
   }
 
   async function saveProposal(nextProposal: Proposal, currentRevision: number): Promise<void> {
+    if (nextProposal.items.some((item) => !Number.isInteger(item.hourly_rate) || item.hourly_rate <= 0)) {
+      if (currentRevision === revision.current) {
+        setSaveState("error");
+        setErrorMessage("El valor hora debe ser un entero positivo antes de guardar.");
+      }
+      return;
+    }
     try {
       const response = await fetch(apiBaseUrl + "/api/proposals/" + String(nextProposal.id), {
         method: "PATCH",
@@ -73,6 +82,8 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl }
       if (currentRevision === revision.current) {
         setProposal(result.data);
         proposalRef.current = result.data;
+        rateDraftsRef.current = {};
+        setRateDrafts({});
         setProposals((current) => sortProposals(current.map((entry) => entry.id === result.data.id ? result.data : entry)));
         setSaveState("saved");
         setErrorMessage(null);
@@ -99,6 +110,11 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl }
     const nextRevision = revision.current;
     setProposal(nextProposal);
     proposalRef.current = nextProposal;
+    if (Object.values(rateDraftsRef.current).some((value) => !/^[0-9]+$/.test(value) || Number(value) <= 0)) {
+      setSaveState("error");
+      setErrorMessage("El valor hora debe ser un entero positivo antes de guardar.");
+      return;
+    }
     setSaveState("saving");
     setErrorMessage(null);
     if (saveTimer.current !== null) clearTimeout(saveTimer.current);
@@ -109,6 +125,22 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl }
     scheduleSave({
       ...proposal,
       items: proposal.items.map((item) => item.id === itemId ? { ...item, ...updates } : item),
+    });
+  }
+
+  function updateHourlyRate(itemId: number, value: string): void {
+    const nextDrafts = { ...rateDraftsRef.current, [itemId]: value };
+    rateDraftsRef.current = nextDrafts;
+    setRateDrafts(nextDrafts);
+    if (!/^[0-9]+$/.test(value) || Number(value) <= 0) {
+      setSaveState("error");
+      setErrorMessage("El valor hora debe ser un entero positivo antes de guardar.");
+      return;
+    }
+    const currentProposal = proposalRef.current;
+    scheduleSave({
+      ...currentProposal,
+      items: currentProposal.items.map((item) => item.id === itemId ? { ...item, hourly_rate: Number(value) } : item),
     });
   }
 
@@ -178,6 +210,11 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl }
   }
 
   function retrySave(): void {
+    if (Object.values(rateDraftsRef.current).some((value) => !/^[0-9]+$/.test(value) || Number(value) <= 0)) {
+      setErrorMessage("El valor hora debe ser un entero positivo antes de guardar.");
+      setSaveState("error");
+      return;
+    }
     queueSave(proposalRef.current, revision.current);
     setSaveState("saving");
     setErrorMessage(null);
@@ -246,15 +283,12 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl }
                   </div>
                   <div className="flex flex-col gap-2">
                     <Label htmlFor={"item-rate-" + String(item.id)}>Valor hora</Label>
-                    <Input id={"item-rate-" + String(item.id)} type="number" min="1" step="1" value={item.hourly_rate} onChange={(event) => {
-                      const rate = Number(event.currentTarget.value);
-                      if (Number.isInteger(rate) && rate > 0) updateItem(item.id, { hourly_rate: rate });
-                    }} />
+                    <Input id={"item-rate-" + String(item.id)} type="number" min="1" step="1" value={rateDrafts[item.id] ?? String(item.hourly_rate)} onChange={(event) => { updateHourlyRate(item.id, event.currentTarget.value); }} />
                   </div>
                 </div>
                 <div className="mt-4 flex items-center justify-between border-t pt-4">
                   <span className="font-medium">Costo</span>
-                  <output className="text-lg font-semibold tabular-nums">{formatCurrency(item.hours !== null && item.work?.trim() && item.hours > 0 ? item.hours * item.hourly_rate : 0)}</output>
+                  <output className="text-lg font-semibold tabular-nums">{formatCurrency(isCompleteProposalItem(item) && item.hours !== null ? item.hours * item.hourly_rate : 0)}</output>
                 </div>
               </div>
             ))}

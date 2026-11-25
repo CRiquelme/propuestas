@@ -1,4 +1,4 @@
-﻿---
+---
 name: verificar
 description: Levantar Propuestas, recorrerla como usuario y dejar evidencia. Usar antes de decir que una issue está lista.
 ---

@@ -95,6 +95,44 @@ it('keeps incomplete item drafts out of totals and calculates complete items wit
         ->assertJsonPath('data.items.0.cost', 60_000);
 });
 
+it('returns zero cost when work is null even if hours are provided', function (): void {
+    $proposal = Proposal::query()->create(['title' => 'Borrador', 'hourly_rate' => 20_000]);
+
+    postJson('/api/proposals/'.$proposal->id.'/items', [
+        'work' => null,
+        'hours' => 2,
+        'hourly_rate' => 20_000,
+    ])
+        ->assertCreated()
+        ->assertJsonPath('data.cost', 0);
+});
+
+it('updates proposal items through the proposal patch endpoint', function (): void {
+    $proposal = Proposal::query()->create(['title' => 'Inicial', 'hourly_rate' => 20_000]);
+    $item = $proposal->items()->create(['work' => null, 'hours' => null, 'hourly_rate' => 20_000]);
+
+    patchJson('/api/proposals/'.$proposal->id, [
+        'items' => [[
+            'id' => $item->id,
+            'work' => 'Implementación',
+            'hours' => 2,
+            'hourly_rate' => 25_000,
+        ]],
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.items.0.work', 'Implementación')
+        ->assertJsonPath('data.items.0.hours', 2)
+        ->assertJsonPath('data.items.0.cost', 50_000);
+});
+
+it('returns not found when deleting an item belonging to another proposal', function (): void {
+    $proposal = Proposal::query()->create(['title' => 'Una', 'hourly_rate' => 20_000]);
+    $otherProposal = Proposal::query()->create(['title' => 'Otra', 'hourly_rate' => 20_000]);
+    $item = $otherProposal->items()->create(['work' => 'Privado', 'hours' => 1, 'hourly_rate' => 20_000]);
+
+    deleteJson('/api/proposals/'.$proposal->id.'/items/'.$item->id)->assertNotFound();
+});
+
 it('deletes a proposal and removes it from the list', function (): void {
     $proposal = Proposal::query()->create(['title' => 'Eliminar', 'hourly_rate' => 20_000]);
 

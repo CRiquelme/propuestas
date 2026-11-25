@@ -1,4 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Response as PlaywrightResponse } from "@playwright/test";
+
+async function responseTitle(response: PlaywrightResponse): Promise<string> {
+  const body: unknown = await response.json();
+  if (typeof body !== "object" || body === null || !("data" in body)) throw new Error("La respuesta no contiene la propuesta.");
+  const data = body.data;
+  if (typeof data !== "object" || data === null || !("title" in data) || typeof data.title !== "string") {
+    throw new Error("La respuesta no contiene el título de la propuesta.");
+  }
+  return data.title;
+}
 
 test("la portada muestra el título y la barra lateral se pliega", async ({ page }) => {
   await page.goto("/");
@@ -12,6 +22,58 @@ test("la portada muestra el título y la barra lateral se pliega", async ({ page
   await expect(nueva).not.toBeInViewport();
   await page.getByRole("button", { name: "Desplegar barra lateral" }).click();
   await expect(nueva).toBeVisible();
+});
+
+test("el listado ordena por última modificación y abre otra propuesta desde la API", async ({ page }) => {
+  await page.goto("/");
+  const firstProposalUrl = page.url();
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await expect(page).not.toHaveURL(firstProposalUrl);
+  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  const firstProposalId = new URL(page.url()).pathname.split("/").pop() ?? "";
+  const firstTitleSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/api/proposals/" + firstProposalId));
+  await page.getByLabel("Título").fill("Propuesta primera");
+  const firstSaveResponse = await firstTitleSave;
+  expect(firstSaveResponse.ok()).toBe(true);
+  expect(await responseTitle(firstSaveResponse)).toBe("Propuesta primera");
+
+  const secondProposalUrl = page.url();
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await expect(page).not.toHaveURL(secondProposalUrl);
+  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  const secondProposalId = new URL(page.url()).pathname.split("/").pop() ?? "";
+  const secondTitleSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/api/proposals/" + secondProposalId));
+  await page.getByLabel("Título").fill("Propuesta segunda");
+  const secondSaveResponse = await secondTitleSave;
+  expect(secondSaveResponse.ok()).toBe(true);
+  expect(await responseTitle(secondSaveResponse)).toBe("Propuesta segunda");
+  await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
+  const applicantSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/api/proposals/" + secondProposalId));
+  await page.getByLabel("Solicitante").fill("Solicitante segunda");
+  const applicantSaveResponse = await applicantSave;
+  expect(applicantSaveResponse.ok()).toBe(true);
+  await page.waitForTimeout(1100);
+
+  await page.getByRole("link", { name: "Propuesta primera" }).click();
+  await expect(page.getByLabel("Título")).toHaveValue("Propuesta primera");
+  const firstEditSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/api/proposals/" + firstProposalId));
+  await page.getByLabel("Título").fill("Propuesta primera editada");
+  const firstEditResponse = await firstEditSave;
+  expect(firstEditResponse.ok()).toBe(true);
+  expect(await responseTitle(firstEditResponse)).toBe("Propuesta primera editada");
+  const proposalLinks = page.getByRole("navigation", { name: "Lista de propuestas" }).getByRole("link");
+  await expect(proposalLinks.nth(0)).toHaveText("Propuesta primera editada");
+
+  await page.getByRole("navigation", { name: "Lista de propuestas" }).locator('a[href="/proposals/' + secondProposalId + '"]').click();
+  await expect(page.getByRole("heading", { name: "Propuesta segunda" })).toBeVisible();
+  await expect(page.getByLabel("Título")).toHaveValue("Propuesta segunda");
+  await expect(page.getByLabel("Solicitante")).toHaveValue("Solicitante segunda");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Propuesta segunda" })).toBeVisible();
+  await expect(page.getByLabel("Título")).toHaveValue("Propuesta segunda");
+  await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
+  await expect(page.getByLabel("Solicitante")).toHaveValue("Solicitante segunda");
+  await page.screenshot({ path: "../evidence/issue-2.png", fullPage: true });
 });
 
 test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el borrado", async ({ page }) => {
@@ -31,12 +93,14 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
   await workInputs.nth(0).fill("Consultoría");
   await page.getByLabel("Horas").nth(0).fill("2");
   await page.getByLabel("Valor hora").nth(0).fill("25000");
+  await page.getByLabel("Valor hora").nth(0).fill("");
+  await expect(page.locator('div[role="status"]')).toContainText("Error");
+  await expect(page.getByLabel("Valor hora").nth(0)).toHaveValue("");
+  await page.getByLabel("Valor hora").nth(0).fill("25000");
   await workInputs.nth(1).fill("Borrador incompleto");
 
   await expect(page.getByText("$50.000").first()).toBeVisible();
   await expect(page.getByText("Guardado")).toBeVisible();
-  await page.screenshot({ path: "../evidence/issue-2.png", fullPage: true });
-
   await page.reload();
   await expect(page.getByLabel("Título")).toHaveValue("Cotización de identidad");
   await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();

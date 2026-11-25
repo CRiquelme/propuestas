@@ -25,4 +25,14 @@ describe("ítems de propuesta", () => {
     expect(isCompleteProposalItem(item)).toBe(true);
     expect(calculateProposalItemsCost([item])).toBe(50000);
   });
+
+  it("no calcula costo para trabajo nulo o compuesto solo por espacios", () => {
+    const items: ProposalItem[] = [
+      { id: 4, work: null, hours: 2, hourly_rate: 20000, cost: 0 },
+      { id: 5, work: "   ", hours: 2, hourly_rate: 20000, cost: 0 },
+    ];
+
+    expect(items.every((item) => !isCompleteProposalItem(item))).toBe(true);
+    expect(calculateProposalItemsCost(items)).toBe(0);
+  });
 });

@@ -1,4 +1,4 @@
-﻿# AGENTS.md
+# AGENTS.md
 
 Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, lee CONTEXT.md.
 

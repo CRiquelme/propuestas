@@ -29,7 +29,9 @@ final class ProposalItemResource extends JsonResource
             'work' => $item->work,
             'hours' => $item->hours,
             'hourly_rate' => $item->hourly_rate,
-            'cost' => ($item->hours ?? 0) * $item->hourly_rate,
+            'cost' => $item->work !== null && trim($item->work) !== '' && $item->hours !== null
+                ? $item->hours * $item->hourly_rate
+                : 0,
         ];
     }
 }
