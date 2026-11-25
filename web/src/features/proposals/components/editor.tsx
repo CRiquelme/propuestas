@@ -27,9 +27,7 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl, 
   const proposalQuery = useProposalQuery(apiBaseUrl, initialProposal.id, initialProposal);
   const taxRatesQuery = useTaxRatesQuery(apiBaseUrl, initialTaxRates);
   const [headerExpanded, setHeaderExpanded] = useState(false);
-  const editor = useProposalAutosave(proposalQuery.data, apiBaseUrl, (saved) => {
-    queryClient.setQueryData<Proposal[]>(proposalKeys.list(), (current) => upsertProposalInList(current, saved));
-  });
+  const editor = useProposalAutosave(proposalQuery.data, apiBaseUrl);
   const { proposal } = editor;
 
   const createMutation = useMutation({

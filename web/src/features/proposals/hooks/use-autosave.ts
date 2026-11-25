@@ -1,12 +1,18 @@
 "use client";
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { updateProposal } from "@/features/proposals/api";
 import { SerializedSaveQueue } from "@/features/proposals/lib/save-queue";
+import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
+import { proposalKeys } from "@/features/proposals/lib/query-keys";
 import type { Proposal, ProposalItem } from "@/features/proposals/types";
 import type { SaveState } from "@/features/proposals/components/save-status";
 
-export function useProposalAutosave(initialProposal: Proposal, apiBaseUrl: string, onSaved: (proposal: Proposal) => void) {
+type PendingSave = { proposal: Proposal; onSuccess: (saved: Proposal) => void };
+
+export function useProposalAutosave(initialProposal: Proposal, apiBaseUrl: string) {
+  const queryClient = useQueryClient();
   const [proposal, setProposal] = useState(initialProposal);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -15,20 +21,34 @@ export function useProposalAutosave(initialProposal: Proposal, apiBaseUrl: strin
   const rateDraftsRef = useRef<Record<number, string>>({});
   const revision = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const queue = useRef<SerializedSaveQueue<{ proposal: Proposal; revision: number }> | null>(null);
+  const updateMutation = useMutation({
+    mutationFn: (nextProposal: Proposal) => updateProposal(apiBaseUrl, nextProposal),
+  });
+  const queue = useRef<SerializedSaveQueue<PendingSave> | null>(null);
+
+  if (queue.current === null) {
+    queue.current = new SerializedSaveQueue(async (entry) => {
+      const saved = await updateMutation.mutateAsync(entry.proposal);
+      entry.onSuccess(saved);
+    });
+  }
 
   function enqueue(nextProposal: Proposal, currentRevision: number): void {
-    if (queue.current === null) queue.current = new SerializedSaveQueue(async (entry) => {
-      const saved = await updateProposal(apiBaseUrl, entry.proposal);
-      if (entry.revision === revision.current) {
-        rateDraftsRef.current = {};
-        setRateDrafts({});
-        onSaved(saved);
-        setSaveState("saved");
-        setErrorMessage(null);
-      }
-    });
-    void queue.current.enqueue({ proposal: nextProposal, revision: currentRevision }).catch(() => {
+    void queue.current?.enqueue({
+      proposal: nextProposal,
+      onSuccess: (saved) => {
+        if (currentRevision === revision.current) {
+          rateDraftsRef.current = {};
+          setRateDrafts({});
+          queryClient.setQueryData<Proposal>(proposalKeys.detail(saved.id), saved);
+          queryClient.setQueryData<Proposal[]>(proposalKeys.list(), (current) => upsertProposalInList(current, saved));
+          proposalRef.current = saved;
+          setProposal(saved);
+          setSaveState("saved");
+          setErrorMessage(null);
+        }
+      },
+    }).catch(() => {
       if (currentRevision === revision.current) {
         setSaveState("error");
         setErrorMessage("No se guardaron los cambios. El texto editado sigue aquí; puedes reintentar.");
@@ -73,9 +93,13 @@ export function useProposalAutosave(initialProposal: Proposal, apiBaseUrl: strin
 
   function retrySave(): void {
     if (Object.values(rateDraftsRef.current).some((value) => !/^[0-9]+$/.test(value) || Number(value) <= 0)) {
-      setErrorMessage("El valor hora debe ser un entero positivo antes de guardar."); setSaveState("error"); return;
+      setErrorMessage("El valor hora debe ser un entero positivo antes de guardar.");
+      setSaveState("error");
+      return;
     }
-    enqueue(proposalRef.current, revision.current); setSaveState("saving"); setErrorMessage(null);
+    enqueue(proposalRef.current, revision.current);
+    setSaveState("saving");
+    setErrorMessage(null);
   }
 
   return { proposal, getCurrentProposal: () => proposalRef.current, setProposal: scheduleSave, saveState, errorMessage, setErrorMessage, setSaveState, rateDrafts, updateItem, updateHourlyRate, retrySave };
