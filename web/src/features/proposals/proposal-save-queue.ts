@@ -8,7 +8,9 @@ export class SerializedSaveQueue<T> {
     this.latestValue = value;
 
     if (this.drainPromise === null) {
-      this.drainPromise = this.drain();
+      this.drainPromise = this.drain().finally(() => {
+        this.drainPromise = null;
+      });
     }
 
     return this.drainPromise;
@@ -20,7 +22,5 @@ export class SerializedSaveQueue<T> {
       this.latestValue = null;
       await this.save(value);
     }
-
-    this.drainPromise = null;
   }
 }

@@ -32,3 +32,19 @@ it("serializes saves and persists only the latest queued value", async () => {
 
   expect(savedValues).toEqual(["first", "latest"]);
 });
+
+it("continues saving after a save rejects", async () => {
+  const savedValues: string[] = [];
+  const queue = new SerializedSaveQueue(async (value: string) => {
+    savedValues.push(value);
+
+    if (value === "first") {
+      throw new Error("falló el primer guardado");
+    }
+  });
+
+  await expect(queue.enqueue("first")).rejects.toThrow("falló el primer guardado");
+  await queue.enqueue("second");
+
+  expect(savedValues).toEqual(["first", "second"]);
+});
