@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ProposalDashboard } from "@/features/proposals/proposal-dashboard";
-import type { ApiResponse, Proposal } from "@/features/proposals/proposal-types";
+import { getProposals } from "@/features/proposals/api";
+import type { Proposal } from "@/features/proposals/proposal-types";
 
 const apiUrl = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -15,7 +16,7 @@ export default function Home() {
 
 async function ProposalList() {
   await connection();
-  const response = await fetch(apiUrl + "/api/proposals", { cache: "no-store" });
-  const proposals = response.ok ? ((await response.json()) as ApiResponse<Proposal[]>).data : [];
+  let proposals: Proposal[] = [];
+  try { proposals = await getProposals(apiUrl); } catch { proposals = []; }
   return <ProposalDashboard initialProposals={proposals} apiBaseUrl={process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"} />;
 }
