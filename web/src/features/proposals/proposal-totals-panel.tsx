@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { formatCurrency } from "@/lib/format";
 import { calculateProposalTotals } from "@/features/proposals/proposal-totals";

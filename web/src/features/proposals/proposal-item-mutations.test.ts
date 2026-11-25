@@ -1,4 +1,4 @@
-﻿import { expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { addItemToCurrentProposal } from "./proposal-item-mutations";
 import type { Proposal, ProposalItem } from "./proposal-types";
 

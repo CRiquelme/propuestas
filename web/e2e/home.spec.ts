@@ -1,4 +1,4 @@
-﻿import { expect, test, type Response as PlaywrightResponse } from "@playwright/test";
+import { expect, test, type Response as PlaywrightResponse } from "@playwright/test";
 
 async function responseTitle(response: PlaywrightResponse): Promise<string> {
   const body: unknown = await response.json();
@@ -154,14 +154,14 @@ test("muestra error de guardado y conserva el valor escrito", async ({ page }) =
 test("calcula Boleta bruta y Factura neta con tasas 2026", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible();
+  await expect(page.getByLabel("Título")).toBeVisible();
   await page.getByLabel("Trabajo").first().fill("Servicio profesional");
   await page.getByLabel("Horas").first().fill("5");
   await page.getByLabel("Valor hora").first().fill("20000");
 
   await page.getByLabel("Tipo de documento").selectOption("receipt");
   await page.getByLabel("Base del monto").selectOption("gross");
-  await page.getByLabel("A\u00f1o de tasas").selectOption("2026");
+  await page.getByLabel("Año de tasas").selectOption("2026");
   await expect(page.getByText("15.250", { exact: false })).toBeVisible();
   await expect(page.getByText("84.750", { exact: false })).toBeVisible();
 
