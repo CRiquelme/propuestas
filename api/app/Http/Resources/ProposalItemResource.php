@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Domain\ProposalTotals;
 use App\Models\ProposalItem;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -30,7 +31,7 @@ final class ProposalItemResource extends JsonResource
             'hours' => $item->hours,
             'hourly_rate' => $item->hourly_rate,
             'cost' => $item->work !== null && trim($item->work) !== '' && $item->hours !== null
-                ? $item->hours * $item->hourly_rate
+                ? ProposalTotals::itemCost($item->hours, $item->hourly_rate)
                 : 0,
         ];
     }
