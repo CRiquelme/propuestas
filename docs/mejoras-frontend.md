@@ -4,10 +4,11 @@ Lista viva, fuera del roadmap. Se atiende en la pasada de refactor al cerrar cad
 
 ## Pendientes
 
-2. **Adoptar TanStack Query** para lecturas y escrituras.
-   - `useQuery` para cargar la propuesta y `useMutation` para guardar.
-   - Ayuda con la carrera del autoguardado (mutaciones en serie, cancelar o descartar las viejas), el caché y los estados de carga y error.
-   - Es una dependencia nueva y una decisión de arquitectura: hacerlo en un issue o refactor dedicado, no mezclado con una feature.
+2. **Reorganizar la estructura y adoptar TanStack Query** ([plan del refactor 2](refactor-2-plan.md)).
+   - En la feature de propuestas, quitar prefijos redundantes y separar components/, hooks/ y lib/ con tests junto a la lógica pura; conservar api.ts en la raíz.
+   - En Laravel, extraer la orquestación transaccional de ProposalController a un servicio pequeño y conservar la estructura HTTP, Domain, Models y tests.
+   - Usar useQuery para lecturas y useMutation para escrituras, manteniendo SerializedSaveQueue, proposalRef y el control de revisión para guardar en serie y descartar respuestas viejas.
+   - Es una decisión de arquitectura y agrega una dependencia: hacerlo en un refactor dedicado, sin mezclarlo con una feature.
 
 ## Hechas
 
