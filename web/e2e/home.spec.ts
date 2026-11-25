@@ -169,5 +169,6 @@ test("calcula Boleta bruta y Factura neta con tasas 2026", async ({ page }) => {
   await page.getByLabel("Base del monto").selectOption("net");
   await expect(page.getByText("$19.000", { exact: true })).toBeVisible();
   await expect(page.getByText("$119.000", { exact: true })).toBeVisible();
-  await page.screenshot({ path: "../evidence/issue-3.png", fullPage: true });
+  await expect(page.getByText("Guardado")).toBeVisible();
+  await page.locator("main").first().screenshot({ path: "../evidence/issue-3.png" });
 });
