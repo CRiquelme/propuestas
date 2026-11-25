@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { ProposalEditor } from "@/features/proposals/proposal-editor";
+import { ProposalEditor } from "@/features/proposals/components/editor";
 import { getProposal, getProposals, getTaxRates } from "@/features/proposals/api";
 import type { Proposal } from "@/features/proposals/types";
 

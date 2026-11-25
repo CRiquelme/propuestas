@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ProposalSidebar } from "@/features/proposals/proposal-sidebar";
+import { ProposalSidebar } from "@/features/proposals/components/sidebar";
 import { createProposal as createProposalRequest } from "@/features/proposals/api";
 import type { Proposal } from "@/features/proposals/types";
 type ProposalDashboardProps = { initialProposals: Proposal[]; apiBaseUrl: string };

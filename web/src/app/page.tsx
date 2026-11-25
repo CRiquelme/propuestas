@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ProposalDashboard } from "@/features/proposals/proposal-dashboard";
+import { ProposalDashboard } from "@/features/proposals/components/dashboard";
 import { getProposals } from "@/features/proposals/api";
 import type { Proposal } from "@/features/proposals/types";
 

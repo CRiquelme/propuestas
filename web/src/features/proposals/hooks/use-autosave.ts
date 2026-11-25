@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { updateProposal } from "@/features/proposals/api";
 import { SerializedSaveQueue } from "@/features/proposals/lib/save-queue";
 import type { Proposal, ProposalItem } from "@/features/proposals/types";
-import type { SaveState } from "@/features/proposals/save-status";
+import type { SaveState } from "@/features/proposals/components/save-status";
 
 export function useProposalAutosave(initialProposal: Proposal, apiBaseUrl: string, onSaved: (proposal: Proposal) => void) {
   const [proposal, setProposal] = useState(initialProposal);
