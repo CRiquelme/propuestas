@@ -7,7 +7,8 @@
     "check:api": "composer --working-dir=api check",
     "check:web": "pnpm --dir web check",
     "hooks": "git config core.hooksPath .githooks",
-    "e2e": "pnpm --dir web e2e",
+    "e2e": "corepack pnpm --dir web e2e",
+    "evidence": "sh scripts/evidence.sh",
     "check:encoding": "node scripts/check-encoding.mjs"
   }
 }

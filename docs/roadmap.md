@@ -14,6 +14,8 @@ La lista para armar Propuestas, el cotizador por horas en Laravel, Next.js y Doc
   - asegúrate de que `~/.profile` exporte el PATH: `export PATH="$HOME/.config/herd-lite/bin:$PATH"`, o antepón eso al comando.
 - Nunca actualices ni reemplaces el composer global (`/usr/local/bin/composer`).
 
+- pnpm de esta raíz está fijado en package.json a 10.34.6; usa corepack pnpm en shells no interactivas. El check valida esta versión y falla con un mensaje claro si el PATH selecciona otra.
+
 ## Índice
 
 - [Avance](#avance)
@@ -812,7 +814,7 @@ Toma la issue #N de docs/prd/issues.md.
 2. Crea una rama issue-N.
 3. Escribe primero el test que falla (Pest para la lógica de la API, Vitest para la lógica de la UI) y muéstrame que falla.
 4. Escribe el código mínimo para que pase.
-5. Agrega un e2e de Playwright que recorra el criterio como usuario y guarde la captura en evidence/issue-N.png.
+5. Agrega un e2e de Playwright que recorra el criterio como usuario y guarde la captura en web/test-results/issue-N.png. El check rutinario no modifica evidence/; para copiar las capturas revisadas a evidence/, ejecuta corepack pnpm evidence.
 6. Sigue la skill .agents/skills/verificar.
 7. pnpm check en verde. Abre un PR chico con: qué cambió, salida de pnpm check y la captura.
 ```

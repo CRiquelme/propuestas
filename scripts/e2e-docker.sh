@@ -5,7 +5,6 @@ set -eu
 cd "$(dirname "$0")/.."
 PW_VERSION=$(node -p "require('./web/node_modules/@playwright/test/package.json').version")
 IMAGE="mcr.microsoft.com/playwright:v${PW_VERSION}-noble"
-mkdir -p evidence
 API_PROJECT=propuestas-issue1-e2e
 docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml up -d --build api
 trap 'docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml down --remove-orphans >/dev/null' EXIT

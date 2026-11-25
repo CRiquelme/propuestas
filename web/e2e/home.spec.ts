@@ -79,7 +79,7 @@ test("el listado ordena por última modificación y abre otra propuesta desde la
   await expect(page.getByRole("columnheader", { name: "Costo" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Quitar" })).toBeVisible();
   await expect(page.getByRole("table").getByText("Total", { exact: true })).toBeVisible();
-  await page.screenshot({ path: "../evidence/refactor-frontend-1.png", fullPage: true });
+  await page.screenshot({ path: "test-results/refactor-frontend-1.png", fullPage: true });
 });
 
 test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el borrado", async ({ page }) => {
@@ -170,5 +170,5 @@ test("calcula Boleta bruta y Factura neta con tasas 2026", async ({ page }) => {
   await expect(page.getByText("$19.000", { exact: true })).toBeVisible();
   await expect(page.getByText("$119.000", { exact: true })).toBeVisible();
   await expect(page.getByText("Guardado")).toBeVisible();
-  await page.locator("main").first().screenshot({ path: "../evidence/issue-3.png" });
+  await page.locator("main").first().screenshot({ path: "test-results/issue-3.png" });
 });
