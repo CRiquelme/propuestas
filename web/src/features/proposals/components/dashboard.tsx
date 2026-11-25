@@ -1,30 +1,31 @@
 "use client";
-import { useState } from "react";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { ProposalSidebar } from "@/features/proposals/components/sidebar";
-import { createProposal as createProposalRequest } from "@/features/proposals/api";
+import { createProposal } from "@/features/proposals/api";
+import { proposalKeys } from "@/features/proposals/lib/query-keys";
+import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
+import { useProposalsQuery } from "@/features/proposals/hooks/use-queries";
 import type { Proposal } from "@/features/proposals/types";
+
 type ProposalDashboardProps = { initialProposals: Proposal[]; apiBaseUrl: string };
+
 export function ProposalDashboard({ initialProposals, apiBaseUrl }: ProposalDashboardProps) {
   const router = useRouter();
-  const [proposals, setProposals] = useState(initialProposals);
-  const [isCreating, setIsCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  async function createProposal(): Promise<void> {
-    setIsCreating(true);
-    setError(null);
-    try {
-      const created = await createProposalRequest(apiBaseUrl);
-      setProposals([created, ...proposals]);
+  const queryClient = useQueryClient();
+  const proposalsQuery = useProposalsQuery(apiBaseUrl, initialProposals);
+  const createMutation = useMutation({
+    mutationFn: () => createProposal(apiBaseUrl),
+    onSuccess: (created) => {
+      queryClient.setQueryData<Proposal[]>(proposalKeys.list(), (current) => upsertProposalInList(current, created));
       router.push("/proposals/" + String(created.id));
-    } catch {
-      setError("No se pudo crear la propuesta. Inténtalo nuevamente.");
-      setIsCreating(false);
-    }
-  }
+    },
+  });
+
   return (
     <div className="flex min-h-screen">
-      <ProposalSidebar proposals={proposals} onCreate={() => { void createProposal(); }} isCreating={isCreating} />
+      <ProposalSidebar proposals={proposalsQuery.data} onCreate={() => { createMutation.mutate(); }} isCreating={createMutation.isPending} />
       <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-12">
         <header className="flex flex-col gap-2">
           <p className="text-sm font-medium text-muted-foreground">Cotizador por horas</p>
@@ -33,7 +34,7 @@ export function ProposalDashboard({ initialProposals, apiBaseUrl }: ProposalDash
         <section className="flex flex-col items-start gap-4 rounded-xl border bg-card p-8 text-card-foreground shadow-sm">
           <h2 className="text-xl font-semibold">Crea una propuesta</h2>
           <p className="max-w-prose text-sm text-muted-foreground">Agrega un trabajo y estima las horas para calcular su costo.</p>
-          {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+          {createMutation.isError ? <p role="alert" className="text-sm text-destructive">No se pudo crear la propuesta. Inténtalo nuevamente.</p> : null}
         </section>
       </main>
     </div>
