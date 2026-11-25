@@ -38,5 +38,9 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 | shadcn en \`src/components/ui/\` queda fuera de \`strictTypeChecked\` y del veto a \`useEffect\`; el resto del código no | override en \`web/eslint.config.mjs\` (\`ignores: src/components/ui/**\`) + revisión del PR: esa carpeta solo cambia con \`shadcn add\` |
 | Sin \`eslint-disable\` | ESLint \`noInlineConfig\` + \`--max-warnings=0\` |
 | Comportamiento | Pest (api) + Vitest (web) + Playwright e2e con captura |
+| Tests con datos sembrados preparan su fixture en el caso; los casos de configuración ausente siguen sin seeder | Pest + TaxRateSeeder explícito en los Feature tests |
+| E2E rutinario escribe capturas en \`web/test-results/\`; solo \`pnpm evidence\` actualiza \`evidence/\` | Playwright, \`scripts/evidence.sh\` y .gitignore |
+| La versión activa de pnpm debe coincidir con \`packageManager\` del repo | \`scripts/check-pnpm-version.mjs\` al inicio de check; Corepack en scripts y pre-push |
+| Los guardados concurrentes se serializan y se prueban rechazo y mutación pendiente | \`SerializedSaveQueue\` + Vitest en \`proposal-save-queue.test.ts\` y \`proposal-item-mutations.test.ts\` |
 | Sin secretos | gitleaks en pre-commit, pre-push y CI |
-| Todo verde antes del PR | \`pnpm check\` en pre-push y CI |
+| Todo verde antes del PR | \`corepack pnpm check\` en pre-push; \`pnpm check\` en CI |
