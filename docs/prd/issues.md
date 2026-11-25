@@ -10,7 +10,7 @@ Los issues se implementan con TDD. Cada uno incluye API, UI y pruebas, y entrega
 
 **UI:** acción **Nueva propuesta**, seguida de una pantalla con título inicial **Nueva propuesta**, un ítem y autoguardado con estado visible. La tarifa inicial viene de configuración; para la demo de aceptación se configura en $20.000/h.
 
-**Pruebas:** prueba feature de Laravel que verifica persistencia y costo; test e2e Playwright de crear propuesta, completar 2 horas y comprobar costo $40.000 y estado **Guardado**. La captura de pantalla se guarda como evidencia en `artifacts/e2e/issue-001-create.png`.
+**Pruebas:** prueba feature de Laravel que verifica persistencia y costo; test e2e Playwright de crear propuesta, completar 2 horas y comprobar costo $40.000 y estado **Guardado**. La captura de pantalla se guarda como evidencia en `evidence/issue-1.png`.
 
 **Criterios de aceptación:**
 
