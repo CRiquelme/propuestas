@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProposalSidebar } from "@/features/proposals/proposal-sidebar";
-import type { ApiResponse, Proposal } from "@/features/proposals/proposal-types";
+import { createProposal as createProposalRequest } from "@/features/proposals/api";
+import type { Proposal } from "@/features/proposals/proposal-types";
 type ProposalDashboardProps = { initialProposals: Proposal[]; apiBaseUrl: string };
 export function ProposalDashboard({ initialProposals, apiBaseUrl }: ProposalDashboardProps) {
   const router = useRouter();
@@ -13,11 +14,9 @@ export function ProposalDashboard({ initialProposals, apiBaseUrl }: ProposalDash
     setIsCreating(true);
     setError(null);
     try {
-      const response = await fetch(apiBaseUrl + "/api/proposals", { method: "POST", headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("No se pudo crear la propuesta.");
-      const created = (await response.json()) as ApiResponse<Proposal>;
-      setProposals([created.data, ...proposals]);
-      router.push("/proposals/" + String(created.data.id));
+      const created = await createProposalRequest(apiBaseUrl);
+      setProposals([created, ...proposals]);
+      router.push("/proposals/" + String(created.id));
     } catch {
       setError("No se pudo crear la propuesta. Inténtalo nuevamente.");
       setIsCreating(false);
@@ -25,7 +24,7 @@ export function ProposalDashboard({ initialProposals, apiBaseUrl }: ProposalDash
   }
   return (
     <div className="flex min-h-screen">
-      <ProposalSidebar proposals={proposals} onCreate={() => void createProposal()} isCreating={isCreating} />
+      <ProposalSidebar proposals={proposals} onCreate={() => { void createProposal(); }} isCreating={isCreating} />
       <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-12">
         <header className="flex flex-col gap-2">
           <p className="text-sm font-medium text-muted-foreground">Cotizador por horas</p>
