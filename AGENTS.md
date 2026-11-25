@@ -19,6 +19,14 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 - web/src/components/ui/: componentes shadcn generados con \`pnpm dlx shadcn@4.23.0 add\`; no se editan a mano
 - .agents/skills/verificar/: cómo levantar, recorrer y dejar evidencia
 
+## Código del frontend
+- Una responsabilidad por archivo: lógica en hooks y vistas en componentes.
+- Acceso a datos solo por api.ts, nunca fetch suelto en componentes.
+- Utilidades puras en `web/src/lib/` con tests.
+- Nombres en inglés en el código y textos visibles en español.
+- No editar `web/src/components/ui/` (shadcn) a mano.
+- Evitar duplicar formatos, cálculos, tipos del API y validaciones; extraerlos cuando se repitan.
+
 ## Reglas y quién las impone
 | Regla | Lo impone |
 |---|---|
