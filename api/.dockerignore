@@ -2,3 +2,4 @@ vendor
 .env
 database/database.sqlite
 storage/logs/*
+bootstrap/cache/*.php

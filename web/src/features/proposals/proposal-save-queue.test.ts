@@ -1,0 +1,34 @@
+import { expect, it } from "vitest";
+import { SerializedSaveQueue } from "./proposal-save-queue";
+
+function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
+  let resolve: (value: T) => void = () => undefined;
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+
+  return { promise, resolve };
+}
+
+it("serializes saves and persists only the latest queued value", async () => {
+  const firstSave = deferred<boolean>();
+  const savedValues: string[] = [];
+  const queue = new SerializedSaveQueue(async (value: string) => {
+    savedValues.push(value);
+
+    if (value === "first") {
+      await firstSave.promise;
+    }
+  });
+
+  const completed = queue.enqueue("first");
+  void queue.enqueue("second");
+  void queue.enqueue("latest");
+
+  expect(savedValues).toEqual(["first"]);
+
+  firstSave.resolve(true);
+  await completed;
+
+  expect(savedValues).toEqual(["first", "latest"]);
+});
