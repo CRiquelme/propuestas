@@ -1,4 +1,4 @@
-import { expect, test, type Response as PlaywrightResponse } from "@playwright/test";
+﻿import { expect, test, type Response as PlaywrightResponse } from "@playwright/test";
 
 async function responseTitle(response: PlaywrightResponse): Promise<string> {
   const body: unknown = await response.json();
@@ -78,7 +78,7 @@ test("el listado ordena por última modificación y abre otra propuesta desde la
   await expect(page.getByRole("columnheader", { name: "Valor hora" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Costo" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Quitar" })).toBeVisible();
-  await expect(page.getByText("Total", { exact: true })).toBeVisible();
+  await expect(page.getByRole("table").getByText("Total", { exact: true })).toBeVisible();
   await page.screenshot({ path: "../evidence/refactor-frontend-1.png", fullPage: true });
 });
 
@@ -149,4 +149,25 @@ test("muestra error de guardado y conserva el valor escrito", async ({ page }) =
   await page.getByLabel("Título").fill("Valor que debe conservarse");
   await expect(page.locator('div[role="status"]')).toContainText("Error");
   await expect(page.getByLabel("Título")).toHaveValue("Valor que debe conservarse");
+});
+
+test("calcula Boleta bruta y Factura neta con tasas 2026", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible();
+  await page.getByLabel("Trabajo").first().fill("Servicio profesional");
+  await page.getByLabel("Horas").first().fill("5");
+  await page.getByLabel("Valor hora").first().fill("20000");
+
+  await page.getByLabel("Tipo de documento").selectOption("receipt");
+  await page.getByLabel("Base del monto").selectOption("gross");
+  await page.getByLabel("A\u00f1o de tasas").selectOption("2026");
+  await expect(page.getByText("15.250", { exact: false })).toBeVisible();
+  await expect(page.getByText("84.750", { exact: false })).toBeVisible();
+
+  await page.getByLabel("Tipo de documento").selectOption("invoice");
+  await page.getByLabel("Base del monto").selectOption("net");
+  await expect(page.getByText("$19.000", { exact: true })).toBeVisible();
+  await expect(page.getByText("$119.000", { exact: true })).toBeVisible();
+  await page.screenshot({ path: "../evidence/issue-3.png", fullPage: true });
 });

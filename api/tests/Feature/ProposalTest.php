@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Models\Proposal;
+use Database\Seeders\TaxRateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\assertDatabaseHas;
@@ -12,6 +14,11 @@ use function Pest\Laravel\patchJson;
 use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    /** @var TestCase $this */
+    $this->seed(TaxRateSeeder::class);
+});
 
 it('creates a proposal with one empty item at the configured hourly rate', function (): void {
     config(['proposals.hourly_rate' => 20_000]);

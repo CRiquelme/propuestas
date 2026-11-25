@@ -1,4 +1,4 @@
-import { expect, it, vi } from "vitest";
+﻿import { expect, it, vi } from "vitest";
 import { addItemToCurrentProposal } from "./proposal-item-mutations";
 import type { Proposal, ProposalItem } from "./proposal-types";
 
@@ -12,7 +12,7 @@ it("editar el 1.º ítem mientras se añade el 2.º no lo borra", async () => {
   const firstItem: ProposalItem = { id: 1, work: null, hours: null, hourly_rate: 20000, cost: 0 };
   let currentProposal: Proposal = {
     id: 7, title: "Propuesta", applicant: null, email: null, description: null,
-    hourly_rate: 20000, updated_at: null, items: [firstItem],
+    hourly_rate: 20000, document_type: "invoice", amount_basis: "net", tax_year: 2026, vat_basis_points: 1900, withholding_basis_points: 1525, totals: { net: 0, vat: 0, total: 0 }, updated_at: null, items: [firstItem],
   };
   const secondItem: ProposalItem = { id: 2, work: null, hours: null, hourly_rate: 20000, cost: 0 };
   const pendingItem = deferred<ProposalItem>();
