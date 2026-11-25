@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { SerializedSaveQueue } from "./proposal-save-queue";
+import { SerializedSaveQueue } from "./save-queue";
 
 function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
   let resolve: (value: T) => void = () => undefined;

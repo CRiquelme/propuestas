@@ -1,4 +1,4 @@
-import type { ApiResponse, Proposal, ProposalItem, TaxRate } from "@/features/proposals/proposal-types";
+import type { ApiResponse, Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
 
 async function request<T>(url: string, init: RequestInit): Promise<T> {
   const response = await fetch(url, init);

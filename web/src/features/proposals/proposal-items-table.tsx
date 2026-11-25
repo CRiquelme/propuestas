@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency } from "@/lib/format";
-import { isCompleteProposalItem } from "@/features/proposals/proposal-items";
-import type { ProposalItem } from "@/features/proposals/proposal-types";
+import { isCompleteProposalItem } from "@/features/proposals/lib/items";
+import type { ProposalItem } from "@/features/proposals/types";
 
 type Props = { items: ProposalItem[]; rates: Record<number, string>; onItemChange: (itemId: number, updates: Partial<ProposalItem>) => void; onRateChange: (itemId: number, value: string) => void; onAdd: () => void; onRemove: (item: ProposalItem) => void };
 

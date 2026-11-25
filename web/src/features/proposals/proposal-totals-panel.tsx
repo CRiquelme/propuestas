@@ -1,8 +1,8 @@
 "use client";
 
 import { formatCurrency } from "@/lib/format";
-import { calculateProposalTotals } from "@/features/proposals/proposal-totals";
-import type { Proposal, ProposalAmountBasis, ProposalDocumentType, TaxRate } from "@/features/proposals/proposal-types";
+import { calculateProposalTotals } from "@/features/proposals/lib/totals";
+import type { Proposal, ProposalAmountBasis, ProposalDocumentType, TaxRate } from "@/features/proposals/types";
 
 type Props = { proposal: Proposal; rates: TaxRate[]; onChange: (proposal: Proposal) => void };
 

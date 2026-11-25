@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProposalSidebar } from "@/features/proposals/proposal-sidebar";
 import { createProposal as createProposalRequest } from "@/features/proposals/api";
-import type { Proposal } from "@/features/proposals/proposal-types";
+import type { Proposal } from "@/features/proposals/types";
 type ProposalDashboardProps = { initialProposals: Proposal[]; apiBaseUrl: string };
 export function ProposalDashboard({ initialProposals, apiBaseUrl }: ProposalDashboardProps) {
   const router = useRouter();

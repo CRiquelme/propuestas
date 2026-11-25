@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { createProposal, addProposalItem, deleteProposal, removeProposalItem } from "@/features/proposals/api";
-import { addItemToCurrentProposal, removeItemFromCurrentProposal } from "@/features/proposals/proposal-item-mutations";
+import { addItemToCurrentProposal, removeItemFromCurrentProposal } from "@/features/proposals/lib/item-mutations";
 import { ProposalHeader } from "@/features/proposals/proposal-header";
 import { ProposalItemsTable } from "@/features/proposals/proposal-items-table";
 import { ProposalSidebar } from "@/features/proposals/proposal-sidebar";
 import { useProposalAutosave } from "@/features/proposals/use-proposal-autosave";
 import { SaveStatus } from "@/features/proposals/save-status";
 import { ProposalTotalsPanel } from "@/features/proposals/proposal-totals-panel";
-import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/proposal-types";
+import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
 
 type ProposalEditorProps = { initialProposal: Proposal; initialProposals: Proposal[]; apiBaseUrl: string; initialTaxRates: TaxRate[] };
 

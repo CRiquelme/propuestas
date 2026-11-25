@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { Proposal } from "@/features/proposals/proposal-types";
+import type { Proposal } from "@/features/proposals/types";
 type ProposalSidebarProps = {
   proposals: Proposal[];
   currentProposalId?: number;

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ProposalDashboard } from "@/features/proposals/proposal-dashboard";
 import { getProposals } from "@/features/proposals/api";
-import type { Proposal } from "@/features/proposals/proposal-types";
+import type { Proposal } from "@/features/proposals/types";
 
 const apiUrl = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 

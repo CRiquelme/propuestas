@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { calculateProposalItemsCost, isCompleteProposalItem } from "./proposal-items";
-import type { ProposalItem } from "./proposal-types";
+import { calculateProposalItemsCost, isCompleteProposalItem } from "./items";
+import type { ProposalItem } from "../types";
 
 describe("ítems de propuesta", () => {
   it("conserva filas incompletas sin sumarlas al costo", () => {

@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { Proposal } from "@/features/proposals/proposal-types";
+import type { Proposal } from "@/features/proposals/types";
 
 type Props = { proposal: Proposal; expanded: boolean; onToggle: () => void; onChange: (proposal: Proposal) => void };
 

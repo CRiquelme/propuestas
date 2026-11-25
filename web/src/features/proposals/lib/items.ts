@@ -1,4 +1,4 @@
-import type { ProposalItem } from "@/features/proposals/proposal-types";
+import type { ProposalItem } from "@/features/proposals/types";
 
 export function isCompleteProposalItem(item: ProposalItem): boolean {
   return item.work !== null && item.work.trim().length > 0 && item.hours !== null && item.hours > 0 && item.hourly_rate > 0;

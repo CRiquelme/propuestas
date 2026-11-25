@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { calculateProposalTotals, changeProposalCalculationMode, changeProposalTaxYear } from "./proposal-totals";
-import type { ProposalCalculationInput, TaxRate } from "./proposal-totals";
+import { calculateProposalTotals, changeProposalCalculationMode, changeProposalTaxYear } from "./totals";
+import type { ProposalCalculationInput, TaxRate } from "./totals";
 
 const taxRates: TaxRate[] = [
   { year: 2026, vat_basis_points: 1900, withholding_basis_points: 1525 },
