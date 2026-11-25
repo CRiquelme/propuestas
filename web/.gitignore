@@ -41,3 +41,11 @@ yarn-error.log*
 next-env.d.ts
 /playwright-report/
 /test-results/
+
+!.env.example
+*.key
+id_rsa*
+auth.json
+*.p12
+credentials*.json
+.npmrc
