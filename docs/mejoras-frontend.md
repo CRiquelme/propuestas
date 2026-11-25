@@ -4,7 +4,7 @@ Lista viva, fuera del roadmap. Se atiende en la pasada de refactor al cerrar cad
 
 ## Pendientes
 
-Sin pendientes priorizados.
+- Extraer la validación del valor hora (entero positivo), repetida tres veces en `hooks/use-autosave.ts`, a una función en `lib/` con su test en Vitest.
 
 ## Hechas
 
