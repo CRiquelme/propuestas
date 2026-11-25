@@ -28,6 +28,8 @@ Lista viva, fuera del roadmap. Se atiende en la pasada de refactor al cerrar cad
 
 5. proposal-save-queue.ts: limpiar drainPromise en un finally para que la cola no quede trabada si save() lanza
 
+6. Pasar los ítems de tarjetas a una tabla editable en línea con Table de shadcn (ya está en `web/src/components/ui/table.tsx`), con columnas Trabajo, Horas, Valor hora, Costo y Quitar, y una fila de Total. Se hace en la pasada de refactor después del issue 2, fuera del roadmap.
+
 ## Hechas
 
 (vacío)
