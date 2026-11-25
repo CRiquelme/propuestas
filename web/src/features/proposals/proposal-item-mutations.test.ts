@@ -1,0 +1,36 @@
+import { expect, it, vi } from "vitest";
+import { addItemToCurrentProposal } from "./proposal-item-mutations";
+import type { Proposal, ProposalItem } from "./proposal-types";
+
+function deferred<T>() {
+  let resolve: (value: T) => void = () => undefined;
+  const promise = new Promise<T>((resolvePromise) => { resolve = resolvePromise; });
+  return { promise, resolve };
+}
+
+it("editar el 1.º ítem mientras se añade el 2.º no lo borra", async () => {
+  const firstItem: ProposalItem = { id: 1, work: null, hours: null, hourly_rate: 20000, cost: 0 };
+  let currentProposal: Proposal = {
+    id: 7, title: "Propuesta", applicant: null, email: null, description: null,
+    hourly_rate: 20000, updated_at: null, items: [firstItem],
+  };
+  const secondItem: ProposalItem = { id: 2, work: null, hours: null, hourly_rate: 20000, cost: 0 };
+  const pendingItem = deferred<ProposalItem>();
+  const addItemRequest = vi.fn((proposal: Proposal) => {
+    expect(proposal).toBe(currentProposal);
+    return pendingItem.promise;
+  });
+  const saveProposal = vi.fn((next: Proposal) => { currentProposal = next; });
+
+  const pendingAdd = addItemToCurrentProposal(addItemRequest, () => currentProposal, saveProposal);
+  currentProposal = {
+    ...currentProposal,
+    items: [{ ...firstItem, work: "Consultoría", hours: 2, hourly_rate: 25000, cost: 50000 }],
+  };
+  pendingItem.resolve(secondItem);
+  await pendingAdd;
+
+  expect(addItemRequest).toHaveBeenCalledOnce();
+  expect(currentProposal.items).toHaveLength(2);
+  expect(currentProposal.items[0]).toMatchObject({ work: "Consultoría", hours: 2, hourly_rate: 25000, cost: 50000 });
+});
