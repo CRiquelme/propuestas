@@ -7,9 +7,18 @@ on:
 permissions:
   contents: read
 
+# Un solo runner (Nitro): nunca dos corridas a la vez, comparten Docker.
+concurrency:
+  group: ci-nitro
+  cancel-in-progress: false
+
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # Runner self-hosted en Nitro (WSL). No usa minutos de GitHub.
+    runs-on: [self-hosted, linux, x64, nitro]
+    timeout-minutes: 30
+    env:
+      E2E_PROJECT: propuestas-issue1-e2e
     steps:
       - uses: actions/checkout@v7
         with:
@@ -17,11 +26,16 @@ jobs:
       - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: "8.4"
-          extensions: mbstring, intl, pdo_sqlite, zip, bcmath
-          tools: composer:v2
+      # setup-php necesita sudo/apt en self-hosted; se usa el PHP 8.4 de herd-lite ya instalado en Nitro.
+      - name: PHP 8.4 de Nitro (herd-lite)
+        run: |
+          echo "$HOME/.config/herd-lite/bin" >> "$GITHUB_PATH"
+          echo "PHP_INI_SCAN_DIR=$HOME/.config/herd-lite/bin" >> "$GITHUB_ENV"
+      - name: Verificar PHP y extensiones
+        run: |
+          php -v
+          composer --version
+          php -r 'foreach (["mbstring","intl","pdo_sqlite","zip","bcmath"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "falta $e\n"); exit(1); } }'
       - run: composer install --working-dir=api --no-interaction --prefer-dist
       - run: cp api/.env.example api/.env && php api/artisan key:generate
       - uses: pnpm/action-setup@v6
@@ -32,6 +46,9 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm --dir web install --frozen-lockfile
       - run: pnpm check
+      - name: Bajar contenedores e2e
+        if: always()
+        run: docker compose -p "$E2E_PROJECT" -f compose.yaml -f compose.e2e.yaml down --remove-orphans || true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
