@@ -28,6 +28,7 @@ La lista para armar Propuestas, el cotizador por horas en Laravel, Next.js y Doc
 - [Paso 7 · gitleaks](#paso-7--gitleaks)
 - [Paso 8 · GitHub y Actions](#paso-8--github-y-actions)
 - [Paso 9 · Cada feature](#paso-9--cada-feature)
+- [Candidatos a futuro](#candidatos-a-futuro)
 - [Paso 10 · Retro](#paso-10--retro)
 - [Falta probar en Nitro](#falta-probar-en-nitro)
 - [Referencias](#referencias)
@@ -826,6 +827,34 @@ Para la issue de totales, estos tests deberían existir antes del código:
 - Redondeo a pesos enteros.
 
 - Estado: sin probar.
+
+## Candidatos a futuro
+
+Ítems no numerados y no comprometidos. TanStack Query no está en este roadmap: sigue pendiente en `docs/mejoras-frontend.md`.
+
+### Validación con Zod
+
+Candidato, no comprometido. Referencia: https://zod.dev/
+
+Objetivo: validar con esquemas tipados de Zod los datos que cruzan la frontera entre la API y el front, para que nada inválido pase sin detectarse.
+
+Alcance: definir esquemas Zod para las respuestas de la API en `api.ts` (parsear antes de usar los datos) y para los formularios del editor, derivando los tipos de TypeScript con `z.infer`. En Laravel la validación de entrada sigue con Form Requests.
+
+Criterio de éxito: una respuesta o un payload inválido se rechaza en el borde y un test de Vitest lo demuestra.
+
+### Skill Impeccable (diseño de interfaces)
+
+Candidato, no comprometido.
+
+Qué es: Impeccable es una skill open source de Paul Bakaus para diseño de interfaces en el front de React. Tiene un detector de AI slop con 62 reglas.
+
+Comandos útiles: `critique` (usabilidad), `audit` (accesibilidad, rendimiento y responsive, con hallazgos de P0 a P3), `polish`, `harden` (errores y casos borde) y `clarify` (texto de la interfaz).
+
+Uso: se instala con `npx impeccable install` y primero se corre `impeccable init`.
+
+Alcance: encaja solo en el front, no en la API. Lo más útil sería correr `audit` y `critique` sobre el editor y el dashboard antes de sacar capturas para el portafolio.
+
+Cuidados: que la interfaz siga en español y que `init` no lea ningún `.env`. Como corre dentro del agente gasta cuota, así que hay que usarlo con objetivos chicos.
 
 ## Paso 10 · Retro
 
