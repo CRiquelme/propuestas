@@ -33,5 +33,8 @@ async function ProposalDetails({ params }: ProposalPageProps) {
 
   const result = (await response.json()) as ApiResponse<Proposal>;
 
-  return <ProposalEditor initialProposal={result.data} apiBaseUrl={clientApiBaseUrl} />;
+  const listResponse = await fetch(serverApiBaseUrl + "/api/proposals", { cache: "no-store" });
+  const proposals = listResponse.ok ? ((await listResponse.json()) as ApiResponse<Proposal[]>).data : [];
+
+  return <ProposalEditor initialProposal={result.data} initialProposals={proposals} apiBaseUrl={clientApiBaseUrl} />;
 }

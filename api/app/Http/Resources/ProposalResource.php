@@ -11,15 +11,10 @@ use LogicException;
 
 final class ProposalResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
         $proposal = $this->resource;
-
         if (! $proposal instanceof Proposal) {
             throw new LogicException('The proposal resource requires a Proposal model.');
         }
@@ -27,7 +22,11 @@ final class ProposalResource extends JsonResource
         return [
             'id' => $proposal->id,
             'title' => $proposal->title,
+            'applicant' => $proposal->applicant,
+            'email' => $proposal->email,
+            'description' => $proposal->description,
             'hourly_rate' => $proposal->hourly_rate,
+            'updated_at' => $proposal->updated_at?->toISOString(),
             'items' => ProposalItemResource::collection($proposal->items),
         ];
     }

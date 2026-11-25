@@ -11,26 +11,23 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property int $id
  * @property string $title
+ * @property string|null $applicant
+ * @property string|null $email
+ * @property string|null $description
  * @property int $hourly_rate
  * @property-read Collection<int, ProposalItem> $items
  */
 final class Proposal extends Model
 {
-    protected $fillable = ['title', 'hourly_rate'];
+    protected $fillable = ['title', 'applicant', 'email', 'description', 'hourly_rate'];
 
-    /**
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     protected function casts(): array
     {
-        return [
-            'hourly_rate' => 'integer',
-        ];
+        return ['hourly_rate' => 'integer'];
     }
 
-    /**
-     * @return HasMany<ProposalItem, $this>
-     */
+    /** @return HasMany<ProposalItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(ProposalItem::class);

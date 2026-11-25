@@ -5,14 +5,14 @@ export type ProposalItem = {
   hourly_rate: number;
   cost: number;
 };
-
 export type Proposal = {
   id: number;
   title: string;
+  applicant: string | null;
+  email: string | null;
+  description: string | null;
   hourly_rate: number;
+  updated_at: string | null;
   items: ProposalItem[];
 };
-
-export type ApiResponse<T> = {
-  data: T;
-};
+export type ApiResponse<T> = { data: T };
