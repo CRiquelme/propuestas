@@ -1,8 +1,8 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { ProposalEditor } from "@/features/proposals/proposal-editor";
-import { getProposal, getProposals } from "@/features/proposals/api";
+import { getProposal, getProposals, getTaxRates } from "@/features/proposals/api";
 import type { Proposal } from "@/features/proposals/proposal-types";
 
 type ProposalPageProps = {
@@ -29,6 +29,7 @@ async function ProposalDetails({ params }: ProposalPageProps) {
   }
   let proposals: Proposal[] = [];
   try { proposals = await getProposals(serverApiBaseUrl); } catch { proposals = []; }
+  const taxRates = await getTaxRates(serverApiBaseUrl).catch(() => []);
 
-  return <ProposalEditor key={proposal.id} initialProposal={proposal} initialProposals={proposals} apiBaseUrl={clientApiBaseUrl} />;
+  return <ProposalEditor key={proposal.id} initialProposal={proposal} initialProposals={proposals} apiBaseUrl={clientApiBaseUrl} initialTaxRates={taxRates} />;
 }

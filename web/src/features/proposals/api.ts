@@ -1,4 +1,4 @@
-import type { ApiResponse, Proposal, ProposalItem } from "@/features/proposals/proposal-types";
+import type { ApiResponse, Proposal, ProposalItem, TaxRate } from "@/features/proposals/proposal-types";
 
 async function request<T>(url: string, init: RequestInit): Promise<T> {
   const response = await fetch(url, init);
@@ -26,12 +26,19 @@ export async function getProposals(apiBaseUrl: string): Promise<Proposal[]> {
   return (await request<ApiResponse<Proposal[]>>(apiBaseUrl + "/api/proposals", { cache: "no-store" })).data;
 }
 
+export async function getTaxRates(apiBaseUrl: string): Promise<TaxRate[]> {
+  return (await request<ApiResponse<TaxRate[]>>(apiBaseUrl + "/api/tax-rates", { cache: "no-store" })).data;
+}
+
 export async function updateProposal(apiBaseUrl: string, proposal: Proposal): Promise<Proposal> {
   const data = {
     title: proposal.title,
     applicant: proposal.applicant,
     email: proposal.email,
     description: proposal.description,
+    document_type: proposal.document_type,
+    amount_basis: proposal.amount_basis,
+    tax_year: proposal.tax_year,
     items: proposal.items.map(({ id, work, hours, hourly_rate }) => ({ id, work, hours, hourly_rate })),
   };
   return (await request<ApiResponse<Proposal>>(apiBaseUrl + "/api/proposals/" + String(proposal.id), json("PATCH", data))).data;

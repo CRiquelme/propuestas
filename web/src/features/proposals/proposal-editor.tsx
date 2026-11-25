@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -11,11 +11,12 @@ import { ProposalItemsTable } from "@/features/proposals/proposal-items-table";
 import { ProposalSidebar } from "@/features/proposals/proposal-sidebar";
 import { useProposalAutosave } from "@/features/proposals/use-proposal-autosave";
 import { SaveStatus } from "@/features/proposals/save-status";
-import type { Proposal, ProposalItem } from "@/features/proposals/proposal-types";
+import { ProposalTotalsPanel } from "@/features/proposals/proposal-totals-panel";
+import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/proposal-types";
 
-type ProposalEditorProps = { initialProposal: Proposal; initialProposals: Proposal[]; apiBaseUrl: string };
+type ProposalEditorProps = { initialProposal: Proposal; initialProposals: Proposal[]; apiBaseUrl: string; initialTaxRates: TaxRate[] };
 
-export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl }: ProposalEditorProps) {
+export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl, initialTaxRates }: ProposalEditorProps) {
   const router = useRouter();
   const [proposals, setProposals] = useState(initialProposals);
   const [headerExpanded, setHeaderExpanded] = useState(false);
@@ -67,6 +68,7 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl }
       <section className="flex flex-col gap-6 rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
         <ProposalHeader proposal={proposal} expanded={headerExpanded} onToggle={() => { setHeaderExpanded(!headerExpanded); }} onChange={editor.setProposal} />
         <ProposalItemsTable items={proposal.items} rates={editor.rateDrafts} onItemChange={editor.updateItem} onRateChange={editor.updateHourlyRate} onAdd={() => { void addItem(); }} onRemove={(item) => { void removeItem(item); }} />
+        <ProposalTotalsPanel proposal={proposal} rates={initialTaxRates} onChange={editor.setProposal} />
         <div className="flex items-center justify-between gap-3">
           <SaveStatus state={editor.saveState} error={editor.errorMessage} onRetry={editor.retrySave} />
           <AlertDialog>
