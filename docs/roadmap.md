@@ -29,6 +29,7 @@ La lista para armar Propuestas, el cotizador por horas en Laravel, Next.js y Doc
 - [Paso 8 · GitHub y Actions](#paso-8--github-y-actions)
 - [Paso 9 · Cada feature](#paso-9--cada-feature)
 - [Candidatos a futuro](#candidatos-a-futuro)
+  - [Skill Ponytail (cambios mínimos)](#skill-ponytail-cambios-mínimos)
 - [Paso 10 · Retro](#paso-10--retro)
 - [Falta probar en Nitro](#falta-probar-en-nitro)
 - [Referencias](#referencias)
@@ -855,6 +856,15 @@ Uso: se instala con `npx impeccable install` y primero se corre `impeccable init
 Alcance: encaja solo en el front, no en la API. Lo más útil sería correr `audit` y `critique` sobre el editor y el dashboard antes de sacar capturas para el portafolio.
 
 Cuidados: que la interfaz siga en español y que `init` no lea ningún `.env`. Como corre dentro del agente gasta cuota, así que hay que usarlo con objetivos chicos.
+
+### Skill Ponytail (cambios mínimos)
+
+Fuente: https://www.skills.sh/dietrichgebert/ponytail/ponytail
+- Qué es: un skill que pide al agente el cambio más chico que resuelva el problema completo. Antes de escribir revisa todo lo que toca (llamadas, tests, fixtures, configuración, exports) y al final dice en una o dos líneas qué no verificó y qué riesgo queda.
+- Por qué nos sirve: calza con el método Poteto, porque deja diffs chicos y un cierre con evidencia y riesgos.
+- Cómo probarlo: en modo `lite`, en el próximo issue, comparando el tamaño del diff y la calidad del cierre.
+- Cuidados: instalarlo solo dentro del repo y revisar qué archivos cambia el instalador (`npx skills add` puede dejar hooks en Claude, Cursor, Gemini o Codex). No debe leer ningún .env.
+- Descartado por ahora: Caveman (https://www.skills.sh/juliusbrussee/caveman/caveman). Comprime las respuestas para ahorrar tokens, pero los reportes los leemos personas y se pueden perder negaciones o matices.
 
 ## Paso 10 · Retro
 
