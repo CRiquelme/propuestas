@@ -1,4 +1,4 @@
 #!/bin/sh
 set -e
 gitleaks git --no-banner --redact
-pnpm check
+corepack pnpm check

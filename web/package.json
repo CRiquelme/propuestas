@@ -11,7 +11,7 @@
     "test": "vitest run",
     "e2e": "sh ../scripts/e2e-docker.sh",
     "e2e:host": "playwright test",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm e2e"
+    "check": "corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test && corepack pnpm e2e"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

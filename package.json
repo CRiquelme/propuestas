@@ -3,9 +3,9 @@
   "private": true,
   "packageManager": "pnpm@10.34.6",
   "scripts": {
-    "check": "pnpm check:encoding && pnpm check:api && pnpm check:web",
+    "check": "node scripts/check-pnpm-version.mjs && corepack pnpm check:encoding && corepack pnpm check:api && corepack pnpm check:web",
     "check:api": "composer --working-dir=api check",
-    "check:web": "pnpm --dir web check",
+    "check:web": "corepack pnpm --dir web check",
     "hooks": "git config core.hooksPath .githooks",
     "e2e": "corepack pnpm --dir web e2e",
     "evidence": "sh scripts/evidence.sh",
