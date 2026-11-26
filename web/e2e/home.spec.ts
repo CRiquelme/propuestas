@@ -92,11 +92,13 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
   await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
   await page.getByLabel("Solicitante").fill("Ana Pérez");
   await page.getByLabel("Correo").fill("ana@example.cl");
-  await page.getByLabel("Descripción").fill("Diseño de marca");
+  await page.getByLabel("Descripción", { exact: true }).fill("Diseño de marca");
 
   await page.getByRole("button", { name: "Añadir ítem" }).click();
   const workInputs = page.getByLabel("Trabajo");
+  await expect(page.getByRole("button", { name: "Quitar ítem: sin descripción" })).toBeVisible();
   await workInputs.nth(0).fill("Consultoría");
+  await expect(page.getByRole("button", { name: "Quitar ítem: Consultoría" })).toBeVisible();
   await page.getByLabel("Horas").nth(0).fill("2");
   await page.getByLabel("Valor hora").nth(0).fill("25000");
   await page.getByLabel("Valor hora").nth(0).fill("");
@@ -114,12 +116,12 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
   await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
   await expect(page.getByLabel("Solicitante")).toHaveValue("Ana Pérez");
   await expect(page.getByLabel("Correo")).toHaveValue("ana@example.cl");
-  await expect(page.getByLabel("Descripción")).toHaveValue("Diseño de marca");
+  await expect(page.getByLabel("Descripción", { exact: true })).toHaveValue("Diseño de marca");
   await expect(page.getByLabel("Trabajo").nth(0)).toHaveValue("Consultoría");
   await expect(page.getByLabel("Trabajo").nth(1)).toHaveValue("Borrador incompleto");
   await expect(page.getByRole("table").getByText(/50\.000/).first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Quitar ítem" }).nth(1).click();
+  await page.getByRole("button", { name: "Quitar ítem: Borrador incompleto" }).click();
   await expect(page.getByLabel("Trabajo")).toHaveCount(1);
   await expect(page.getByText("Borrador incompleto")).toHaveCount(0);
 

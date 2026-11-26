@@ -22,7 +22,7 @@ export function ProposalItemsTable({ items, rates, onItemChange, onRateChange, o
           <TableCell><Label className="sr-only" htmlFor={"item-hours-" + String(item.id)}>Horas</Label><Input id={"item-hours-" + String(item.id)} type="number" min="1" step="1" value={item.hours ?? ""} onChange={(event) => { const value = event.currentTarget.value; const hours = value === "" ? null : Number(value); if (hours === null || Number.isInteger(hours)) onItemChange(item.id, { hours }); }} /></TableCell>
           <TableCell><Label className="sr-only" htmlFor={"item-rate-" + String(item.id)}>Valor hora</Label><Input id={"item-rate-" + String(item.id)} type="number" min="1" step="1" value={rates[item.id] ?? String(item.hourly_rate)} onChange={(event) => { onRateChange(item.id, event.currentTarget.value); }} /></TableCell>
           <TableCell className="text-right"><output className="font-medium tabular-nums">{formatCurrency(isCompleteProposalItem(item) && item.hours !== null ? item.hours * item.hourly_rate : 0)}</output></TableCell>
-          <TableCell><Button type="button" variant="ghost" onClick={() => { onRemove(item); }}>Quitar ítem</Button></TableCell>
+          <TableCell><Button type="button" variant="ghost" aria-label={"Quitar ítem: " + (item.work?.trim() || "sin descripción")} onClick={() => { onRemove(item); }}>Quitar ítem</Button></TableCell>
         </TableRow>)}</TableBody>
         <TableFooter><TableRow><TableCell colSpan={3}>Total</TableCell><TableCell className="text-right"><output className="font-semibold tabular-nums">{formatCurrency(total)}</output></TableCell><TableCell /></TableRow></TableFooter>
       </Table>
