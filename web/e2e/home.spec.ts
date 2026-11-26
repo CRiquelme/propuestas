@@ -39,6 +39,11 @@ test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar 
   await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/login$/);
+  const unauthenticatedStatus = await page.evaluate(async () => {
+    const response = await fetch("/api/me", { credentials: "include", headers: { Accept: "application/json" } });
+    return response.status;
+  });
+  expect(unauthenticatedStatus).toBe(401);
   await page.getByLabel("Correo").fill(userEmail);
   await page.getByLabel("Contraseña", { exact: true }).fill("Contraseña equivocada");
   await page.getByRole("button", { name: "Entrar" }).click();

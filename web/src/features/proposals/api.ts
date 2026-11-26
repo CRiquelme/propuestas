@@ -11,7 +11,9 @@ function hasTitleLengthError(payload: unknown): boolean {
 }
 
 async function request<T>(url: string, init: RequestInit): Promise<T> {
-  const response = await fetch(url, { credentials: "include", ...init });
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  const response = await fetch(url, { credentials: "include", ...init, headers });
   if (!response.ok) {
     const payload: unknown = await response.json().catch(() => null);
     if (response.status === 422 && hasTitleLengthError(payload)) throw new Error(TITLE_TOO_LONG_MESSAGE);
