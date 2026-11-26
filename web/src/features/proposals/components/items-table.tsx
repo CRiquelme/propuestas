@@ -24,7 +24,7 @@ export function ProposalItemsTable({ items, rates, onItemChange, onRateChange, o
           <TableCell className="text-right"><output className="font-medium tabular-nums">{formatCurrency(isCompleteProposalItem(item) && item.hours !== null ? item.hours * item.hourly_rate : 0)}</output></TableCell>
           <TableCell><Button type="button" variant="ghost" aria-label={"Quitar ítem: " + (item.work?.trim() || "sin descripción")} onClick={() => { onRemove(item); }}>Quitar ítem</Button></TableCell>
         </TableRow>)}</TableBody>
-        <TableFooter><TableRow><TableCell colSpan={3}>Total</TableCell><TableCell className="text-right"><output className="font-semibold tabular-nums">{formatCurrency(total)}</output></TableCell><TableCell /></TableRow></TableFooter>
+        <TableFooter><TableRow><TableCell colSpan={3}>Total de ítems</TableCell><TableCell className="text-right"><output className="font-semibold tabular-nums">{formatCurrency(total)}</output></TableCell><TableCell /></TableRow></TableFooter>
       </Table>
     </div>
   </section>;

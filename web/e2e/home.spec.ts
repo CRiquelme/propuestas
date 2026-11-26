@@ -89,7 +89,8 @@ test("el listado ordena por última modificación y abre otra propuesta desde la
   await expect(page.getByRole("columnheader", { name: "Valor hora" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Costo" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Quitar" })).toBeVisible();
-  await expect(page.getByRole("table").getByText("Total", { exact: true })).toBeVisible();
+  await expect(page.getByRole("table").getByText("Total de ítems", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Totales" }).getByText("Total", { exact: true })).toBeVisible();
   await page.screenshot({ path: "test-results/refactor-frontend-1.png", fullPage: true });
 });
 
