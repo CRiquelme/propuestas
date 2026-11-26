@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Laravel\Sanctum\Http\Middleware\AuthenticateSession;
-use Laravel\Sanctum\Sanctum;
 
 return [
 
@@ -21,13 +20,15 @@ return [
     */
 
     'stateful' => (function (): array {
+        $apiOrigin = config('app.api_origin');
         $webOrigin = config('app.web_origin');
         $e2eOrigin = config('app.e2e_origin');
         $origins = array_filter([
+            is_string($apiOrigin) ? $apiOrigin : '',
             is_string($webOrigin) ? $webOrigin : '',
             is_string($e2eOrigin) ? $e2eOrigin : '',
         ]);
-        $domains = ['localhost', '127.0.0.1', '::1', Sanctum::currentApplicationUrlWithPort()];
+        $domains = ['localhost', '127.0.0.1', '::1'];
         foreach ($origins as $origin) {
             $parts = parse_url((string) $origin);
             $host = is_array($parts) ? ($parts['host'] ?? null) : null;
