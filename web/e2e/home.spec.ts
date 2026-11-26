@@ -172,3 +172,55 @@ test("calcula Boleta bruta y Factura neta con tasas 2026", async ({ page }) => {
   await expect(page.getByText("Guardado")).toBeVisible();
   await page.locator("main").first().screenshot({ path: "test-results/issue-3.png" });
 });
+
+test("el botón destructivo conserva contraste AA en tema claro y oscuro", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  const button = page.getByRole("button", { name: "Eliminar propuesta" });
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+
+  for (const theme of ["light", "dark"] as const) {
+    await page.locator("html").evaluate((element, nextTheme) => {
+      element.classList.toggle("dark", nextTheme === "dark");
+    }, theme);
+    const measurement = await button.evaluate((element) => {
+      const context = document.createElement("canvas").getContext("2d");
+      if (!context) throw new Error("No se pudo medir el contraste en canvas.");
+      const pixel = (color: string): [number, number, number] => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const data = context.getImageData(0, 0, 1, 1).data;
+        return [data[0] ?? 0, data[1] ?? 0, data[2] ?? 0];
+      };
+      const composite = (foreground: string, background: string): [number, number, number] => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = background;
+        context.fillRect(0, 0, 1, 1);
+        context.fillStyle = foreground;
+        context.fillRect(0, 0, 1, 1);
+        const data = context.getImageData(0, 0, 1, 1).data;
+        return [data[0] ?? 0, data[1] ?? 0, data[2] ?? 0];
+      };
+      const style = getComputedStyle(element);
+      let ancestor: HTMLElement | null = element.parentElement;
+      while (ancestor && Number.parseFloat(getComputedStyle(ancestor).backgroundColor.split(",").at(-1) ?? "1") === 0) {
+        ancestor = ancestor.parentElement;
+      }
+      const backdrop = pixel(ancestor ? getComputedStyle(ancestor).backgroundColor : "#fff");
+      const background = composite(style.backgroundColor, `rgb(${backdrop.join(",")})`);
+      const foreground = pixel(style.color);
+      const luminance = (rgb: [number, number, number]): number => {
+        const linear = (channel: number): number => {
+          const normalized = channel / 255;
+          return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+        };
+        return linear(rgb[0]) * 0.2126 + linear(rgb[1]) * 0.7152 + linear(rgb[2]) * 0.0722;
+      };
+      const light = Math.max(luminance(foreground), luminance(background));
+      const dark = Math.min(luminance(foreground), luminance(background));
+      return { ratio: (light + 0.05) / (dark + 0.05), foreground: style.color, background: style.backgroundColor };
+    });
+    expect(measurement.ratio, `Contraste del tema ${theme}: ${JSON.stringify(measurement)}`).toBeGreaterThanOrEqual(4.5);
+  }
+});
