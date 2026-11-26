@@ -3,7 +3,7 @@ import { origin } from "../src/lib/origins";
 
 test.setTimeout(60_000);
 
-const homeUrl = `${origin("E2E_ORIGIN")}/`;
+const proposalsUrl = `${origin("E2E_ORIGIN")}/proposals`;
 let userEmail = "";
 const userPassword = "password";
 let accountNumber = 0;
@@ -22,7 +22,7 @@ async function signInViaApi(page: Page): Promise<void> {
     });
     if (!registration.ok) throw new Error("No se pudo crear la cuenta de prueba.");
   }, { email: userEmail, password: userPassword });
-  await page.goto("/");
+  await page.goto(proposalsUrl);
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
 }
 
@@ -33,14 +33,14 @@ async function registerAndLoginViaUi(page: Page): Promise<void> {
   await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
   await page.getByLabel("Confirmar contraseña").fill(userPassword);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await expect(page).toHaveURL(homeUrl, { timeout: 15_000 });
+  await expect(page).toHaveURL(proposalsUrl, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
   await page.getByLabel("Correo").fill(userEmail);
   await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(homeUrl, { timeout: 15_000 });
+  await expect(page).toHaveURL(proposalsUrl, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
 }
 
@@ -64,6 +64,18 @@ async function responseTitle(response: PlaywrightResponse): Promise<string> {
   return data.title;
 }
 
+async function createProposal(page: Page, title: string): Promise<{ id: number; response: PlaywrightResponse }> {
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  const titleSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().includes("/api/proposals/"));
+  await page.getByLabel("Título").fill(title);
+  const response = await titleSave;
+  expect(response.ok()).toBe(true);
+  const id = Number(new URL(response.url()).pathname.split("/").at(-1));
+  expect(Number.isSafeInteger(id) && id > 0).toBe(true);
+  return { id, response };
+}
+
 test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar sesión", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
@@ -79,13 +91,13 @@ test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar 
   await expect(page.locator("p[role=alert]")).toHaveText("Correo o contraseña incorrectos", { timeout: 15_000 });
   await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(homeUrl, { timeout: 15_000 });
+  await expect(page).toHaveURL(proposalsUrl, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
   await page.screenshot({ path: "test-results/paso-11-login.png", fullPage: true });
 });
 
-test("la portada muestra el título y la barra lateral se pliega", async ({ page }) => {
-  await page.goto("/");
+test("la página única muestra el título y la barra lateral se pliega", async ({ page }) => {
+  await page.goto(proposalsUrl);
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
   const nueva = page.getByRole("button", { name: "Nueva propuesta" });
   await expect(nueva).toBeVisible();
@@ -99,59 +111,50 @@ test("la portada muestra el título y la barra lateral se pliega", async ({ page
   await expect(nueva).toBeVisible();
 });
 
-test("el dashboard invita a elegir una propuesta cuando ya hay propuestas guardadas", async ({ page }) => {
-  await page.goto("/");
+test("el listado invita a elegir y reabre la última propuesta al volver", async ({ page }) => {
+  await page.goto(proposalsUrl);
   await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page).toHaveURL(/\/proposals\/[0-9]+$/);
-  await page.goto("/");
-  await expect(page.getByRole("link", { name: "Nueva propuesta" })).toBeVisible();
+  await expect(page).toHaveURL(proposalsUrl);
+  await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Lista de propuestas" }).getByRole("button", { name: "Nueva propuesta" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  await page.evaluate(() => { window.localStorage.clear(); });
+  await page.reload();
   await expect(page.getByRole("heading", { name: "Selecciona una propuesta o crea una nueva" })).toBeVisible();
 });
 
-test("el listado ordena por última modificación y abre otra propuesta desde la API", async ({ page }) => {
-  await page.goto("/");
-  const firstProposalUrl = page.url();
-  await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page).not.toHaveURL(firstProposalUrl);
-  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
-  const firstProposalId = new URL(page.url()).pathname.split("/").pop() ?? "";
-  const firstTitleSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/api/proposals/" + firstProposalId));
-  await page.getByLabel("Título").fill("Propuesta primera");
-  const firstSaveResponse = await firstTitleSave;
-  expect(firstSaveResponse.ok()).toBe(true);
-  expect(await responseTitle(firstSaveResponse)).toBe("Propuesta primera");
-
-  const secondProposalUrl = page.url();
-  await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page).not.toHaveURL(secondProposalUrl);
-  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
-  const secondProposalId = new URL(page.url()).pathname.split("/").pop() ?? "";
-  const secondTitleSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/api/proposals/" + secondProposalId));
-  await page.getByLabel("Título").fill("Propuesta segunda");
-  const secondSaveResponse = await secondTitleSave;
-  expect(secondSaveResponse.ok()).toBe(true);
-  expect(await responseTitle(secondSaveResponse)).toBe("Propuesta segunda");
+test("el listado ordena por última modificación y abre otra propuesta sin cambiar de URL", async ({ page }) => {
+  await page.goto(proposalsUrl);
+  const first = await createProposal(page, "Propuesta primera");
+  expect(await responseTitle(first.response)).toBe("Propuesta primera");
+  const second = await createProposal(page, "Propuesta segunda");
+  expect(await responseTitle(second.response)).toBe("Propuesta segunda");
   await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
-  const applicantSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/api/proposals/" + secondProposalId));
+  const applicantSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/api/proposals/" + String(second.id)));
   await page.getByLabel("Solicitante").fill("Solicitante segunda");
   const applicantSaveResponse = await applicantSave;
   expect(applicantSaveResponse.ok()).toBe(true);
-  const proposalLinks = page.getByRole("navigation", { name: "Lista de propuestas" }).getByRole("link");
-  await expect(proposalLinks.nth(0)).toHaveText("Propuesta segunda");
+  const sidebar = page.getByRole("navigation", { name: "Lista de propuestas" });
+  const proposalButtons = sidebar.getByRole("button");
+  await expect(proposalButtons.nth(0)).toHaveText("Propuesta segunda");
 
-  await page.getByRole("link", { name: "Propuesta primera" }).click();
+  await sidebar.getByRole("button", { name: "Propuesta primera" }).click();
+  await expect(page).toHaveURL(proposalsUrl);
   await expect(page.getByLabel("Título")).toHaveValue("Propuesta primera");
-  const firstEditSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/api/proposals/" + firstProposalId));
+  const firstEditSave = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/api/proposals/" + String(first.id)));
   await page.getByLabel("Título").fill("Propuesta primera editada");
   const firstEditResponse = await firstEditSave;
   expect(firstEditResponse.ok()).toBe(true);
   expect(await responseTitle(firstEditResponse)).toBe("Propuesta primera editada");
-  await expect(proposalLinks.nth(0)).toHaveText("Propuesta primera editada");
+  await expect(proposalButtons.nth(0)).toHaveText("Propuesta primera editada");
 
-  await page.getByRole("navigation", { name: "Lista de propuestas" }).locator('a[href="/proposals/' + secondProposalId + '"]').click();
+  await sidebar.getByRole("button", { name: "Propuesta segunda" }).click();
+  await expect(page).toHaveURL(proposalsUrl);
   await expect(page.getByRole("heading", { name: "Propuesta segunda" })).toBeVisible();
   await expect(page.getByLabel("Título")).toHaveValue("Propuesta segunda");
+  await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
   await expect(page.getByLabel("Solicitante")).toHaveValue("Solicitante segunda");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Propuesta segunda" })).toBeVisible();
@@ -169,7 +172,7 @@ test("el listado ordena por última modificación y abre otra propuesta desde la
 });
 
 test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el borrado", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(proposalsUrl);
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
   await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible();
 
@@ -218,11 +221,12 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
 
   await page.getByRole("button", { name: "Eliminar propuesta" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar" }).click();
-  await expect(page).toHaveURL("/");
-  await expect(page.getByRole("link", { name: "Cotización de identidad" })).toHaveCount(0);
+  await expect(page).toHaveURL(proposalsUrl);
+  await expect(page.getByRole("navigation", { name: "Lista de propuestas" }).getByRole("button", { name: "Cotización de identidad" })).toHaveCount(0);
 });
+
 test("muestra error de guardado y conserva el valor escrito", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(proposalsUrl);
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
   await expect(page.getByLabel("Título")).toBeVisible();
 
@@ -240,7 +244,7 @@ test("muestra error de guardado y conserva el valor escrito", async ({ page }) =
 });
 
 test("limita el título a 255 caracteres y explica el rechazo de un título largo", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(proposalsUrl);
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
   await page.route(/\/api\/proposals\/[0-9]+$/, async (route) => {
     if (route.request().method() === "PATCH") {
@@ -265,7 +269,7 @@ test("limita el título a 255 caracteres y explica el rechazo de un título larg
 });
 
 test("calcula Boleta bruta y Factura neta con tasas 2026", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(proposalsUrl);
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
   await expect(page.getByLabel("Título")).toBeVisible();
   await page.getByLabel("Trabajo").first().fill("Servicio profesional");
@@ -287,7 +291,7 @@ test("calcula Boleta bruta y Factura neta con tasas 2026", async ({ page }) => {
 });
 
 test("el botón destructivo conserva contraste AA en tema claro y oscuro", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(proposalsUrl);
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
   const button = page.getByRole("button", { name: "Eliminar propuesta" });
   await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
@@ -341,22 +345,78 @@ test("el botón destructivo conserva contraste AA en tema claro y oscuro", async
 
 test("la barra lateral móvil se abre, navega y se cierra sin desbordamiento", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto(proposalsUrl);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
 
   await page.getByRole("button", { name: "Abrir propuestas" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page).toHaveURL(/\/proposals\/[0-9]+$/);
-  const proposalPath = new URL(page.url()).pathname;
+  await expect(page).toHaveURL(proposalsUrl);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Abrir propuestas" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.screenshot({ path: "test-results/sidebar-mobile-open.png" });
-  await page.getByRole("navigation", { name: "Lista de propuestas" }).locator(`a[href="${proposalPath}"]`).click();
+  await page.getByRole("navigation", { name: "Lista de propuestas" }).getByRole("button", { name: "Nueva propuesta" }).click();
   await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
+});
+
+test("recuerda la última propuesta del usuario y abre las rutas viejas en el mismo lugar", async ({ page }) => {
+  await page.goto(proposalsUrl);
+  const first = await createProposal(page, "Propia A");
+  const second = await createProposal(page, "Propia B");
+  const sidebar = page.getByRole("navigation", { name: "Lista de propuestas" });
+  await sidebar.getByRole("button", { name: "Propia A" }).click();
+  await expect(page.getByLabel("Título")).toHaveValue("Propia A");
+  await page.reload();
+  await expect(page.getByLabel("Título")).toHaveValue("Propia A");
+
+  await page.goto(`/proposals/${String(second.id)}`);
+  await expect(page).toHaveURL(proposalsUrl);
+  await expect(page.getByLabel("Título")).toHaveValue("Propia B");
+  await page.goto(`/proposals/${String(first.id + second.id + 100000)}`);
+  await expect(page).toHaveURL(proposalsUrl);
+  await expect(page.getByRole("heading", { name: "Selecciona una propuesta o crea una nueva" })).toBeVisible();
+  await expect(page.locator("p[role=alert]")).toHaveCount(0);
+});
+
+test("sin sesión las páginas de propuestas van a iniciar sesión", async ({ page }) => {
+  await page.context().clearCookies();
+  await page.goto(proposalsUrl);
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto(`/proposals/${String(Date.now())}`);
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("en el listado solo aparecen las propuestas propias", async ({ page }) => {
+  await page.goto(proposalsUrl);
+  await createProposal(page, "Secreta de A");
+  const sidebar = page.getByRole("navigation", { name: "Lista de propuestas" });
+  await expect(sidebar.getByRole("button", { name: "Secreta de A" })).toBeVisible();
+  const otherEmail = `otra-${userEmail}`;
+  await page.evaluate(async ({ email, password }) => {
+    const csrf = async (): Promise<void> => {
+      const response = await fetch("/sanctum/csrf-cookie", { credentials: "include" });
+      if (!response.ok) throw new Error("No se pudo iniciar la sesión segura.");
+    };
+    const token = (): string => decodeURIComponent(document.cookie.split("; ").find((cookie) => cookie.startsWith("XSRF-TOKEN="))?.slice("XSRF-TOKEN=".length) ?? "");
+    await csrf();
+    await fetch("/api/logout", { method: "POST", credentials: "include", headers: { "X-XSRF-TOKEN": token() } });
+    await csrf();
+    const registration = await fetch("/api/register", {
+      method: "POST",
+      credentials: "include",
+      headers: { Accept: "application/json", "Content-Type": "application/json", "X-XSRF-TOKEN": token() },
+      body: JSON.stringify({ name: "Otra persona", email, password, password_confirmation: password }),
+    });
+    if (!registration.ok) throw new Error("No se pudo crear la otra cuenta.");
+  }, { email: otherEmail, password: userPassword });
+  await page.goto(proposalsUrl);
+  await expect(sidebar.getByRole("button", { name: "Secreta de A" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
 });

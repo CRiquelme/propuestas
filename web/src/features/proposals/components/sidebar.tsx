@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar,
@@ -17,12 +16,13 @@ import type { Proposal } from "@/features/proposals/types";
 
 type ProposalSidebarProps = {
   proposals: Proposal[];
-  currentProposalId?: number;
+  currentProposalId: number | null;
+  onSelect: (proposalId: number) => void;
   onCreate: () => void;
   isCreating?: boolean;
 };
 
-export function ProposalSidebar({ proposals, currentProposalId, onCreate, isCreating = false }: ProposalSidebarProps) {
+export function ProposalSidebar({ proposals, currentProposalId, onSelect, onCreate, isCreating = false }: ProposalSidebarProps) {
   const { state, isMobile, setOpenMobile } = useSidebar();
 
   return (
@@ -33,7 +33,7 @@ export function ProposalSidebar({ proposals, currentProposalId, onCreate, isCrea
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <Button disabled={isCreating} onClick={onCreate} className="mb-3 group-data-[collapsible=icon]:hidden">
+          <Button disabled={isCreating} onClick={() => { onCreate(); if (isMobile) setOpenMobile(false); }} className="mb-3 group-data-[collapsible=icon]:hidden">
             {isCreating ? "Creando…" : "Nueva propuesta"}
           </Button>
           <nav aria-label="Lista de propuestas">
@@ -41,12 +41,9 @@ export function ProposalSidebar({ proposals, currentProposalId, onCreate, isCrea
               {proposals.map((proposal) => (
                 <SidebarMenuItem key={proposal.id}>
                   <SidebarMenuButton asChild isActive={proposal.id === currentProposalId} tooltip={proposal.title || "Nueva propuesta"}>
-                    <Link
-                      href={"/proposals/" + String(proposal.id)}
-                      onClick={() => { if (isMobile) setOpenMobile(false); }}
-                    >
+                    <button type="button" onClick={() => { onSelect(proposal.id); if (isMobile) setOpenMobile(false); }}>
                       <span>{proposal.title || "Nueva propuesta"}</span>
-                    </Link>
+                    </button>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

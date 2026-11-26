@@ -29,7 +29,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       } else {
         await register(apiUrl, field("name"), field("email"), field("password"), field("password_confirmation"));
       }
-      router.push("/");
+      router.push("/proposals");
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo completar la solicitud.");
