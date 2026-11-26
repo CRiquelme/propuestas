@@ -11,7 +11,7 @@ export function ProposalHeader({ proposal, expanded, onToggle, onChange }: Props
   return <>
     <div className="flex flex-col gap-2">
       <Label htmlFor="proposal-title">Título</Label>
-      <Input id="proposal-title" value={proposal.title} onChange={(event) => { onChange({ ...proposal, title: event.currentTarget.value }); }} />
+      <Input id="proposal-title" maxLength={255} value={proposal.title} onChange={(event) => { onChange({ ...proposal, title: event.currentTarget.value }); }} />
     </div>
     <section className="flex flex-col gap-3 border-b pb-4">
       <Button type="button" variant="outline" aria-expanded={expanded} onClick={onToggle}>

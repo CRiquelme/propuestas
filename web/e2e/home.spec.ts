@@ -165,6 +165,31 @@ test("muestra error de guardado y conserva el valor escrito", async ({ page }) =
   await expect(page.getByLabel("Título")).toHaveValue("Valor que debe conservarse");
 });
 
+test("limita el título a 255 caracteres y explica el rechazo de un título largo", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await page.route(/\/api\/proposals\/[0-9]+$/, async (route) => {
+    if (route.request().method() === "PATCH") {
+      await route.fulfill({
+        status: 422,
+        contentType: "application/json",
+        body: JSON.stringify({
+          message: "The title field must not be greater than 255 characters.",
+          errors: { title: ["The title field must not be greater than 255 characters."] },
+        }),
+      });
+      return;
+    }
+    await route.continue();
+  });
+
+  const title = page.getByLabel("Título");
+  await title.fill("T".repeat(300));
+  await expect(page.locator('p[role="alert"]')).toHaveText("El título admite hasta 255 caracteres");
+  await expect(title).toHaveAttribute("maxlength", "255");
+  await expect(title).toHaveValue("T".repeat(255));
+});
+
 test("calcula Boleta bruta y Factura neta con tasas 2026", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Nueva propuesta" }).click();

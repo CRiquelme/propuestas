@@ -1,8 +1,24 @@
 import type { ApiResponse, Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
 
+export const TITLE_TOO_LONG_MESSAGE = "El título admite hasta 255 caracteres";
+
+function hasTitleLengthError(payload: unknown): boolean {
+  if (typeof payload !== "object" || payload === null || !("errors" in payload)) return false;
+  const errors = payload.errors;
+  if (typeof errors !== "object" || errors === null || !("title" in errors)) return false;
+  const titleErrors = errors.title;
+  return Array.isArray(titleErrors) && titleErrors.some((message: unknown) => typeof message === "string" && message.includes("255"));
+}
+
 async function request<T>(url: string, init: RequestInit): Promise<T> {
   const response = await fetch(url, init);
-  if (!response.ok) throw new Error("No se pudo completar la solicitud.");
+  if (!response.ok) {
+    if (response.status === 422) {
+      const payload: unknown = await response.json().catch(() => null);
+      if (hasTitleLengthError(payload)) throw new Error(TITLE_TOO_LONG_MESSAGE);
+    }
+    throw new Error("No se pudo completar la solicitud.");
+  }
   return (await response.json()) as T;
 }
 

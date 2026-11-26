@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { updateProposal } from "@/features/proposals/api";
+import { TITLE_TOO_LONG_MESSAGE, updateProposal } from "@/features/proposals/api";
 import { SerializedSaveQueue } from "@/features/proposals/lib/save-queue";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
 import { proposalKeys } from "@/features/proposals/lib/query-keys";
@@ -26,6 +26,12 @@ export function useProposalAutosave(initialProposal: Proposal, apiBaseUrl: strin
   });
   const queue = useRef<SerializedSaveQueue<PendingSave> | null>(null);
 
+  function messageForSaveError(error: unknown): string {
+    return error instanceof Error && error.message === TITLE_TOO_LONG_MESSAGE
+      ? TITLE_TOO_LONG_MESSAGE
+      : "No se guardaron los cambios. El texto editado sigue aquí; puedes reintentar.";
+  }
+
   if (queue.current === null) {
     queue.current = new SerializedSaveQueue(async (entry) => {
       const saved = await updateMutation.mutateAsync(entry.proposal);
@@ -48,10 +54,10 @@ export function useProposalAutosave(initialProposal: Proposal, apiBaseUrl: strin
           setErrorMessage(null);
         }
       },
-    }).catch(() => {
+    }).catch((error: unknown) => {
       if (currentRevision === revision.current) {
         setSaveState("error");
-        setErrorMessage("No se guardaron los cambios. El texto editado sigue aquí; puedes reintentar.");
+        setErrorMessage(messageForSaveError(error));
       }
     });
   }
