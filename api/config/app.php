@@ -56,6 +56,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'web_origin' => env('WEB_ORIGIN'),
+    'e2e_origin' => env('E2E_ORIGIN'),
+    'api_origin' => env('API_ORIGIN'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

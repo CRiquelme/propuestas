@@ -4,7 +4,7 @@ import { ProposalDashboard } from "@/features/proposals/components/dashboard";
 import { getProposals } from "@/features/proposals/api";
 import type { Proposal } from "@/features/proposals/types";
 
-const apiUrl = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const apiUrl = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function Home() {
   return (
@@ -18,5 +18,5 @@ async function ProposalList() {
   await connection();
   let proposals: Proposal[] = [];
   try { proposals = await getProposals(apiUrl); } catch { proposals = []; }
-  return <ProposalDashboard initialProposals={proposals} apiBaseUrl={process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"} />;
+  return <ProposalDashboard initialProposals={proposals} apiBaseUrl={process.env.NEXT_PUBLIC_API_URL ?? ""} />;
 }

@@ -1,14 +1,25 @@
 services:
   api:
-    build: ./api
+    build:
+      context: ./api
+      args:
+        API_ORIGIN: ${API_ORIGIN}
+        API_PORT: ${API_PORT}
+        WEB_ORIGIN: ${WEB_ORIGIN}
+        E2E_ORIGIN: ${E2E_ORIGIN}
     ports:
-      - "8000:8000"
+      - "${API_PORT}:${API_PORT}"
   web:
-    build: ./web
+    build:
+      context: ./web
+      args:
+        WEB_PORT: ${WEB_PORT}
+        API_ORIGIN: ${API_ORIGIN}
+        API_INTERNAL_ORIGIN: ${API_INTERNAL_ORIGIN}
     ports:
-      - "3000:3000"
+      - "${WEB_PORT}:${WEB_PORT}"
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_API_URL: ${API_ORIGIN}
+      API_INTERNAL_URL: ${API_INTERNAL_ORIGIN}
     depends_on:
       - api

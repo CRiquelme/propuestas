@@ -1,28 +1,57 @@
-import { expect, test, type Response as PlaywrightResponse } from "@playwright/test";
+import { expect, test, type Page, type Response as PlaywrightResponse } from "@playwright/test";
+import { origin } from "../src/lib/origins";
+
 test.setTimeout(60_000);
 
+const homeUrl = `${origin("E2E_ORIGIN")}/`;
 let userEmail = "";
 const userPassword = "password";
 let accountNumber = 0;
 
-test.beforeEach(async ({ page }) => {
-  accountNumber += 1;
-  userEmail = `carlos-test-${String(Date.now())}-${String(accountNumber)}@example.test`;
+async function signInViaApi(page: Page): Promise<void> {
+  await page.goto("/login");
+  await page.evaluate(async ({ email, password }) => {
+    const csrfResponse = await fetch("/sanctum/csrf-cookie", { credentials: "include" });
+    if (!csrfResponse.ok) throw new Error("No se pudo iniciar la sesión segura.");
+    const token = decodeURIComponent(document.cookie.split("; ").find((cookie) => cookie.startsWith("XSRF-TOKEN="))?.slice("XSRF-TOKEN=".length) ?? "");
+    const registration = await fetch("/api/register", {
+      method: "POST",
+      credentials: "include",
+      headers: { Accept: "application/json", "Content-Type": "application/json", "X-XSRF-TOKEN": token },
+      body: JSON.stringify({ name: "Carlos de prueba", email, password, password_confirmation: password }),
+    });
+    if (!registration.ok) throw new Error("No se pudo crear la cuenta de prueba.");
+  }, { email: userEmail, password: userPassword });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
+}
+
+async function registerAndLoginViaUi(page: Page): Promise<void> {
   await page.goto("/register");
   await page.getByLabel("Nombre").fill("Carlos de prueba");
   await page.getByLabel("Correo").fill(userEmail);
   await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
   await page.getByLabel("Confirmar contraseña").fill(userPassword);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await expect(page).toHaveURL("http://localhost:3100/", { timeout: 15_000 });
+  await expect(page).toHaveURL(homeUrl, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
   await page.getByLabel("Correo").fill(userEmail);
   await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL("http://localhost:3100/", { timeout: 15_000 });
+  await expect(page).toHaveURL(homeUrl, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
+}
+
+test.beforeEach(async ({ page }, testInfo) => {
+  accountNumber += 1;
+  userEmail = `carlos-test-${String(Date.now())}-${String(accountNumber)}@example.test`;
+  if (testInfo.title.startsWith("permite registrarse")) {
+    await registerAndLoginViaUi(page);
+    return;
+  }
+  await signInViaApi(page);
 });
 
 async function responseTitle(response: PlaywrightResponse): Promise<string> {
@@ -50,7 +79,7 @@ test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar 
   await expect(page.locator("p[role=alert]")).toHaveText("Correo o contraseña incorrectos", { timeout: 15_000 });
   await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL("http://localhost:3100/", { timeout: 15_000 });
+  await expect(page).toHaveURL(homeUrl, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
   await page.screenshot({ path: "test-results/paso-11-login.png", fullPage: true });
 });

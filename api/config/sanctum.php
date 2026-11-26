@@ -20,12 +20,29 @@ return [
     |
     */
 
-    'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s',
-        'localhost,localhost:3000,localhost:3100,127.0.0.1,127.0.0.1:3000,127.0.0.1:3100,127.0.0.1:8000,::1',
-        Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
-    ))),
+    'stateful' => (function (): array {
+        $webOrigin = config('app.web_origin');
+        $e2eOrigin = config('app.e2e_origin');
+        $origins = array_filter([
+            is_string($webOrigin) ? $webOrigin : '',
+            is_string($e2eOrigin) ? $e2eOrigin : '',
+        ]);
+        $domains = ['localhost', '127.0.0.1', '::1', Sanctum::currentApplicationUrlWithPort()];
+        foreach ($origins as $origin) {
+            $parts = parse_url((string) $origin);
+            $host = is_array($parts) ? ($parts['host'] ?? null) : null;
+            $port = is_array($parts) ? ($parts['port'] ?? null) : null;
+            if (! is_string($host) || $host === '') {
+                continue;
+            }
+            $domains[] = $port === null ? $host : $host.':'.$port;
+            if ($host === 'localhost' && $port !== null) {
+                $domains[] = '127.0.0.1:'.$port;
+            }
+        }
+
+        return array_values(array_unique($domains));
+    })(),
 
     /*
     |--------------------------------------------------------------------------

@@ -14,8 +14,22 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     /** @var TestCase $this */
-    config(['sanctum.stateful' => ['localhost', 'localhost:3000', 'localhost:3100']]);
-    $this->withHeaders(['Origin' => 'http://localhost:3000']);
+    $webOriginValue = config('app.web_origin');
+    $e2eOriginValue = config('app.e2e_origin');
+    $webOrigin = is_string($webOriginValue) ? $webOriginValue : '';
+    $e2eOrigin = is_string($e2eOriginValue) ? $e2eOriginValue : '';
+    $stateful = ['localhost', '127.0.0.1', '::1'];
+    foreach ([$webOrigin, $e2eOrigin] as $origin) {
+        $parts = parse_url($origin);
+        $host = is_array($parts) ? ($parts['host'] ?? null) : null;
+        $port = is_array($parts) ? ($parts['port'] ?? null) : null;
+        if (! is_string($host) || $host === '') {
+            continue;
+        }
+        $stateful[] = is_int($port) ? $host.':'.$port : $host;
+    }
+    config(['sanctum.stateful' => array_values(array_unique($stateful))]);
+    $this->withHeaders(['Origin' => $webOrigin]);
     cache()->flush();
 });
 

@@ -8,7 +8,7 @@ import { getCurrentUser, getProposal, getProposals, getTaxRates } from "@/featur
 import { proposalKeys } from "@/features/proposals/lib/query-keys";
 import type { Proposal } from "@/features/proposals/types";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export function ProposalPageLoader({ proposalId }: { proposalId: string }) {
   const auth = useQuery({ queryKey: ["auth", "me"], queryFn: () => getCurrentUser(apiUrl), retry: false, staleTime: 60_000 });

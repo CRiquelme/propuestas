@@ -52,3 +52,4 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 | Sin secretos | gitleaks en pre-commit, pre-push y CI |
 | Todo verde antes del PR | `corepack pnpm check` en pre-push; `pnpm check` en CI |
 | Componentes y hooks mantienen una responsabilidad acotada, con lógica pura en `lib/` y sin tocar shadcn a mano | Revisión del PR y skill `revisar` |
+| Orígenes y puertos leídos de `.env`; ningún origen local hardcodeado en código o configuración | `web/src/lib/origins.test.ts` (`corepack pnpm --dir web test`) |

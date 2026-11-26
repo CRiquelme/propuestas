@@ -8,10 +8,10 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => array_values(array_filter(explode(',', (string) env(
-        'CORS_ALLOWED_ORIGINS',
-        'http://localhost:3000,http://localhost:3100',
-    )))),
+    'allowed_origins' => array_values(array_filter([
+        (string) config('app.web_origin'),
+        (string) config('app.e2e_origin'),
+    ])),
 
     'allowed_origins_patterns' => [],
 

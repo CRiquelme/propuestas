@@ -3,6 +3,10 @@
 # La versión de la imagen sale de @playwright/test instalado: siempre calzan.
 set -eu
 cd "$(dirname "$0")/.."
+if [ -f ./.env ]; then set -a; . ./.env; set +a; else set -a; . ./.env.example; set +a; fi
+: "${E2E_ORIGIN:?Falta E2E_ORIGIN en .env}"
+: "${API_ORIGIN:?Falta API_ORIGIN en .env}"
+: "${API_INTERNAL_ORIGIN:?Falta API_INTERNAL_ORIGIN en .env}"
 PW_VERSION=$(node -p "require('./web/node_modules/@playwright/test/package.json').version")
 IMAGE="mcr.microsoft.com/playwright:v${PW_VERSION}-noble"
 API_PROJECT=propuestas-issue1-e2e
@@ -11,7 +15,7 @@ trap 'docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml down 
 
 attempt=0
 while [ "$attempt" -lt 30 ]; do
-  if docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml exec -T api php -r '$response = @file_get_contents("http://127.0.0.1:8000/api/health"); exit($response === false ? 1 : 0);' >/dev/null 2>&1; then
+  if docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml exec -e API_ORIGIN="$API_ORIGIN" -T api php -r '$parts = parse_url(getenv("API_ORIGIN")); $port = is_array($parts) && isset($parts["port"]) ? (int) $parts["port"] : 80; $response = @file_get_contents("http://127.0.0.1:".$port."/api/health"); exit($response === false ? 1 : 0);' >/dev/null 2>&1; then
     break
   fi
   attempt=$((attempt + 1))
@@ -30,7 +34,8 @@ docker run --rm --init --ipc=host \
   -e CI="${CI:-}" \
   -e NEXT_TELEMETRY_DISABLED=1 \
   -e NEXT_PUBLIC_API_URL= \
-  -e API_INTERNAL_URL=http://api:8000 \
+  -e API_ORIGIN="$API_ORIGIN" \
+  -e API_INTERNAL_URL="$API_INTERNAL_ORIGIN" \
   -e PATH=/work/web/node_modules/.bin:/usr/local/bin:/usr/bin:/bin \
   -v "$PWD":/work -w /work/web \
   "$IMAGE" playwright test "$@"
