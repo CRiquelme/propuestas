@@ -32,7 +32,7 @@ export function ProposalDashboard({ initialProposals, apiBaseUrl }: ProposalDash
           <h1 className="text-3xl font-semibold tracking-tight">Propuestas</h1>
         </header>
         <section className="flex flex-col items-start gap-4 rounded-xl border bg-card p-8 text-card-foreground shadow-sm">
-          <h2 className="text-xl font-semibold">Crea una propuesta</h2>
+          <h2 className="text-xl font-semibold">{proposalsQuery.data.length > 0 ? "Selecciona una propuesta o crea una nueva" : "Crea una propuesta"}</h2>
           <p className="max-w-prose text-sm text-muted-foreground">Agrega un trabajo y estima las horas para calcular su costo.</p>
           {createMutation.isError ? <p role="alert" className="text-sm text-destructive">No se pudo crear la propuesta. Inténtalo nuevamente.</p> : null}
         </section>

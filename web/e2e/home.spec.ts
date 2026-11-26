@@ -15,6 +15,7 @@ test("la portada muestra el título y la barra lateral se pliega", async ({ page
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
   const nueva = page.getByRole("button", { name: "Nueva propuesta" });
   await expect(nueva).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
   const barra = page.locator('[data-slot="sidebar"]');
   await expect(barra).toHaveAttribute("data-state", "expanded");
   await page.getByRole("button", { name: "Plegar barra lateral" }).click();
@@ -22,6 +23,16 @@ test("la portada muestra el título y la barra lateral se pliega", async ({ page
   await expect(nueva).not.toBeInViewport();
   await page.getByRole("button", { name: "Desplegar barra lateral" }).click();
   await expect(nueva).toBeVisible();
+});
+
+test("el dashboard invita a elegir una propuesta cuando ya hay propuestas guardadas", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await expect(page).toHaveURL(/\/proposals\/[0-9]+$/);
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Nueva propuesta" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Selecciona una propuesta o crea una nueva" })).toBeVisible();
 });
 
 test("el listado ordena por última modificación y abre otra propuesta desde la API", async ({ page }) => {
