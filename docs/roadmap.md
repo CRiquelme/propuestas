@@ -33,9 +33,9 @@ La lista para armar Propuestas, el cotizador por horas en Laravel, Next.js y Doc
 - [Candidatos a futuro](#candidatos-a-futuro)
   - [Skill Ponytail (cambios mínimos)](#skill-ponytail-cambios-mínimos)
 - [Paso 10 · Retro](#paso-10--retro)
-- [Paso 11 · Seguridad](#paso-11--seguridad)
-- [Paso 12 · Refactor de archivos grandes](#paso-12--refactor-de-archivos-grandes)
-- [Paso 13 · Dirección visual y estilo gráfico](#paso-13--dirección-visual-y-estilo-gráfico)
+- [Paso 11 · Seguridad](#paso-11--seguridad-página-única-proposals-sanctum-y-policy-de-dueño)
+- [Paso 12 · Refactor de archivos grandes](#paso-12--refactor-de-archivos-grandes-editor-y-hooks)
+- [Paso 13 · Dirección visual y estilo gráfico](#paso-13--dirección-visual-y-estilo-gráfico-impeccable)
 - [Falta probar en Nitro](#falta-probar-en-nitro)
 - [Referencias](#referencias)
 
