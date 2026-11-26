@@ -10,6 +10,8 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 5. No silencies errores: arregla la causa o pregunta.
 6. Nunca escribas secretos en el repo. Van en `api/.env` o `web/.env.local` (ignorados).
 7. Al terminar una tarea, antes de reportar, lanza un revisor independiente con la skill revisar, pasándole la instrucción original. Si el veredicto es OBSERVADO por algo bloqueante, corrígelo y vuelve a revisar. Adjunta el reporte de docs/reviews/ al reportar.
+8. El repo vive en WSL en /home/carlos/code/propuestas. Si trabajas desde Windows, ejecuta cada comando con `wsl.exe -d Ubuntu-20.04 -- bash -lc 'cd /home/carlos/code/propuestas && …'`. La carpeta D:\proyectos\propuestas es una copia antigua: no se usa.
+9. Cuando Carlos diga "sigue la bandeja", toma la tarea con Estado: pendiente de número más bajo en docs/tareas/, cámbiala a en curso y sigue su Instrucción. Al terminar, escribe el Reporte, ponla en hecha o bloqueada y commitea la tarea con el trabajo. En el chat responde solo con una línea: número de tarea, estado y hash final. Si no hay pendientes, dilo y no hagas nada.
 
 ## Mapa
 - CONTEXT.md: glosario del dominio
