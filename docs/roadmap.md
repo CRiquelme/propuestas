@@ -33,6 +33,9 @@ La lista para armar Propuestas, el cotizador por horas en Laravel, Next.js y Doc
 - [Candidatos a futuro](#candidatos-a-futuro)
   - [Skill Ponytail (cambios mínimos)](#skill-ponytail-cambios-mínimos)
 - [Paso 10 · Retro](#paso-10--retro)
+- [Paso 11 · Seguridad](#paso-11--seguridad)
+- [Paso 12 · Refactor de archivos grandes](#paso-12--refactor-de-archivos-grandes)
+- [Paso 13 · Dirección visual y estilo gráfico](#paso-13--dirección-visual-y-estilo-gráfico)
 - [Falta probar en Nitro](#falta-probar-en-nitro)
 - [Referencias](#referencias)
 
@@ -51,6 +54,9 @@ Estado al 25 nov 2026 (hora de Chile).
 - [~] Paso 8 · Repo y workflow preparados (`c9b97a8`); GitHub Actions está desactivado porque la facturación está bloqueada. El runner self-hosted está detenido y no se ha verificado una corrida real ni la protección de main.
 - [x] Paso 9 · Issues 1 a 3 con TDD, e2e y capturas (`5d5d737`, `0502518`, `67e491b`, `b94d2d5`, `a9f1578`, `5b74d4d`)
 - [x] Paso 10 · Retro de los issues 1 a 3 (`docs/retro/retro-1.md`)
+- [ ] Paso 11 · Seguridad: página única /proposals, Sanctum y Policy de dueño
+- [ ] Paso 12 · Refactor de archivos grandes (editor y hooks)
+- [ ] Paso 13 · Dirección visual y estilo gráfico (Impeccable)
 
 ## Qué probé y qué no
 
@@ -832,7 +838,7 @@ Para la issue de totales, estos tests deberían existir antes del código:
 
 ## Candidatos a futuro
 
-Ítems no numerados y no comprometidos. TanStack Query no está en este roadmap: sigue pendiente en `docs/mejoras-frontend.md`.
+Ítems no numerados y no comprometidos. TanStack Query se adoptó en `e7e2d73`; ya no está pendiente.
 
 ### Validación con Zod
 
@@ -856,6 +862,8 @@ Uso: se instala con `npx impeccable install` y primero se corre `impeccable init
 
 Alcance: encaja solo en el front, no en la API. Lo más útil sería correr `audit` y `critique` sobre el editor y el dashboard antes de sacar capturas para el portafolio.
 
+El trabajo de dirección visual y estilo gráfico se plantea en el [Paso 13](#paso-13--dirección-visual-y-estilo-gráfico).
+
 Cuidados: que la interfaz siga en español y que `init` no lea ningún `.env`. Como corre dentro del agente gasta cuota, así que hay que usarlo con objetivos chicos.
 
 ### Skill Ponytail (cambios mínimos)
@@ -872,6 +880,28 @@ Fuente: https://www.skills.sh/dietrichgebert/ponytail/ponytail
 - Lo que se corrigió dos veces se vuelve un check: arquitectura, después lint o test, después skill o regla, y al final revisión humana.
 - Cada check nuevo suma una fila a la tabla de AGENTS.md.
 - Lo aprendido pasa a la Page general del método. Lo que no sirvió, se saca.
+
+## Paso 11 · Seguridad: página única /proposals, Sanctum y Policy de dueño
+
+- Una sola página `/proposals`, sin ID en la URL; recuerda la última propuesta del usuario. Quitar `web/src/app/proposals/[proposalId]/`.
+- Login con Laravel Sanctum y cookie HttpOnly (sin JWT en el front). Las rutas de propuestas e ítems quedan autenticadas.
+- Cada propuesta tiene `user_id`. Policy de dueño: si no es suya, la API responde 404. El front solo oculta; el back decide.
+- Pest: el usuario A no puede listar, ver, editar, borrar ni tocar ítems de una propuesta de B (ID ajeno → 404).
+- E2E del login y de que solo aparecen las propuestas propias.
+- Registro e inicio de sesión con contraseña, sin proveedor OAuth. Ningún secreto en el repo.
+
+## Paso 12 · Refactor de archivos grandes (editor y hooks)
+
+- Partir `web/src/features/proposals/components/editor.tsx` por responsabilidad: mutaciones, caché y navegación a un hook; el diálogo de eliminar a un componente chico; el editor solo compone.
+- Extraer a `lib/` la validación del valor hora repetida tres veces en `use-autosave.ts`, con test de Vitest, y marcarla hecha en `docs/mejoras-frontend.md`.
+- Va después del Paso 11. No editar `web/src/components/ui/`. No partir archivos solo para bajar líneas. `corepack pnpm check` en verde y sin cambios visibles.
+
+## Paso 13 · Dirección visual y estilo gráfico (Impeccable)
+
+- Escribir una nota corta en docs con la dirección visual (tipografía, color, espaciado y tono) y los tokens aplicados en `globals.css`.
+- Recorrer editor y dashboard con Impeccable, en español, sin leer ningún `.env` y sin modelos de pago.
+- Conservar el contraste destructivo ≥ 4,5:1 y la barra móvil.
+- Dejar evidencia a 1280×800 y 390×844. La interfaz debe verse intencionada, no como el tema por defecto.
 
 ## Falta probar en Nitro
 

@@ -23,13 +23,12 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 - .agents/skills/verificar/: cómo levantar, recorrer y dejar evidencia
 
 ## Código del frontend
-- Componentes visuales en `components/`; hooks para estado React y coordinación asíncrona; lógica pura en `lib/` con sus tests al lado.
+- Un componente o hook propio apunta a quedarse cerca de 120 líneas. Si las supera o mezcla layout con orquestación de mutaciones o navegación, se parte: acciones en un hook, diálogos en un componente chico, el contenedor solo compone. La lógica pura sigue en `lib/` con tests. No se parte un archivo solo para bajar líneas. No se edita `web/src/components/ui/`.
 - Acceso a datos solo por `api.ts`, nunca fetch suelto en componentes.
 - Lecturas remotas con `useQuery` y escrituras con `useMutation`, con claves estables y actualizaciones de caché tras respuestas confirmadas.
 - Contratos del API de la feature en `types.ts`; evita duplicar formatos, cálculos, tipos y validaciones.
 - El autoguardado mantiene `SerializedSaveQueue`, `proposalRef` y la revisión actual. El ref conserva el borrador sin guardar; una respuesta vieja no lo reemplaza.
 - Nombres en inglés en el código y textos visibles en español.
-- No editar `web/src/components/ui/` (shadcn) a mano.
 - Sin `useEffect` ni `eslint-disable`.
 
 ## Reglas y quién las impone
@@ -49,3 +48,4 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 | La versión activa de pnpm debe coincidir con `packageManager` del repo | `scripts/check-pnpm-version.mjs` al inicio de check; Corepack en scripts y pre-push |
 | Sin secretos | gitleaks en pre-commit, pre-push y CI |
 | Todo verde antes del PR | `corepack pnpm check` en pre-push; `pnpm check` en CI |
+| Componentes y hooks mantienen una responsabilidad acotada, con lógica pura en `lib/` y sin tocar shadcn a mano | Revisión del PR y skill `revisar` |
