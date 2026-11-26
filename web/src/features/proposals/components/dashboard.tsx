@@ -2,7 +2,8 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { ProposalSidebar } from "@/features/proposals/components/sidebar";
+import { ProposalSidebar, ProposalSidebarMobileTrigger } from "@/features/proposals/components/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { createProposal } from "@/features/proposals/api";
 import { proposalKeys } from "@/features/proposals/lib/query-keys";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
@@ -24,9 +25,10 @@ export function ProposalDashboard({ initialProposals, apiBaseUrl }: ProposalDash
   });
 
   return (
-    <div className="flex min-h-screen">
+    <SidebarProvider className="min-h-screen [--sidebar-width:18rem]">
       <ProposalSidebar proposals={proposalsQuery.data} onCreate={() => { createMutation.mutate(); }} isCreating={createMutation.isPending} />
-      <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-12">
+      <SidebarInset className="mx-auto min-h-screen max-w-4xl flex-col gap-8 px-6 py-12">
+        <div className="md:hidden"><ProposalSidebarMobileTrigger /></div>
         <header className="flex flex-col gap-2">
           <p className="text-sm font-medium text-muted-foreground">Cotizador por horas</p>
           <h1 className="text-3xl font-semibold tracking-tight">Propuestas</h1>
@@ -36,7 +38,7 @@ export function ProposalDashboard({ initialProposals, apiBaseUrl }: ProposalDash
           <p className="max-w-prose text-sm text-muted-foreground">Agrega un trabajo y estima las horas para calcular su costo.</p>
           {createMutation.isError ? <p role="alert" className="text-sm text-destructive">No se pudo crear la propuesta. Inténtalo nuevamente.</p> : null}
         </section>
-      </main>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

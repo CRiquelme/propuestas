@@ -235,6 +235,29 @@ test("el botón destructivo conserva contraste AA en tema claro y oscuro", async
       const dark = Math.min(luminance(foreground), luminance(background));
       return { ratio: (light + 0.05) / (dark + 0.05), foreground: style.color, background: style.backgroundColor };
     });
+    console.log(`Contraste ${theme}: ${measurement.ratio.toFixed(2)}:1 (${measurement.foreground} sobre ${measurement.background})`);
     expect(measurement.ratio, `Contraste del tema ${theme}: ${JSON.stringify(measurement)}`).toBeGreaterThanOrEqual(4.5);
   }
+});
+
+test("la barra lateral móvil se abre, navega y se cierra sin desbordamiento", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
+
+  await page.getByRole("button", { name: "Abrir propuestas" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await expect(page).toHaveURL(/\/proposals\/[0-9]+$/);
+  const proposalPath = new URL(page.url()).pathname;
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Abrir propuestas" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.screenshot({ path: "test-results/sidebar-mobile-open.png" });
+  await page.getByRole("navigation", { name: "Lista de propuestas" }).locator(`a[href="${proposalPath}"]`).click();
+  await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
 });

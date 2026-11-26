@@ -1,36 +1,64 @@
 "use client";
+
 import Link from "next/link";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
 import type { Proposal } from "@/features/proposals/types";
+
 type ProposalSidebarProps = {
   proposals: Proposal[];
   currentProposalId?: number;
   onCreate: () => void;
   isCreating?: boolean;
 };
+
 export function ProposalSidebar({ proposals, currentProposalId, onCreate, isCreating = false }: ProposalSidebarProps) {
-  const [collapsed, setCollapsed] = useState(false);
+  const { state, isMobile, setOpenMobile } = useSidebar();
+
   return (
-    <aside data-slot="sidebar" data-state={collapsed ? "collapsed" : "expanded"} className={"min-h-screen shrink-0 border-r bg-muted/30 p-4 transition-[width] " + (collapsed ? "w-16" : "w-72")}>
-      <div className="flex flex-col gap-4">
-        <Button variant="ghost" className="justify-start" aria-label={collapsed ? "Desplegar barra lateral" : "Plegar barra lateral"} onClick={() => { setCollapsed(!collapsed); }}>
-          {collapsed ? "›" : "‹  Propuestas"}
-        </Button>
-        {!collapsed ? (
-          <>
-            <Button disabled={isCreating} onClick={onCreate}>{isCreating ? "Creando…" : "Nueva propuesta"}</Button>
-            <nav aria-label="Lista de propuestas" className="flex flex-col gap-1">
+    <Sidebar collapsible="icon" className="bg-muted/30">
+      <SidebarHeader>
+        <SidebarTrigger aria-label={state === "expanded" ? "Plegar barra lateral" : "Desplegar barra lateral"} />
+        <span className="px-2 text-sm font-semibold group-data-[collapsible=icon]:hidden">Propuestas</span>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <Button disabled={isCreating} onClick={onCreate} className="mb-3 group-data-[collapsible=icon]:hidden">
+            {isCreating ? "Creando…" : "Nueva propuesta"}
+          </Button>
+          <nav aria-label="Lista de propuestas">
+            <SidebarMenu>
               {proposals.map((proposal) => (
-                <Button key={proposal.id} variant={proposal.id === currentProposalId ? "secondary" : "ghost"} className="justify-start truncate" asChild>
-                  <Link href={"/proposals/" + String(proposal.id)}>{proposal.title || "Nueva propuesta"}</Link>
-                </Button>
+                <SidebarMenuItem key={proposal.id}>
+                  <SidebarMenuButton asChild isActive={proposal.id === currentProposalId} tooltip={proposal.title || "Nueva propuesta"}>
+                    <Link
+                      href={"/proposals/" + String(proposal.id)}
+                      onClick={() => { if (isMobile) setOpenMobile(false); }}
+                    >
+                      <span>{proposal.title || "Nueva propuesta"}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               ))}
-              {proposals.length === 0 ? <p className="px-2 py-3 text-sm text-muted-foreground">Todavía no hay propuestas.</p> : null}
-            </nav>
-          </>
-        ) : null}
-      </div>
-    </aside>
+            </SidebarMenu>
+          </nav>
+          {proposals.length === 0 ? <p className="px-2 py-3 text-sm text-muted-foreground group-data-[collapsible=icon]:hidden">Todavía no hay propuestas.</p> : null}
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
   );
+}
+
+export function ProposalSidebarMobileTrigger() {
+  return <SidebarTrigger aria-label="Abrir propuestas" className="md:hidden" />;
 }

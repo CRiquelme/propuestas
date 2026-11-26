@@ -11,7 +11,8 @@ import { proposalKeys } from "@/features/proposals/lib/query-keys";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
 import { ProposalHeader } from "@/features/proposals/components/header";
 import { ProposalItemsTable } from "@/features/proposals/components/items-table";
-import { ProposalSidebar } from "@/features/proposals/components/sidebar";
+import { ProposalSidebar, ProposalSidebarMobileTrigger } from "@/features/proposals/components/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useProposalAutosave } from "@/features/proposals/hooks/use-autosave";
 import { useProposalQuery, useProposalsQuery, useTaxRatesQuery } from "@/features/proposals/hooks/use-queries";
 import { SaveStatus } from "@/features/proposals/components/save-status";
@@ -94,9 +95,10 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl, 
     }
   }
 
-  return <div className="flex min-h-screen">
+  return <SidebarProvider className="min-h-screen [--sidebar-width:18rem]">
     <ProposalSidebar proposals={proposalsQuery.data} currentProposalId={proposal.id} onCreate={() => { createMutation.mutate(); }} isCreating={createMutation.isPending} />
-    <main className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-8 px-6 py-12">
+    <SidebarInset className="mx-auto min-h-screen max-w-5xl flex-col gap-8 px-6 py-12">
+      <div className="md:hidden"><ProposalSidebarMobileTrigger /></div>
       <header className="flex flex-col gap-2"><p className="text-sm font-medium text-muted-foreground">Propuesta</p><h1 className="text-3xl font-semibold tracking-tight">{proposal.title || "Nueva propuesta"}</h1></header>
       <section className="flex flex-col gap-6 rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
         <ProposalHeader proposal={proposal} expanded={headerExpanded} onToggle={() => { setHeaderExpanded(!headerExpanded); }} onChange={editor.setProposal} />
@@ -112,6 +114,6 @@ export function ProposalEditor({ initialProposal, initialProposals, apiBaseUrl, 
           </AlertDialog>
         </div>
       </section>
-    </main>
-  </div>;
+    </SidebarInset>
+  </SidebarProvider>;
 }
