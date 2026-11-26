@@ -46,3 +46,11 @@ El editor separa título, ítems y totales; los datos de solicitante están pleg
 - El detector usó Chromium/Puppeteer a 1280×800 y 390×844, además de escaneos estáticos de las fuentes. El host de navegador del agente secundario no estaba disponible; la inspección visual del proceso principal sí se completó.
 - La ruta de configuración/hook no se habilitó ni reparó. No se hicieron cambios de código de la aplicación.
 - Se creó una propuesta temporal local para observar el editor con un ítem real; el estado quedó vacío al terminar la revisión.
+
+## Plan de barra lateral móvil (paso 5, pendiente de implementación)
+
+- **Corte:** usar el breakpoint existente de 768 px; `useIsMobile` considera móvil hasta 767 px.
+- **Comportamiento:** en móvil, la lista queda cerrada inicialmente y se abre como panel lateral accesible; al elegir una propuesta, el panel se cierra. En escritorio se conserva la barra lateral expandida.
+- **Componente:** migrar el contenedor personalizado a `SidebarProvider`, `Sidebar` y `SidebarTrigger` de shadcn, ya instalados; `Sidebar` ya usa el componente `Sheet` para el panel móvil.
+- **Prueba:** Playwright a 390×844 comprobará el estado cerrado inicial, abrirá el panel, navegará a una propuesta y confirmará el cierre y que no haya desbordamiento horizontal.
+- La implementación espera priorización/aprobación; este commit solo documenta el plan.
