@@ -20,7 +20,9 @@ final class ProposalController extends Controller
 
     public function index(): AnonymousResourceCollection
     {
-        return ProposalResource::collection(Proposal::query()->with('items')->orderByDesc('updated_at')->orderByDesc('id')->get());
+        return ProposalResource::collection(
+            Proposal::query()->where('user_id', auth()->id())->with('items')->orderByDesc('updated_at')->orderByDesc('id')->get(),
+        );
     }
 
     public function store(): ProposalResource
@@ -30,16 +32,21 @@ final class ProposalController extends Controller
 
     public function show(Proposal $proposal): ProposalResource
     {
+        $this->authorize('view', $proposal);
+
         return new ProposalResource($proposal->load('items'));
     }
 
     public function update(UpdateProposalRequest $request, Proposal $proposal): ProposalResource
     {
+        $this->authorize('update', $proposal);
+
         return new ProposalResource($this->proposalService->update($proposal, $request->validated()));
     }
 
     public function destroy(Proposal $proposal): Response
     {
+        $this->authorize('delete', $proposal);
         $proposal->delete();
 
         return response()->noContent();
@@ -47,12 +54,15 @@ final class ProposalController extends Controller
 
     public function storeItem(StoreProposalItemRequest $request, Proposal $proposal): ProposalItemResource
     {
+        $this->authorize('update', $proposal);
+
         return new ProposalItemResource($proposal->items()->create($request->validated()));
     }
 
     public function destroyItem(Proposal $proposal, ProposalItem $item): Response
     {
-        abort_unless($item->proposal_id === $proposal->id, 404);
+        $this->authorize('delete', $proposal);
+        abort_unless((int) $item->proposal_id === (int) $proposal->id, 404);
         $item->delete();
 
         return response()->noContent();

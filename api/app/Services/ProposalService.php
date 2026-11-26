@@ -25,6 +25,7 @@ final class ProposalService
             }
             $proposal = Proposal::query()->create([
                 'title' => 'Nueva propuesta',
+                'user_id' => auth()->id(),
                 'hourly_rate' => $hourlyRate,
                 'document_type' => 'invoice',
                 'amount_basis' => 'net',

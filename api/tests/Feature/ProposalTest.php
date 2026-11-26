@@ -37,6 +37,7 @@ it('creates a proposal with one empty item at the configured hourly rate', funct
         ->assertJsonPath('data.items.0.cost', 0);
 
     $proposal = Proposal::query()->with('items')->firstOrFail();
+    expect($proposal->user_id)->toBe(auth()->id());
     $proposal->setAttribute('hourly_rate', '20000');
     $item = $proposal->items->firstOrFail();
     $item->setAttribute('hours', '2');

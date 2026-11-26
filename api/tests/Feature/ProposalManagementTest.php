@@ -20,8 +20,8 @@ beforeEach(function (): void {
 });
 
 it('lists proposals by most recently modified and loads a selected proposal from the API', function (): void {
-    $older = Proposal::query()->create(['title' => 'Anterior', 'hourly_rate' => 20_000]);
-    $newer = Proposal::query()->create(['title' => 'Reciente', 'hourly_rate' => 25_000]);
+    $older = User::query()->firstOrFail()->proposals()->create(['title' => 'Anterior', 'hourly_rate' => 20_000]);
+    $newer = User::query()->firstOrFail()->proposals()->create(['title' => 'Reciente', 'hourly_rate' => 25_000]);
     Proposal::query()->whereKey($older->id)->update(['updated_at' => now()->subMinute()]);
 
     getJson('/api/proposals')
@@ -35,7 +35,7 @@ it('lists proposals by most recently modified and loads a selected proposal from
 });
 
 it('updates proposal details and validates an optional email address', function (): void {
-    $proposal = Proposal::query()->create(['title' => 'Inicial', 'hourly_rate' => 20_000]);
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Inicial', 'hourly_rate' => 20_000]);
 
     patchJson('/api/proposals/'.$proposal->id, [
         'title' => 'Actualizada',
@@ -58,7 +58,7 @@ it('updates proposal details and validates an optional email address', function 
 });
 
 it('keeps incomplete item drafts out of totals and calculates complete items with integer values', function (): void {
-    $proposal = Proposal::query()->create(['title' => 'Ítems', 'hourly_rate' => 20_000]);
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Ítems', 'hourly_rate' => 20_000]);
 
     postJson('/api/proposals/'.$proposal->id.'/items', [
         'work' => 'Diseño',
@@ -103,7 +103,7 @@ it('keeps incomplete item drafts out of totals and calculates complete items wit
 });
 
 it('returns zero cost when work is null even if hours are provided', function (): void {
-    $proposal = Proposal::query()->create(['title' => 'Borrador', 'hourly_rate' => 20_000]);
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Borrador', 'hourly_rate' => 20_000]);
 
     postJson('/api/proposals/'.$proposal->id.'/items', [
         'work' => null,
@@ -115,7 +115,7 @@ it('returns zero cost when work is null even if hours are provided', function ()
 });
 
 it('updates proposal items through the proposal patch endpoint', function (): void {
-    $proposal = Proposal::query()->create(['title' => 'Inicial', 'hourly_rate' => 20_000]);
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Inicial', 'hourly_rate' => 20_000]);
     $item = $proposal->items()->create(['work' => null, 'hours' => null, 'hourly_rate' => 20_000]);
 
     patchJson('/api/proposals/'.$proposal->id, [
@@ -133,15 +133,15 @@ it('updates proposal items through the proposal patch endpoint', function (): vo
 });
 
 it('returns not found when deleting an item belonging to another proposal', function (): void {
-    $proposal = Proposal::query()->create(['title' => 'Una', 'hourly_rate' => 20_000]);
-    $otherProposal = Proposal::query()->create(['title' => 'Otra', 'hourly_rate' => 20_000]);
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Una', 'hourly_rate' => 20_000]);
+    $otherProposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Otra', 'hourly_rate' => 20_000]);
     $item = $otherProposal->items()->create(['work' => 'Privado', 'hours' => 1, 'hourly_rate' => 20_000]);
 
     deleteJson('/api/proposals/'.$proposal->id.'/items/'.$item->id)->assertNotFound();
 });
 
 it('deletes a proposal and removes it from the list', function (): void {
-    $proposal = Proposal::query()->create(['title' => 'Eliminar', 'hourly_rate' => 20_000]);
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Eliminar', 'hourly_rate' => 20_000]);
 
     deleteJson('/api/proposals/'.$proposal->id)->assertNoContent();
 

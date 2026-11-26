@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Models\Proposal;
 use App\Models\TaxRate;
 use App\Models\User;
 use Database\Seeders\TaxRateSeeder;
@@ -39,7 +38,7 @@ it('gives existing proposals valid defaults from the migration', function (): vo
     /** @var TestCase $this */
     $this->seed(TaxRateSeeder::class);
 
-    $proposal = Proposal::query()->create(['title' => 'Anterior', 'hourly_rate' => 20_000]);
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Anterior', 'hourly_rate' => 20_000]);
 
     assertDatabaseHas('proposals', [
         'id' => $proposal->id,
@@ -59,7 +58,7 @@ it('gives existing proposals valid defaults from the migration', function (): vo
 it('rejects a year that has no seeded tax rates', function (): void {
     /** @var TestCase $this */
     $this->seed(TaxRateSeeder::class);
-    $proposal = Proposal::query()->create(['title' => 'Año inválido', 'hourly_rate' => 20_000]);
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Año inválido', 'hourly_rate' => 20_000]);
 
     patchJson('/api/proposals/'.$proposal->id, ['tax_year' => 2025])
         ->assertUnprocessable()
@@ -69,7 +68,7 @@ it('rejects a year that has no seeded tax rates', function (): void {
 it('snapshots rates from the table and refreshes them when the proposal year changes', function (): void {
     /** @var TestCase $this */
     $this->seed(TaxRateSeeder::class);
-    $proposal = Proposal::query()->create(['title' => 'Boleta', 'hourly_rate' => 20_000]);
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Boleta', 'hourly_rate' => 20_000]);
     $proposal->items()->create(['work' => 'Servicio', 'hours' => 5, 'hourly_rate' => 20_000]);
 
     patchJson('/api/proposals/'.$proposal->id, [
@@ -95,7 +94,7 @@ it('uses rates read from the tax rate table for calculations', function (): void
     /** @var TestCase $this */
     $this->seed(TaxRateSeeder::class);
     TaxRate::query()->where('year', 2026)->update(['vat_basis_points' => 2_100]);
-    $proposal = Proposal::query()->create(['title' => 'Factura', 'hourly_rate' => 20_000]);
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Factura', 'hourly_rate' => 20_000]);
     $proposal->items()->create(['work' => 'Servicio', 'hours' => 5, 'hourly_rate' => 20_000]);
 
     patchJson('/api/proposals/'.$proposal->id, [
