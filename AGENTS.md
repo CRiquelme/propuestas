@@ -9,6 +9,7 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 4. Copia el patrón más cercano. Si el patrón está mal, avisa; no lo copies.
 5. No silencies errores: arregla la causa o pregunta.
 6. Nunca escribas secretos en el repo. Van en `api/.env` o `web/.env.local` (ignorados).
+7. Al terminar una tarea, antes de reportar, lanza un revisor independiente con la skill revisar, pasándole la instrucción original. Si el veredicto es OBSERVADO por algo bloqueante, corrígelo y vuelve a revisar. Adjunta el reporte de docs/reviews/ al reportar.
 
 ## Mapa
 - CONTEXT.md: glosario del dominio
