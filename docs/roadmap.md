@@ -882,6 +882,8 @@ Fuente: https://www.skills.sh/dietrichgebert/ponytail/ponytail
 - Lo aprendido pasa a la Page general del método. Lo que no sirvió, se saca.
 
 ## Paso 11 · Seguridad: página única /proposals, Sanctum y Policy de dueño
+- Un visitante sin cuenta puede probar la app en modo prueba: todo vive solo en el navegador (nada se envía a la API de propuestas ni se guarda), no accede a datos de ningún usuario, y arriba de todo aparece una franja que dice que es modo de prueba y que no se guardará nada, con un botón para crear cuenta.
+- División del paso: 002 login, 003 dueño y Policy, 004 página única /proposals, 005 modo prueba.
 
 - Una sola página `/proposals`, sin ID en la URL; recuerda la última propuesta del usuario. Quitar `web/src/app/proposals/[proposalId]/`.
 - Login con Laravel Sanctum y cookie HttpOnly (sin JWT en el front). Las rutas de propuestas e ítems quedan autenticadas.

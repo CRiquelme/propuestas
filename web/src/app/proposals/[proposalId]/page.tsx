@@ -1,35 +1,12 @@
-import { Suspense } from "react";
+import { ProposalPageLoader } from "@/features/proposals/components/proposal-page-loader";
 import { connection } from "next/server";
-import { notFound } from "next/navigation";
-import { ProposalEditor } from "@/features/proposals/components/editor";
-import { getProposal, getProposals, getTaxRates } from "@/features/proposals/api";
-import type { Proposal } from "@/features/proposals/types";
 
-type ProposalPageProps = {
-  params: Promise<{ proposalId: string }>;
-};
+type ProposalPageProps = { params: Promise<{ proposalId: string }> };
 
-export default function ProposalPage({ params }: ProposalPageProps) {
-  return (
-    <Suspense fallback={<main className="p-8">Cargando propuesta...</main>}>
-      <ProposalDetails params={params} />
-    </Suspense>
-  );
-}
+export const instant = false;
 
-async function ProposalDetails({ params }: ProposalPageProps) {
+export default async function ProposalPage({ params }: ProposalPageProps) {
   await connection();
   const { proposalId } = await params;
-  const serverApiBaseUrl =
-    process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-  const clientApiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-  let proposal: Proposal;
-  try { proposal = await getProposal(serverApiBaseUrl, proposalId); } catch {
-    notFound();
-  }
-  let proposals: Proposal[] = [];
-  try { proposals = await getProposals(serverApiBaseUrl); } catch { proposals = []; }
-  const taxRates = await getTaxRates(serverApiBaseUrl).catch(() => []);
-
-  return <ProposalEditor key={proposal.id} initialProposal={proposal} initialProposals={proposals} apiBaseUrl={clientApiBaseUrl} initialTaxRates={taxRates} />;
+  return <ProposalPageLoader proposalId={proposalId} />;
 }

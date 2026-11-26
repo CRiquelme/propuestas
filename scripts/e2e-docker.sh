@@ -29,7 +29,7 @@ docker run --rm --init --ipc=host \
   -e HOME=/tmp \
   -e CI="${CI:-}" \
   -e NEXT_TELEMETRY_DISABLED=1 \
-  -e NEXT_PUBLIC_API_URL=http://api:8000 \
+  -e NEXT_PUBLIC_API_URL= \
   -e API_INTERNAL_URL=http://api:8000 \
   -e PATH=/work/web/node_modules/.bin:/usr/local/bin:/usr/bin:/bin \
   -v "$PWD":/work -w /work/web \

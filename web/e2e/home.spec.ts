@@ -1,4 +1,29 @@
 import { expect, test, type Response as PlaywrightResponse } from "@playwright/test";
+test.setTimeout(60_000);
+
+let userEmail = "";
+const userPassword = "password";
+let accountNumber = 0;
+
+test.beforeEach(async ({ page }) => {
+  accountNumber += 1;
+  userEmail = `carlos-test-${String(Date.now())}-${String(accountNumber)}@example.test`;
+  await page.goto("/register");
+  await page.getByLabel("Nombre").fill("Carlos de prueba");
+  await page.getByLabel("Correo").fill(userEmail);
+  await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
+  await page.getByLabel("Confirmar contraseña").fill(userPassword);
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page).toHaveURL("http://localhost:3100/", { timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
+  await page.getByLabel("Correo").fill(userEmail);
+  await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL("http://localhost:3100/", { timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
+});
 
 async function responseTitle(response: PlaywrightResponse): Promise<string> {
   const body: unknown = await response.json();
@@ -9,6 +34,21 @@ async function responseTitle(response: PlaywrightResponse): Promise<string> {
   }
   return data.title;
 }
+
+test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar sesión", async ({ page }) => {
+  await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByLabel("Correo").fill(userEmail);
+  await page.getByLabel("Contraseña", { exact: true }).fill("Contraseña equivocada");
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.locator("p[role=alert]")).toHaveText("Correo o contraseña incorrectos", { timeout: 15_000 });
+  await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL("http://localhost:3100/");
+  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
+  await page.screenshot({ path: "test-results/paso-11-login.png", fullPage: true });
+});
 
 test("la portada muestra el título y la barra lateral se pliega", async ({ page }) => {
   await page.goto("/");

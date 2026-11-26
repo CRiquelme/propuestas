@@ -11,21 +11,25 @@ function hasTitleLengthError(payload: unknown): boolean {
 }
 
 async function request<T>(url: string, init: RequestInit): Promise<T> {
-  const response = await fetch(url, init);
+  const response = await fetch(url, { credentials: "include", ...init });
   if (!response.ok) {
-    if (response.status === 422) {
-      const payload: unknown = await response.json().catch(() => null);
-      if (hasTitleLengthError(payload)) throw new Error(TITLE_TOO_LONG_MESSAGE);
+    const payload: unknown = await response.json().catch(() => null);
+    if (response.status === 422 && hasTitleLengthError(payload)) throw new Error(TITLE_TOO_LONG_MESSAGE);
+    if (typeof payload === "object" && payload !== null && "message" in payload && typeof payload.message === "string") {
+      throw new Error(payload.message);
     }
+    if (typeof payload === "object" && payload !== null && "errors" in payload) throw new Error("Revisa los datos ingresados.");
     throw new Error("No se pudo completar la solicitud.");
   }
   return (await response.json()) as T;
 }
 
 function json(method: string, body?: unknown): RequestInit {
+  const csrf = typeof document === "undefined" ? undefined : document.cookie.split("; ").find((cookie) => cookie.startsWith("XSRF-TOKEN="))?.slice("XSRF-TOKEN=".length);
   return {
     method,
-    headers: { Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+    credentials: "include",
+    headers: { Accept: "application/json", ...(csrf === undefined ? {} : { "X-XSRF-TOKEN": decodeURIComponent(csrf) }), ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   };
 }
@@ -74,4 +78,34 @@ export async function removeProposalItem(apiBaseUrl: string, proposalId: number,
 export async function deleteProposal(apiBaseUrl: string, proposalId: number): Promise<void> {
   const response = await fetch(apiBaseUrl + "/api/proposals/" + String(proposalId), json("DELETE"));
   if (!response.ok) throw new Error("No se pudo eliminar la propuesta.");
+}
+
+export type AuthUser = { id: number; name: string; email: string };
+
+async function csrfCookie(apiBaseUrl: string): Promise<void> {
+  const response = await fetch(apiBaseUrl + "/sanctum/csrf-cookie", { credentials: "include" });
+  if (!response.ok) throw new Error("No se pudo iniciar la sesión segura.");
+}
+
+export async function getCurrentUser(apiBaseUrl: string): Promise<AuthUser> {
+  return (await request<{ data: AuthUser }>(apiBaseUrl + "/api/me", { cache: "no-store" })).data;
+}
+
+export async function login(apiBaseUrl: string, email: string, password: string): Promise<AuthUser> {
+  await csrfCookie(apiBaseUrl);
+  const token = typeof document === "undefined" ? "" : document.cookie.split("; ").find((cookie) => cookie.startsWith("XSRF-TOKEN="))?.slice("XSRF-TOKEN=".length) ?? "";
+  return (await request<{ data: AuthUser }>(apiBaseUrl + "/api/login", { method: "POST", credentials: "include", headers: { Accept: "application/json", "Content-Type": "application/json", "X-XSRF-TOKEN": decodeURIComponent(token) }, body: JSON.stringify({ email, password }) })).data;
+}
+
+export async function register(apiBaseUrl: string, name: string, email: string, password: string, passwordConfirmation: string): Promise<AuthUser> {
+  await csrfCookie(apiBaseUrl);
+  const token = typeof document === "undefined" ? "" : document.cookie.split("; ").find((cookie) => cookie.startsWith("XSRF-TOKEN="))?.slice("XSRF-TOKEN=".length) ?? "";
+  return (await request<{ data: AuthUser }>(apiBaseUrl + "/api/register", { method: "POST", credentials: "include", headers: { Accept: "application/json", "Content-Type": "application/json", "X-XSRF-TOKEN": decodeURIComponent(token) }, body: JSON.stringify({ name, email, password, password_confirmation: passwordConfirmation }) })).data;
+}
+
+export async function logout(apiBaseUrl: string): Promise<void> {
+  await csrfCookie(apiBaseUrl);
+  const token = typeof document === "undefined" ? "" : document.cookie.split("; ").find((cookie) => cookie.startsWith("XSRF-TOKEN="))?.slice("XSRF-TOKEN=".length) ?? "";
+  const response = await fetch(apiBaseUrl + "/api/logout", { method: "POST", credentials: "include", headers: { Accept: "application/json", "X-XSRF-TOKEN": decodeURIComponent(token) } });
+  if (!response.ok) throw new Error("No se pudo cerrar la sesión.");
 }

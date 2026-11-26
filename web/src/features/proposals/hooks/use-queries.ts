@@ -34,8 +34,9 @@ export function taxRatesQueryOptions(apiBaseUrl: string, initialData: TaxRate[])
   });
 }
 
-export function useProposalsQuery(apiBaseUrl: string, initialData: Proposal[]) {
-  return useQuery(proposalListQueryOptions(apiBaseUrl, initialData));
+export function useProposalsQuery(apiBaseUrl: string, initialData: Proposal[], enabled = true) {
+  const options = proposalListQueryOptions(apiBaseUrl, initialData);
+  return useQuery({ ...options, enabled, staleTime: enabled ? 0 : proposalStaleTime });
 }
 
 export function useProposalQuery(apiBaseUrl: string, proposalId: number, initialData: Proposal) {
