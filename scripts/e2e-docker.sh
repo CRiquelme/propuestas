@@ -11,7 +11,12 @@ PW_VERSION=$(node -p "require('./web/node_modules/@playwright/test/package.json'
 IMAGE="mcr.microsoft.com/playwright:v${PW_VERSION}-noble"
 API_PROJECT=propuestas-issue1-e2e
 docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml up -d --build api
-trap 'docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml down --remove-orphans --timeout 0 >/dev/null' EXIT
+cleanup() {
+  if ! docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml down --remove-orphans >/dev/null 2>&1; then
+    docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml down --remove-orphans >/dev/null 2>&1
+  fi
+}
+trap cleanup EXIT
 
 attempt=0
 while [ "$attempt" -lt 30 ]; do
