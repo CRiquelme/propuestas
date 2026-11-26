@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Proposal;
+use App\Models\User;
 use Database\Seeders\TaxRateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,6 +18,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     /** @var TestCase $this */
+    $this->actingAs(User::factory()->create());
     $this->seed(TaxRateSeeder::class);
 });
 

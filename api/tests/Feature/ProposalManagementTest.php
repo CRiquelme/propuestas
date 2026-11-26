@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Models\Proposal;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\getJson;
@@ -11,6 +13,11 @@ use function Pest\Laravel\patchJson;
 use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(User::factory()->create());
+});
 
 it('lists proposals by most recently modified and loads a selected proposal from the API', function (): void {
     $older = Proposal::query()->create(['title' => 'Anterior', 'hourly_rate' => 20_000]);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Proposal;
 use App\Models\TaxRate;
+use App\Models\User;
 use Database\Seeders\TaxRateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,6 +15,11 @@ use function Pest\Laravel\patchJson;
 use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(User::factory()->create());
+});
 
 it('creates proposals with valid Factura defaults and a 2026 rate snapshot', function (): void {
     /** @var TestCase $this */
