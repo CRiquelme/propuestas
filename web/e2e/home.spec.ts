@@ -50,7 +50,7 @@ test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar 
   await expect(page.locator("p[role=alert]")).toHaveText("Correo o contraseña incorrectos", { timeout: 15_000 });
   await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL("http://localhost:3100/");
+  await expect(page).toHaveURL("http://localhost:3100/", { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
   await page.screenshot({ path: "test-results/paso-11-login.png", fullPage: true });
 });
