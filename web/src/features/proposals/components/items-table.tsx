@@ -1,9 +1,10 @@
 "use client";
 
 import { DataTable } from "@/components/data-table";
+import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
+import { calculateProposalItemsCost } from "@/features/proposals/lib/items";
 import { formatCurrency } from "@/lib/format";
-import { isCompleteProposalItem } from "@/features/proposals/lib/items";
 import type { ProposalItem } from "@/features/proposals/types";
 import { buildItemColumns } from "./items-table-columns";
 
@@ -24,17 +25,14 @@ export function ProposalItemsTable({
   onAdd,
   onRemove,
 }: Props) {
-  const total = items.reduce(
-    (sum, item) =>
-      sum +
-      (isCompleteProposalItem(item) && item.hours !== null ? item.hours * item.hourly_rate : 0),
-    0,
-  );
+  const total = calculateProposalItemsCost(items);
   const columns = buildItemColumns({ rates, onItemChange, onRateChange, onRemove });
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Ítems</h2>
+        <Text as="h2" variant="section">
+          Ítems
+        </Text>
         <Button type="button" variant="outline" onClick={onAdd}>
           Añadir ítem
         </Button>

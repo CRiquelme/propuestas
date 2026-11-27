@@ -13,16 +13,31 @@ type Props = {
   onChange: (proposal: Proposal) => void;
 };
 
+type EditableField = "title" | "applicant" | "email" | "description";
+
+function fieldValue(value: string | null): string {
+  return value ?? "";
+}
+
 export function ProposalHeader({ proposal, expanded, onToggle, onChange }: Props) {
+  const { title, applicant, email, description } = proposal;
+
+  function updateField(campo: EditableField) {
+    return (value: string) => {
+      const nextValue = campo === "title" ? value : value || null;
+      onChange({ ...proposal, [campo]: nextValue });
+    };
+  }
+
   return (
     <>
       <FormField id="proposal-title" label="Título">
         <Input
           id="proposal-title"
           maxLength={255}
-          value={proposal.title}
+          value={title}
           onChange={(event) => {
-            onChange({ ...proposal, title: event.currentTarget.value });
+            updateField("title")(event.currentTarget.value);
           }}
         />
       </FormField>
@@ -30,14 +45,14 @@ export function ProposalHeader({ proposal, expanded, onToggle, onChange }: Props
         <Button type="button" variant="outline" aria-expanded={expanded} onClick={onToggle}>
           {expanded ? "Ocultar datos de la propuesta" : "Mostrar datos de la propuesta"}
         </Button>
-        {expanded ? (
+        {expanded && (
           <div className="grid gap-4">
             <FormField id="applicant" label="Solicitante">
               <Input
                 id="applicant"
-                value={proposal.applicant ?? ""}
+                value={fieldValue(applicant)}
                 onChange={(event) => {
-                  onChange({ ...proposal, applicant: event.currentTarget.value || null });
+                  updateField("applicant")(event.currentTarget.value);
                 }}
               />
             </FormField>
@@ -45,9 +60,9 @@ export function ProposalHeader({ proposal, expanded, onToggle, onChange }: Props
               <Input
                 id="email"
                 type="email"
-                value={proposal.email ?? ""}
+                value={fieldValue(email)}
                 onChange={(event) => {
-                  onChange({ ...proposal, email: event.currentTarget.value || null });
+                  updateField("email")(event.currentTarget.value);
                 }}
               />
             </FormField>
@@ -55,14 +70,14 @@ export function ProposalHeader({ proposal, expanded, onToggle, onChange }: Props
               <Textarea
                 id="description"
                 aria-label="Descripción"
-                value={proposal.description ?? ""}
+                value={fieldValue(description)}
                 onChange={(event) => {
-                  onChange({ ...proposal, description: event.currentTarget.value || null });
+                  updateField("description")(event.currentTarget.value);
                 }}
               />
             </FormField>
           </div>
-        ) : null}
+        )}
       </section>
     </>
   );

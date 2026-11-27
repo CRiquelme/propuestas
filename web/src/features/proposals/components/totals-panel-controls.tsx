@@ -1,5 +1,7 @@
 "use client";
 
+import { FormField } from "@/components/form-field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type {
   Proposal,
   ProposalAmountBasis,
@@ -7,10 +9,29 @@ import type {
   TaxRate,
 } from "@/features/proposals/types";
 
+type AmountBasisOption = { value: ProposalAmountBasis; label: string };
+type DocumentTypeOption = { value: ProposalDocumentType; label: string };
+
+const documentTypeOptions: DocumentTypeOption[] = [
+  { value: "invoice", label: "Factura" },
+  { value: "receipt", label: "Boleta de honorarios" },
+];
+
+const amountBasisOptions: Record<ProposalDocumentType, AmountBasisOption[]> = {
+  invoice: [
+    { value: "net", label: "Neto" },
+    { value: "total", label: "Total con IVA" },
+  ],
+  receipt: [
+    { value: "gross", label: "Bruto" },
+    { value: "liquid", label: "Líquido" },
+  ],
+};
+
 type Props = {
   proposal: Proposal;
   rates: TaxRate[];
-  onChange: (proposal: Proposal) => void;
+  onAmountBasisChange: (amountBasis: ProposalAmountBasis) => void;
   onDocumentTypeChange: (documentType: ProposalDocumentType) => void;
   onYearChange: (year: number) => void;
 };
@@ -18,69 +39,61 @@ type Props = {
 export function ProposalTotalsControls({
   proposal,
   rates,
-  onChange,
+  onAmountBasisChange,
   onDocumentTypeChange,
   onYearChange,
 }: Props) {
+  const { document_type, amount_basis, tax_year } = proposal;
   return (
     <div className="grid gap-4 sm:grid-cols-3">
-      <label className="grid gap-2 text-sm font-medium">
-        Tipo de documento
-        <select
+      <FormField id="proposal-document-type" label="Tipo de documento">
+        <NativeSelect
+          id="proposal-document-type"
           aria-label="Tipo de documento"
-          className="h-10 rounded-md border bg-background px-3"
-          value={proposal.document_type}
+          value={document_type}
           onChange={(event) => {
             onDocumentTypeChange(event.currentTarget.value as ProposalDocumentType);
           }}
         >
-          <option value="invoice">Factura</option>
-          <option value="receipt">Boleta de honorarios</option>
-        </select>
-      </label>
-      <label className="grid gap-2 text-sm font-medium">
-        Base del monto
-        <select
+          {documentTypeOptions.map(({ value, label }) => (
+            <NativeSelectOption key={value} value={value}>
+              {label}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </FormField>
+      <FormField id="proposal-amount-basis" label="Base del monto">
+        <NativeSelect
+          id="proposal-amount-basis"
           aria-label="Base del monto"
-          className="h-10 rounded-md border bg-background px-3"
-          value={proposal.amount_basis}
+          value={amount_basis}
           onChange={(event) => {
-            onChange({
-              ...proposal,
-              amount_basis: event.currentTarget.value as ProposalAmountBasis,
-            });
+            onAmountBasisChange(event.currentTarget.value as ProposalAmountBasis);
           }}
         >
-          {proposal.document_type === "invoice" ? (
-            <>
-              <option value="net">Neto</option>
-              <option value="total">Total con IVA</option>
-            </>
-          ) : (
-            <>
-              <option value="gross">Bruto</option>
-              <option value="liquid">Liqu&#237;do</option>
-            </>
-          )}
-        </select>
-      </label>
-      <label className="grid gap-2 text-sm font-medium">
-        Año de tasas
-        <select
+          {amountBasisOptions[document_type].map(({ value, label }) => (
+            <NativeSelectOption key={value} value={value}>
+              {label}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </FormField>
+      <FormField id="proposal-tax-year" label="Año de tasas">
+        <NativeSelect
+          id="proposal-tax-year"
           aria-label="Año de tasas"
-          className="h-10 rounded-md border bg-background px-3"
-          value={proposal.tax_year}
+          value={tax_year}
           onChange={(event) => {
             onYearChange(Number(event.currentTarget.value));
           }}
         >
-          {rates.map((entry) => (
-            <option key={entry.year} value={entry.year}>
-              {entry.year}
-            </option>
+          {rates.map(({ year }) => (
+            <NativeSelectOption key={year} value={year}>
+              {year}
+            </NativeSelectOption>
           ))}
-        </select>
-      </label>
+        </NativeSelect>
+      </FormField>
     </div>
   );
 }
