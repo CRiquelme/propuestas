@@ -68,5 +68,18 @@ export default defineConfig([
     files: featureComponents,
     rules: componentRules,
   },
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/components/ui/**"],
+    rules: {
+      "no-restricted-syntax": ["error", {
+        selector: "JSXOpeningElement[name.name='button']",
+        message: "Usa Button de @/components/ui/button, no <button> html.",
+      }, {
+        selector: "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='className']",
+        message: "Button no lleva className: usa variant y size. Si falta una variante, anótalo en el reporte.",
+      }],
+    },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "playwright-report/**", "test-results/**"]),
 ]);
