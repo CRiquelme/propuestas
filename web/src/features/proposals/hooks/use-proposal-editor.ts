@@ -54,6 +54,7 @@ export function useProposalEditor({ initialProposal, source, onDeleted }: Propos
 
   async function removeItem(item: ProposalItem): Promise<void> {
     editor.begin();
+    editor.removeDraftItem(item.id);
     try {
       await editor.cancelPendingSave();
       await removeItemFromCurrentProposal(

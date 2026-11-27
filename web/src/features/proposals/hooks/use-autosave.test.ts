@@ -167,3 +167,23 @@ describe("useProposalAutosave con el store", () => {
     expect(save).not.toHaveBeenCalled();
   });
 });
+
+  it("un guardado tardío no reintroduce un ítem ya borrado", async () => {
+    const save = vi.fn((next: Proposal) => Promise.resolve(next));
+    const controller = createSaveController(null, { save, onSaved: vi.fn() });
+    const removed = { id: 11, work: "Ítem temporal", hours: null, hourly_rate: 20_000, cost: 0 };
+    const kept = { id: 12, work: null, hours: null, hourly_rate: 20_000, cost: 0 };
+
+    controller.scheduleSave({ ...makeProposal(), items: [removed, kept] });
+    await vi.advanceTimersByTimeAsync(299);
+    controller.removeDraftItem(11);
+    await controller.cancelPendingSave();
+
+    controller.scheduleSave({ ...makeProposal(), items: [removed, kept] });
+    await vi.advanceTimersByTimeAsync(300);
+    await flush();
+
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0]?.[0].items.map((item) => item.id)).toEqual([12]);
+    expect(useEditorStore.getState().proposal.items.map((item) => item.id)).toEqual([12]);
+  });

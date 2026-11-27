@@ -20,6 +20,7 @@ export type SaveController = {
   updateItem: (itemId: number, updates: Partial<ProposalItem>) => void;
   updateHourlyRate: (itemId: number, value: string) => void;
   retrySave: () => void;
+  removeDraftItem: (itemId: number) => void;
   cancelPendingSave: () => Promise<void>;
   begin: () => void;
   fail: (message: string) => void;
@@ -33,6 +34,7 @@ function messageForSaveError(error: unknown): string {
 
 export function createSaveController(loadedKey: string | null, deps: SaveControllerDeps): SaveController {
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
+  const removedItemIds = new Set<number>();
   const queue = new SerializedSaveQueue<PendingSave>(async (entry) => {
     const saved = await deps.save(entry.proposal);
     entry.onSuccess(saved);
@@ -56,12 +58,17 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
     });
   }
 
+  function withoutRemovedItems(proposal: Proposal): Proposal {
+    return { ...proposal, items: proposal.items.filter((item) => !removedItemIds.has(item.id)) };
+  }
+
   function hasInvalidRateDraft(): boolean {
     return Object.values(useEditorStore.getState().rateDrafts).some((value) => !isValidHourlyRate(value));
   }
 
   function scheduleSave(next: Proposal): void {
-    useEditorStore.getState().edit(next);
+    const clean = withoutRemovedItems(next);
+    useEditorStore.getState().edit(clean);
     const currentRevision = useEditorStore.getState().revision;
     if (hasInvalidRateDraft()) {
       useEditorStore.getState().markError(INVALID_HOURLY_RATE_MESSAGE, currentRevision);
@@ -71,7 +78,7 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
     if (saveTimer !== null) clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       saveTimer = null;
-      enqueue(next, currentRevision);
+      enqueue(clean, currentRevision);
     }, 300);
   }
 
@@ -102,9 +109,17 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
       useEditorStore.getState().markError(INVALID_HOURLY_RATE_MESSAGE);
       return;
     }
+    const clean = withoutRemovedItems(useEditorStore.getState().proposal);
+    useEditorStore.getState().edit(clean);
     const currentRevision = useEditorStore.getState().revision;
-    enqueue(useEditorStore.getState().proposal, currentRevision);
+    enqueue(clean, currentRevision);
     useEditorStore.getState().markSaving();
+  }
+
+  function removeDraftItem(itemId: number): void {
+    removedItemIds.add(itemId);
+    const current = useEditorStore.getState().proposal;
+    useEditorStore.getState().edit({ ...current, items: current.items.filter((item) => item.id !== itemId) });
   }
 
   function cancelPendingSave(): Promise<void> {
@@ -120,6 +135,7 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
     updateItem,
     updateHourlyRate,
     retrySave,
+    removeDraftItem,
     cancelPendingSave,
     begin: () => { useEditorStore.getState().markSaving(); },
     fail: (message) => { useEditorStore.getState().markError(message); },
@@ -154,6 +170,7 @@ export function useProposalAutosave(initialProposal: Proposal, source: ProposalD
     updateItem: controller.updateItem,
     updateHourlyRate: controller.updateHourlyRate,
     retrySave: controller.retrySave,
+    removeDraftItem: controller.removeDraftItem,
     cancelPendingSave: controller.cancelPendingSave,
     begin: controller.begin,
     fail: controller.fail,
