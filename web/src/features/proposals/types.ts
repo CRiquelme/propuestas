@@ -26,4 +26,5 @@ export type ProposalAmountBasis = "net" | "total" | "gross" | "liquid";
 export type InvoiceTotals = { net: number; vat: number; total: number };
 export type ReceiptTotals = { gross: number; withholding: number; liquid: number };
 export type TaxRate = { year: number; vat_basis_points: number; withholding_basis_points: number };
+export type SaveState = "saving" | "saved" | "error";
 export type ApiResponse<T> = { data: T };

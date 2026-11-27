@@ -17,7 +17,6 @@ const featureComponents = ["src/features/*/components/**/*.{ts,tsx}"];
 
 // TEMPORAL: se vacía en 009 (editor) y 010 (workspace)
 const temporalComponentExceptions = [
-  "src/features/proposals/components/editor.tsx",
   "src/features/proposals/components/proposals-workspace.tsx",
 ];
 

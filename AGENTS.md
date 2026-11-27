@@ -27,16 +27,17 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 
 ## Estructura del front
 - `web/src/features/<feature>/`: `components/` solo pinta; `hooks/` conecta datos y acciones; `stores/` se crea cuando la feature lo use; `lib/` guarda lógica pura con tests; `api/` contiene llamadas HTTP y data sources; los contratos van en `types.ts`.
+- El estado del cliente vive en `stores/` con Zustand; los datos del servidor siguen en React Query; los componentes leen todo vía hooks.
 - `web/src/components/ui/**` y `web/src/hooks/use-mobile.ts` son de shadcn: no se editan a mano.
 - `web/src/structure.test.ts` falla si un archivo de feature queda fuera de esas carpetas o si un `*.tsx` no está en `components/` (salvo tests).
-- ESLint prohíbe en `web/src/features/*/components/**` importar react-query, `api/`, `stores/` o `lib/last-opened`, y usar almacenamiento o cookies; límite de 120 líneas útiles. La única excepción temporal está marcada en `web/eslint.config.mjs` para `editor.tsx` (009) y `proposals-workspace.tsx` (010). Ambos candados corren en `pnpm check`.
+- ESLint prohíbe en `web/src/features/*/components/**` importar react-query, `api/`, `stores/` o `lib/last-opened`, y usar almacenamiento o cookies; límite de 120 líneas útiles. La única excepción temporal está marcada en `web/eslint.config.mjs` para `proposals-workspace.tsx` (010). Ambos candados corren en `pnpm check`.
 
 ## Código del frontend
 - Un componente o hook propio apunta a quedarse cerca de 120 líneas. Si las supera o mezcla layout con orquestación de mutaciones o navegación, se parte: acciones en un hook, diálogos en un componente chico, el contenedor solo compone. La lógica pura sigue en `lib/` con tests. No se parte un archivo solo para bajar líneas. No se edita `web/src/components/ui/`.
 - Acceso a datos solo por `api.ts`, nunca fetch suelto en componentes.
 - Lecturas remotas con `useQuery` y escrituras con `useMutation`, con claves estables y actualizaciones de caché tras respuestas confirmadas.
 - Contratos del API de la feature en `types.ts`; evita duplicar formatos, cálculos, tipos y validaciones.
-- El autoguardado mantiene `SerializedSaveQueue`, `proposalRef` y la revisión actual. El ref conserva el borrador sin guardar; una respuesta vieja no lo reemplaza.
+- El autoguardado mantiene `SerializedSaveQueue` y la revisión en `useEditorStore`. El borrador vive en el store; una respuesta vieja no lo reemplaza.
 - Nombres en inglés en el código y textos visibles en español.
 - Sin `useEffect` ni `eslint-disable`.
 

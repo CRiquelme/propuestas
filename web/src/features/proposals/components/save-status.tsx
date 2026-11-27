@@ -1,8 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import type { SaveState } from "@/features/proposals/types";
 
-export type SaveState = "saving" | "saved" | "error";
 type Props = { state: SaveState; error: string | null; onRetry: () => void };
 
 export function SaveStatus({ state, error, onRetry }: Props) {
