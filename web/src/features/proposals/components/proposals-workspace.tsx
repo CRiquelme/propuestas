@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { redirect, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { createProposal, getCurrentUser, logout } from "@/features/proposals/api";
@@ -23,6 +23,7 @@ export function ProposalsWorkspace({ apiBaseUrl }: { apiBaseUrl: string }) {
   const proposalsQuery = useProposalsQuery(apiBaseUrl, [], auth.isSuccess);
   const rememberedId = useLastOpenedId(userId);
   const pendingOpenId = usePendingOpenId();
+  const creatingRef = useRef(false);
   const [overrideId, setOverrideId] = useState<number | null | undefined>(undefined);
   const requestedId = overrideId === undefined ? pendingOpenId : overrideId;
   const selectedId = requestedId ?? rememberedId;
@@ -31,9 +32,13 @@ export function ProposalsWorkspace({ apiBaseUrl }: { apiBaseUrl: string }) {
   const createMutation = useMutation({
     mutationFn: () => createProposal(apiBaseUrl),
     onSuccess: (created) => {
+      creatingRef.current = false;
       queryClient.setQueryData<Proposal[]>(proposalKeys.list(), (current) => upsertProposalInList(current, created));
       if (userId !== undefined) writeLastOpened(window.localStorage, lastOpenedKey(userId), created.id);
       setOverrideId(created.id);
+    },
+    onError: () => {
+      creatingRef.current = false;
     },
   });
   const logoutMutation = useMutation({
@@ -48,6 +53,12 @@ export function ProposalsWorkspace({ apiBaseUrl }: { apiBaseUrl: string }) {
 
   if (auth.isLoading) return <main className="p-8">Cargando sesión...</main>;
   if (auth.isError) redirect("/login");
+
+  function create(): void {
+    if (creatingRef.current) return;
+    creatingRef.current = true;
+    createMutation.mutate();
+  }
 
   function select(proposalId: number): void {
     if (userId !== undefined) writeLastOpened(window.localStorage, lastOpenedKey(userId), proposalId);
@@ -64,7 +75,7 @@ export function ProposalsWorkspace({ apiBaseUrl }: { apiBaseUrl: string }) {
       proposals={proposalsQuery.data}
       currentProposalId={selected?.id ?? null}
       onSelect={select}
-      onCreate={() => { createMutation.mutate(); }}
+      onCreate={() => { create(); }}
       isCreating={createMutation.isPending}
     />
     <SidebarInset className="mx-auto min-h-screen max-w-5xl flex-col gap-8 px-6 py-12">

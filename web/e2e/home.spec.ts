@@ -111,6 +111,18 @@ test("la página única muestra el título y la barra lateral se pliega", async 
   await expect(nueva).toBeVisible();
 });
 
+test("el doble clic en Nueva propuesta crea una sola propuesta", async ({ page }) => {
+  await page.goto(proposalsUrl);
+  let creates = 0;
+  page.on("response", (response) => {
+    if (response.request().method() === "POST" && response.url().includes("/api/proposals")) creates += 1;
+  });
+  await page.getByRole("button", { name: "Nueva propuesta" }).dblclick();
+  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  await expect.poll(() => creates).toBe(1);
+  await expect(page.getByRole("navigation", { name: "Lista de propuestas" }).getByRole("button", { name: "Nueva propuesta" })).toHaveCount(1);
+});
+
 test("el listado invita a elegir y reabre la última propuesta al volver", async ({ page }) => {
   await page.goto(proposalsUrl);
   await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
