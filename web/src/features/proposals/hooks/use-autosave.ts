@@ -20,6 +20,7 @@ export type SaveController = {
   updateItem: (itemId: number, updates: Partial<ProposalItem>) => void;
   updateHourlyRate: (itemId: number, value: string) => void;
   retrySave: () => void;
+  cancelPendingSave: () => Promise<void>;
   begin: () => void;
   fail: (message: string) => void;
 };
@@ -45,9 +46,9 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
     void queue.enqueue({
       proposal: next,
       onSuccess: (saved) => {
+        deps.onSaved(saved);
         if (!applies() || useEditorStore.getState().revision !== currentRevision) return;
         useEditorStore.getState().markSaved(saved, currentRevision);
-        deps.onSaved(saved);
       },
     }).catch((error: unknown) => {
       if (!applies()) return;
@@ -106,11 +107,20 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
     useEditorStore.getState().markSaving();
   }
 
+  function cancelPendingSave(): Promise<void> {
+    if (saveTimer !== null) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    return queue.cancel();
+  }
+
   return {
     scheduleSave,
     updateItem,
     updateHourlyRate,
     retrySave,
+    cancelPendingSave,
     begin: () => { useEditorStore.getState().markSaving(); },
     fail: (message) => { useEditorStore.getState().markError(message); },
   };
@@ -119,10 +129,6 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
 export function useProposalAutosave(initialProposal: Proposal, source: ProposalDataSource) {
   const queryClient = useQueryClient();
   const loadedKey = JSON.stringify(source.keys.detail(initialProposal.id));
-  useState(() => {
-    useEditorStore.getState().load(initialProposal, loadedKey);
-    return null;
-  });
   const proposal = useEditorStore((state) => state.proposal);
   const rateDrafts = useEditorStore((state) => state.rateDrafts);
   const saveState = useEditorStore((state) => state.saveState);
@@ -148,6 +154,7 @@ export function useProposalAutosave(initialProposal: Proposal, source: ProposalD
     updateItem: controller.updateItem,
     updateHourlyRate: controller.updateHourlyRate,
     retrySave: controller.retrySave,
+    cancelPendingSave: controller.cancelPendingSave,
     begin: controller.begin,
     fail: controller.fail,
   };

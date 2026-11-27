@@ -49,3 +49,22 @@ it("continues saving after a save rejects", async () => {
 
   expect(savedValues).toEqual(["first", "second"]);
 });
+
+it("cancel descarta lo que seguía en cola y espera al guardado en curso", async () => {
+  const firstSave = deferred<boolean>();
+  const savedValues: string[] = [];
+  const queue = new SerializedSaveQueue(async (value: string) => {
+    savedValues.push(value);
+    if (value === "first") await firstSave.promise;
+  });
+
+  const completed = queue.enqueue("first");
+  void queue.enqueue("second");
+  const cancelled = queue.cancel();
+  firstSave.resolve(true);
+  await Promise.all([completed, cancelled]);
+
+  expect(savedValues).toEqual(["first"]);
+  await queue.enqueue("third");
+  expect(savedValues).toEqual(["first", "third"]);
+});

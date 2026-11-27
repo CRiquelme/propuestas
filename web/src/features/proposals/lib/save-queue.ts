@@ -16,6 +16,11 @@ export class SerializedSaveQueue<T> {
     return this.drainPromise;
   }
 
+  public cancel(): Promise<void> {
+    this.latestValue = null;
+    return this.drainPromise ?? Promise.resolve();
+  }
+
   private async drain(): Promise<void> {
     while (this.latestValue !== null) {
       const value = this.latestValue;

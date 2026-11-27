@@ -15,11 +15,6 @@ const vendorShadcn = ["src/components/ui/**"];
 
 const featureComponents = ["src/features/*/components/**/*.{ts,tsx}"];
 
-// TEMPORAL: se vacía en 009 (editor) y 010 (workspace)
-const temporalComponentExceptions = [
-  "src/features/proposals/components/proposals-workspace.tsx",
-];
-
 const componentRules = {
   "no-restricted-imports": ["error", {
     paths: [{ name: "react", importNames: ["useEffect"], message: sinUseEffect }],
@@ -43,10 +38,6 @@ const componentRules = {
   ],
   "max-lines": ["error", { max: 120, skipBlankLines: true, skipComments: true }],
 };
-
-const componentRulesOff = Object.fromEntries(
-  Object.keys(componentRules).map((rule) => [rule, "off"]),
-);
 
 export default defineConfig([
   ...nextVitals,
@@ -75,12 +66,7 @@ export default defineConfig([
   },
   {
     files: featureComponents,
-    ignores: temporalComponentExceptions,
     rules: componentRules,
-  },
-  {
-    files: temporalComponentExceptions,
-    rules: componentRulesOff,
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "playwright-report/**", "test-results/**"]),
 ]);

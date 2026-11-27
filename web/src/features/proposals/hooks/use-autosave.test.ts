@@ -67,7 +67,7 @@ describe("useProposalAutosave con el store", () => {
     expect(useEditorStore.getState().saveState).toBe("saved");
   });
 
-  it("una respuesta vieja no pisa una edición nueva", async () => {
+  it("una respuesta vieja actualiza la caché pero no pisa una edición nueva", async () => {
     const first = deferred<Proposal>();
     const second = deferred<Proposal>();
     const save = vi.fn((proposal: Proposal) => Promise.resolve(proposal));
@@ -85,14 +85,15 @@ describe("useProposalAutosave con el store", () => {
     await flush();
 
     expect(useEditorStore.getState().proposal.title).toBe("Nuevo");
-    expect(onSaved).not.toHaveBeenCalled();
+    expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ title: "Guardado viejo" }));
 
     await vi.advanceTimersByTimeAsync(300);
     expect(save).toHaveBeenCalledTimes(2);
     second.resolve({ ...makeProposal(), title: "Guardado nuevo" });
     await flush();
     expect(useEditorStore.getState().proposal.title).toBe("Guardado nuevo");
-    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onSaved).toHaveBeenCalledTimes(2);
+    expect(onSaved.mock.calls[1]?.[0]).toMatchObject({ title: "Guardado nuevo" });
   });
 
   it("un valor hora inválido no guarda y muestra el mensaje; luego válido guarda", async () => {
@@ -136,5 +137,33 @@ describe("useProposalAutosave con el store", () => {
     expect(save).toHaveBeenCalledTimes(2);
     expect(useEditorStore.getState().saveState).toBe("saved");
     expect(onSaved).toHaveBeenCalledTimes(1);
+  });
+
+  it("actualiza la caché aunque la propuesta cambie antes de terminar el guardado", async () => {
+    const saved = { ...makeProposal(), title: "Cambio rápido de título" };
+    const onSaved = vi.fn();
+    useEditorStore.getState().load(makeProposal(), "detalle-7");
+    const controller = createSaveController("detalle-7", { save: () => Promise.resolve(saved), onSaved });
+
+    controller.scheduleSave(saved);
+    await vi.advanceTimersByTimeAsync(299);
+    useEditorStore.getState().load(makeProposal("Otra"), "detalle-8");
+    await vi.advanceTimersByTimeAsync(1);
+    await flush();
+
+    expect(onSaved).toHaveBeenCalledWith(saved);
+    expect(useEditorStore.getState().proposal.title).toBe("Otra");
+  });
+
+  it("cancelPendingSave descarta un guardado que todavía no salió", async () => {
+    const save = vi.fn((next: Proposal) => Promise.resolve(next));
+    const controller = createSaveController(null, { save, onSaved: vi.fn() });
+
+    controller.scheduleSave({ ...makeProposal(), title: "Editado" });
+    await vi.advanceTimersByTimeAsync(299);
+    await controller.cancelPendingSave();
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(save).not.toHaveBeenCalled();
   });
 });
