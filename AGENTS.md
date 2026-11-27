@@ -9,10 +9,11 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 4. Copia el patrón más cercano. Si el patrón está mal, avisa; no lo copies.
 5. No silencies errores: arregla la causa o pregunta.
 6. Nunca escribas secretos en el repo. Van en `api/.env` o `web/.env.local` (ignorados).
-7. Al terminar una tarea, antes de reportar, lanza un revisor independiente con la skill revisar, pasándole la instrucción original. Si el veredicto es OBSERVADO por algo bloqueante, corrígelo y vuelve a revisar. Adjunta el reporte de docs/reviews/ al reportar.
+7. Un refactor o tooling sin cambio visual no lleva revisor: basta `pnpm check` con E2E y, si es barata, una comparación de capturas. Un cambio de UI lleva un revisor solo sobre esa pantalla, con tope de 15 minutos. La revisión completa de la app queda para el cierre de cada Paso.
 8. El repo vive en WSL en /home/carlos/code/propuestas. Si trabajas desde Windows, ejecuta cada comando con `wsl.exe -d Ubuntu-20.04 -- bash -lc 'cd /home/carlos/code/propuestas && …'`. La carpeta D:\proyectos\propuestas es una copia antigua: no se usa.
 9. Cuando Carlos diga "sigue la bandeja", toma la tarea con Estado: pendiente de número más bajo en docs/tareas/, cámbiala a en curso y sigue su Instrucción. Al terminar, escribe el Reporte y ponla en hecha o bloqueada: los archivos de docs/tareas/ son locales e ignorados por git, se actualizan pero no se commitean. En el chat responde solo con una línea: número de tarea, estado y hash final. Si no hay pendientes, dilo y no hagas nada.
 10. Nunca uses git push --force ni --force-with-lease ni reescribas commits ya publicados sin el OK explícito de Carlos. Para mensajes de commit desde PowerShell, escribe el mensaje en un archivo temporal y usa git commit -F <archivo> para evitar problemas de comillas.
+11. Todo coordinador, al cerrar con push validado, limpia así todos los worktrees y ramas locales ya integradas: recorre `git worktree list` salvo el principal y elimina (`git worktree remove`, sin `--force`) los que tengan árbol limpio y cuyo HEAD sea ancestro de `origin/main` o de la rama del paso; después `git worktree prune`; borra con `git branch -d` (nunca `-D`) las ramas locales cuyo último commit sea ancestro de esas ramas, salvo `main`, la rama actual y las que tengan worktree vivo. Nunca borres ramas remotas. Si algo no cumple, déjalo y anótalo con el motivo. Hazlo solo si el check completo pasó, el push salió bien y la rama local coincide con la remota.
 
 ## Mapa
 - CONTEXT.md: glosario del dominio
@@ -53,7 +54,13 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 | Sin `useEffect` | ESLint `no-restricted-imports` / `no-restricted-properties` |
 | shadcn en `src/components/ui/` queda fuera de `strictTypeChecked` y del veto a `useEffect`; el resto del código no | override en `web/eslint.config.mjs` (`ignores: src/components/ui/**`) + revisión del PR: esa carpeta solo cambia con `shadcn add` |
 | Sin `eslint-disable` | ESLint `noInlineConfig` + `--max-warnings=0` |
-| Sin `<button>` crudo ni `className` en `<Button>`: usa variantes y tamaños | ESLint de 012a |
+| Sin `<button>` crudo ni `className` en `<Button>`: usa variantes y tamaños | ESLint de 012a/013a |
+| 1. Destructuración de hooks y props; máx. 3 lecturas `obj.x` por scope | `react/destructuring-assignment` + selector de hooks + `local/no-repeated-member-access` (tests: `web/eslint/design-rules.test.mjs`) |
+| 2. Nada de html crudo si hay shadcn (`select`, `option`, `label`, `input`, `textarea`, `button`) | Selector de esos elementos en `design-rules.mjs` (tests: `design-rules.test.mjs`) |
+| 3. Sin ternarios que pinten JSX ni anidados | Selector de ternario JSX + `no-nested-ternary` (tests: `design-rules.test.mjs`) |
+| 4. Sin lógica en `className` ni dentro de `cn()` | Selectores de lógica en `className` y en `cn()` (tests: `design-rules.test.mjs`) |
+| 5. Componentes de features solo pintan | `complexity` 5 en `src/features/*/components/**` (tests: `design-rules.test.mjs`) |
+| 6. Tipografía solo con `<Text variant as>` | Selector de `className` en `p/h*/span/dt/dd` (tests: `design-rules.test.mjs`) |
 | Formato Prettier (printWidth 100) | `pnpm format:check` dentro de `check` (012a) |
 | Tablas solo con `DataTable`, confirmaciones solo con `ConfirmDialog` | ESLint de imports que suma la coordinadora |
 | Lecturas con `useQuery`, escrituras con `useMutation`, claves estables y caché coherente | Hooks de la feature + Vitest en `hooks/use-queries.test.ts` y `lib/proposal-cache.test.ts` |
