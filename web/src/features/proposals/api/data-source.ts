@@ -2,16 +2,14 @@ import {
   addProposalItem,
   createProposal,
   deleteProposal,
-  getCurrentUser,
   getProposal,
   getProposals,
   getTaxRates,
-  logout,
   removeProposalItem,
   updateProposal,
-  type AuthUser,
 } from "@/features/proposals/api";
-import { proposalKeysFor, type ProposalKeys, type QueryScope } from "@/features/proposals/lib/query-keys";
+import { getCurrentUser, logout, type AuthUser } from "@/features/auth/api";
+import { proposalKeysFor, type ProposalKeys, type QueryScope } from "@/features/proposals/api/query-keys";
 import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
 
 export type ProposalDataSource = {

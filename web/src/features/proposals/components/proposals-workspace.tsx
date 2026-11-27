@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ProposalEditor } from "@/features/proposals/components/editor";
 import { ProposalSidebar, ProposalSidebarMobileTrigger } from "@/features/proposals/components/sidebar";
-import { createHttpDataSource, type ProposalDataSource } from "@/features/proposals/lib/data-source";
+import { createHttpDataSource, type ProposalDataSource } from "@/features/proposals/api/data-source";
 import { useProposalsQuery } from "@/features/proposals/hooks/use-queries";
 import { useLastOpenedId, lastOpenedKey, writeLastOpened } from "@/features/proposals/lib/last-opened";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
-import { createTrialDataSource } from "@/features/proposals/lib/trial-data-source";
-import { usePendingOpenRequest } from "@/lib/use-pending-open-id";
+import { createTrialDataSource } from "@/features/proposals/api/trial-data-source";
+import { usePendingOpenRequest } from "@/features/proposals/hooks/use-pending-open-id";
 import type { Proposal } from "@/features/proposals/types";
 
 type Props = { apiBaseUrl: string; trial?: boolean };

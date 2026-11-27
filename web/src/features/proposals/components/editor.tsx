@@ -12,7 +12,7 @@ import { useProposalAutosave } from "@/features/proposals/hooks/use-autosave";
 import { useProposalQuery } from "@/features/proposals/hooks/use-queries";
 import { SaveStatus } from "@/features/proposals/components/save-status";
 import { ProposalTotalsPanel } from "@/features/proposals/components/totals-panel";
-import type { ProposalDataSource } from "@/features/proposals/lib/data-source";
+import type { ProposalDataSource } from "@/features/proposals/api/data-source";
 import type { Proposal, ProposalItem } from "@/features/proposals/types";
 
 type ProposalEditorProps = { initialProposal: Proposal; source: ProposalDataSource; onDeleted: () => void };

@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { TITLE_TOO_LONG_MESSAGE } from "@/features/proposals/api";
-import type { ProposalDataSource } from "@/features/proposals/lib/data-source";
+import type { ProposalDataSource } from "@/features/proposals/api/data-source";
 import { SerializedSaveQueue } from "@/features/proposals/lib/save-queue";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
 import type { Proposal, ProposalItem } from "@/features/proposals/types";

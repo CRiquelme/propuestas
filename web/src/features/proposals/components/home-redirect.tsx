@@ -1,13 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/features/proposals/api";
-
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
+import { useCurrentUser } from "@/features/proposals/hooks/use-current-user";
 
 export function HomeRedirect() {
-  const auth = useQuery({ queryKey: ["auth", "me"], queryFn: () => getCurrentUser(apiUrl), retry: false, staleTime: 60_000 });
+  const auth = useCurrentUser();
   if (auth.isError) redirect("/login");
   if (auth.isSuccess) redirect("/proposals");
   return <main className="p-8">Cargando sesión...</main>;

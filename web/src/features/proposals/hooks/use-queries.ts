@@ -1,7 +1,7 @@
 "use client";
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { ProposalDataSource } from "@/features/proposals/lib/data-source";
+import type { ProposalDataSource } from "@/features/proposals/api/data-source";
 import type { Proposal, TaxRate } from "@/features/proposals/types";
 
 const proposalStaleTime = 60_000;

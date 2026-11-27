@@ -1,8 +1,8 @@
 import { calculateProposalItemsCost, isCompleteProposalItem } from "@/features/proposals/lib/items";
-import { proposalKeysFor } from "@/features/proposals/lib/query-keys";
+import { proposalKeysFor } from "@/features/proposals/api/query-keys";
 import { calculateProposalTotals } from "@/features/proposals/lib/totals";
-import type { ProposalDataSource } from "@/features/proposals/lib/data-source";
-import type { AuthUser } from "@/features/proposals/api";
+import type { ProposalDataSource } from "@/features/proposals/api/data-source";
+import type { AuthUser } from "@/features/auth/api";
 import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
 
 const trialTaxRates: TaxRate[] = [
