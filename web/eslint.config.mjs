@@ -20,6 +20,8 @@ const componentRules = {
     paths: [{ name: "react", importNames: ["useEffect"], message: sinUseEffect }],
     patterns: [
       { group: ["@tanstack/react-query"], message: sinLogicaEnComponente },
+      { group: ["@/components/ui/table"], message: "Usa DataTable de @/components/data-table." },
+      { group: ["@/components/ui/alert-dialog"], message: "Usa ConfirmDialog de @/components/confirm-dialog." },
       { group: ["**/api", "**/api/**", "**/stores", "**/stores/**", "**/lib/last-opened"], message: sinLogicaEnComponente },
     ],
   }],
