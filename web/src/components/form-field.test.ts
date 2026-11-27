@@ -33,6 +33,7 @@ describe("FormField", () => {
     const html = render({ id: "applicant", label: "Solicitante", error: "Dato inválido" });
 
     expect(html).toContain('role="alert"');
+    expect(html).toContain("text-sm text-destructive");
     expect(html).toContain("Dato inválido");
     expect(html.indexOf("Dato inválido")).toBeGreaterThan(html.indexOf('id="applicant"'));
   });
