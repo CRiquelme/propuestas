@@ -11,7 +11,7 @@
     "test": "vitest run",
     "e2e": "sh ../scripts/e2e-docker.sh",
     "e2e:host": "playwright test",
-    "check": "corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test && corepack pnpm e2e",
+    "check": "corepack pnpm format:check && corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test && corepack pnpm e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
