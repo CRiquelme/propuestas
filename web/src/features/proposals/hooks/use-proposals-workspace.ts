@@ -103,18 +103,23 @@ export function useProposalsWorkspace({ apiBaseUrl, trial = false }: Props) {
 
   return {
     source,
-    trial,
     authLoading: !trial && auth.isLoading,
     proposals: proposalsQuery.data,
+    currentProposalId: selected?.id ?? null,
     selected,
+    emptyTitle:
+      proposalsQuery.data.length > 0
+        ? "Selecciona una propuesta o crea una nueva"
+        : "Crea una propuesta",
+    showCreateError: createMutation.isError && selected === null,
+    showLogout: !trial,
+    showLogoutError: !trial && logoutMutation.isError,
     isCreating: createMutation.isPending,
-    createError: createMutation.isError,
     logoutPending: logoutMutation.isPending,
-    logoutError: logoutMutation.isError,
-    create,
-    select,
-    forget,
-    logout: () => {
+    onSelect: select,
+    onCreate: create,
+    onDeleted: forget,
+    onLogout: () => {
       logoutMutation.mutate();
     },
   };

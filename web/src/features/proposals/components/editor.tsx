@@ -1,5 +1,6 @@
 "use client";
 
+import { Text } from "@/components/text";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,43 +14,50 @@ import {
 } from "@/features/proposals/hooks/use-proposal-editor";
 
 export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalEditorProps) {
-  const editor = useProposalEditor({ initialProposal, source, onDeleted });
+  const {
+    proposal,
+    rateDrafts,
+    saveState,
+    errorMessage,
+    taxRates,
+    headerExpanded,
+    toggleHeader,
+    updateProposal,
+    updateItem,
+    updateHourlyRate,
+    addItem,
+    removeItem,
+    retrySave,
+    deleteProposal,
+  } = useProposalEditor({ initialProposal, source, onDeleted });
 
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-muted-foreground">Propuesta</p>
-        <h2 className="text-3xl font-semibold tracking-tight">
-          {editor.proposal.title || "Nueva propuesta"}
-        </h2>
+        <Text variant="eyebrow">Propuesta</Text>
+        <Text as="h2" variant="title">
+          {proposal.title || "Nueva propuesta"}
+        </Text>
       </header>
       <Card>
         <CardContent className="flex flex-col gap-6">
           <ProposalHeader
-            proposal={editor.proposal}
-            expanded={editor.headerExpanded}
-            onToggle={editor.toggleHeader}
-            onChange={editor.updateProposal}
+            proposal={proposal}
+            expanded={headerExpanded}
+            onToggle={toggleHeader}
+            onChange={updateProposal}
           />
           <ProposalItemsTable
-            items={editor.proposal.items}
-            rates={editor.rateDrafts}
-            onItemChange={editor.updateItem}
-            onRateChange={editor.updateHourlyRate}
-            onAdd={editor.addItem}
-            onRemove={editor.removeItem}
+            items={proposal.items}
+            rates={rateDrafts}
+            onItemChange={updateItem}
+            onRateChange={updateHourlyRate}
+            onAdd={addItem}
+            onRemove={removeItem}
           />
-          <ProposalTotalsPanel
-            proposal={editor.proposal}
-            rates={editor.taxRates}
-            onChange={editor.updateProposal}
-          />
+          <ProposalTotalsPanel proposal={proposal} rates={taxRates} onChange={updateProposal} />
           <div className="flex items-center justify-between gap-3">
-            <SaveStatus
-              state={editor.saveState}
-              error={editor.errorMessage}
-              onRetry={editor.retrySave}
-            />
+            <SaveStatus state={saveState} error={errorMessage} onRetry={retrySave} />
             <ConfirmDialog
               trigger={
                 <Button type="button" variant="destructive">
@@ -60,7 +68,7 @@ export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalE
               description="Se eliminarán también sus ítems. Esta acción no se puede deshacer."
               confirmLabel="Eliminar"
               variant="destructive"
-              onConfirm={editor.deleteProposal}
+              onConfirm={deleteProposal}
             />
           </div>
         </CardContent>

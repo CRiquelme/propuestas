@@ -1,5 +1,6 @@
 "use client";
 
+import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar,
@@ -31,52 +32,59 @@ export function ProposalSidebar({
 }: ProposalSidebarProps) {
   const { state, isMobile, setOpenMobile } = useSidebar();
 
+  function closeOnMobile(): void {
+    if (isMobile) setOpenMobile(false);
+  }
+
+  function handleCreate(): void {
+    onCreate();
+    closeOnMobile();
+  }
+
+  function handleSelect(proposalId: number): void {
+    onSelect(proposalId);
+    closeOnMobile();
+  }
+
   return (
     <Sidebar collapsible="icon" className="bg-muted/30">
       <SidebarHeader>
         <SidebarTrigger
           aria-label={state === "expanded" ? "Plegar barra lateral" : "Desplegar barra lateral"}
         />
-        <span className="px-2 text-sm font-semibold group-data-[collapsible=icon]:hidden">
-          Propuestas
-        </span>
+        <div className="px-2 group-data-[collapsible=icon]:hidden">
+          <Text variant="strong">Propuestas</Text>
+        </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <div className="mb-3 group-data-[collapsible=icon]:hidden">
-            <Button
-              disabled={isCreating}
-              onClick={() => {
-                onCreate();
-                if (isMobile) setOpenMobile(false);
-              }}
-            >
+            <Button disabled={isCreating} onClick={handleCreate}>
               {isCreating ? "Creando…" : "Nueva propuesta"}
             </Button>
           </div>
           <nav aria-label="Lista de propuestas">
             <SidebarMenu>
-              {proposals.map((proposal) => (
-                <SidebarMenuItem key={proposal.id}>
+              {proposals.map(({ id, title }) => (
+                <SidebarMenuItem key={id}>
                   <SidebarMenuButton
-                    isActive={proposal.id === currentProposalId}
-                    tooltip={proposal.title || "Nueva propuesta"}
+                    isActive={id === currentProposalId}
+                    tooltip={title || "Nueva propuesta"}
                     onClick={() => {
-                      onSelect(proposal.id);
-                      if (isMobile) setOpenMobile(false);
+                      handleSelect(id);
                     }}
                   >
-                    <span>{proposal.title || "Nueva propuesta"}</span>
+                    <Text as="span">{title || "Nueva propuesta"}</Text>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </nav>
-          {proposals.length === 0 ? (
-            <p className="px-2 py-3 text-sm text-muted-foreground group-data-[collapsible=icon]:hidden">
-              Todavía no hay propuestas.
-            </p>
-          ) : null}
+          {proposals.length === 0 && (
+            <div className="px-2 py-3 group-data-[collapsible=icon]:hidden">
+              <Text variant="muted">Todavía no hay propuestas.</Text>
+            </div>
+          )}
         </SidebarGroup>
       </SidebarContent>
     </Sidebar>
