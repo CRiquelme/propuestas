@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import tseslint from "typescript-eslint";
+import { designRules, featureComponentRules, local } from "./eslint/design-rules.mjs";
 
 const sinUseEffect =
   "useEffect está prohibido. Calcula el valor durante el render o muévelo a un handler de evento.";
@@ -105,20 +106,12 @@ export default defineConfig([
   {
     files: ["src/**/*.tsx"],
     ignores: ["src/components/ui/**"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "JSXOpeningElement[name.name='button']",
-          message: "Usa Button de @/components/ui/button, no <button> html.",
-        },
-        {
-          selector: "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='className']",
-          message:
-            "Button no lleva className: usa variant y size. Si falta una variante, anótalo en el reporte.",
-        },
-      ],
-    },
+    plugins: { local },
+    rules: designRules,
+  },
+  {
+    files: ["src/features/*/components/**/*.tsx"],
+    rules: featureComponentRules,
   },
   globalIgnores([
     ".next/**",
