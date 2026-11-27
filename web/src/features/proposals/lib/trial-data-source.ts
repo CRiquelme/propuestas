@@ -1,3 +1,4 @@
+import { calculateProposalItemsCost, isCompleteProposalItem } from "@/features/proposals/lib/items";
 import { proposalKeysFor } from "@/features/proposals/lib/query-keys";
 import { calculateProposalTotals } from "@/features/proposals/lib/totals";
 import type { ProposalDataSource } from "@/features/proposals/lib/data-source";
@@ -14,12 +15,12 @@ const trialUser: AuthUser = { id: 0, name: "Invitado", email: "" };
 let sessionCount = 0;
 
 function itemCost(item: ProposalItem): number {
-  if (item.work === null || item.work.trim() === "" || item.hours === null) return 0;
+  if (!isCompleteProposalItem(item) || item.hours === null) return 0;
   return Math.round(item.hours * item.hourly_rate);
 }
 
 function enteredAmount(proposal: Proposal): number {
-  return proposal.items.reduce((sum, item) => sum + (item.work !== null && item.work.trim() !== "" && item.hours !== null && item.hours > 0 ? Math.round(item.hours * item.hourly_rate) : 0), 0);
+  return Math.round(calculateProposalItemsCost(proposal.items));
 }
 
 function withCalculations(proposal: Proposal): Proposal {

@@ -57,6 +57,19 @@ describe("fuente en memoria del modo prueba", () => {
     expect(await source.list()).toEqual([]);
   });
 
+  it("ignora horas negativas en costos y totales", async () => {
+    const source = createTrialDataSource();
+    const proposal = await firstProposal(source);
+    const item = await source.addItem(proposal);
+    const updated = await source.update({
+      ...proposal,
+      items: [{ ...item, work: "Diagnóstico", hours: -5, hourly_rate: 20_000 }],
+    });
+
+    expect(updated.items[0]).toMatchObject({ hours: -5, cost: 0 });
+    expect(updated.totals).toEqual({ net: 0, vat: 0, total: 0 });
+  });
+
   it("mantiene fuentes distintas aisladas entre sí", async () => {
     const first = createTrialDataSource();
     const second = createTrialDataSource();
