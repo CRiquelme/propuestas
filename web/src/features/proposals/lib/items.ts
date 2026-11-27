@@ -1,5 +1,7 @@
 import type { ProposalItem } from "@/features/proposals/types";
 
+type ItemCostInput = Pick<ProposalItem, "work" | "hours" | "hourly_rate">;
+
 export function isCompleteProposalItem(item: ProposalItem): boolean {
   return (
     item.work !== null &&
@@ -10,9 +12,25 @@ export function isCompleteProposalItem(item: ProposalItem): boolean {
   );
 }
 
+export function calculateItemCost({ work, hours, hourly_rate }: ItemCostInput): number {
+  if (
+    work === null ||
+    work.trim().length === 0 ||
+    hours === null ||
+    hours <= 0 ||
+    hourly_rate <= 0
+  ) {
+    return 0;
+  }
+  return hours * hourly_rate;
+}
+
+export function parseItemHours(value: string): number | null | undefined {
+  if (value === "") return null;
+  const hours = Number(value);
+  return Number.isInteger(hours) ? hours : undefined;
+}
+
 export function calculateProposalItemsCost(items: ProposalItem[]): number {
-  return items.reduce((total, item) => {
-    if (!isCompleteProposalItem(item) || item.hours === null) return total;
-    return total + item.hours * item.hourly_rate;
-  }, 0);
+  return items.reduce((total, item) => total + calculateItemCost(item), 0);
 }

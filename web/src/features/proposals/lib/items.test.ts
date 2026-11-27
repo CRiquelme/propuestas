@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { calculateProposalItemsCost, isCompleteProposalItem } from "./items";
+import {
+  calculateItemCost,
+  calculateProposalItemsCost,
+  isCompleteProposalItem,
+  parseItemHours,
+} from "./items";
 import type { ProposalItem } from "../types";
 
 describe("ítems de propuesta", () => {
@@ -44,5 +49,19 @@ describe("ítems de propuesta", () => {
 
     expect(items.every((item) => !isCompleteProposalItem(item))).toBe(true);
     expect(calculateProposalItemsCost(items)).toBe(0);
+  });
+
+  it("calcula el costo de un solo ítem con los mismos requisitos", () => {
+    expect(calculateItemCost({ work: "Diseño", hours: 4, hourly_rate: 25000 })).toBe(100000);
+    expect(calculateItemCost({ work: "   ", hours: 4, hourly_rate: 25000 })).toBe(0);
+    expect(calculateItemCost({ work: "Diseño", hours: null, hourly_rate: 25000 })).toBe(0);
+    expect(calculateItemCost({ work: "Diseño", hours: 4, hourly_rate: 0 })).toBe(0);
+  });
+
+  it("interpreta horas vacías como nulas e ignora valores no enteros", () => {
+    expect(parseItemHours("")).toBeNull();
+    expect(parseItemHours("8")).toBe(8);
+    expect(parseItemHours("2.5")).toBeUndefined();
+    expect(parseItemHours("abc")).toBeUndefined();
   });
 });
