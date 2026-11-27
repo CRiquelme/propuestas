@@ -20,9 +20,7 @@ export function SaveStatus({ state, error, onRetry }: Props) {
                 : "bg-emerald-600")
           }
         />
-        <span>
-          {state === "saving" ? "Guardando" : state === "error" ? "Error" : "Guardado"}
-        </span>
+        <span>{state === "saving" ? "Guardando" : state === "error" ? "Error" : "Guardado"}</span>
         {state === "error" ? (
           <Button variant="link" size="sm" onClick={onRetry}>
             Reintentar

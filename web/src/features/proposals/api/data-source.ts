@@ -9,7 +9,11 @@ import {
   updateProposal,
 } from "@/features/proposals/api";
 import { getCurrentUser, logout, type AuthUser } from "@/features/auth/api";
-import { proposalKeysFor, type ProposalKeys, type QueryScope } from "@/features/proposals/api/query-keys";
+import {
+  proposalKeysFor,
+  type ProposalKeys,
+  type QueryScope,
+} from "@/features/proposals/api/query-keys";
 import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
 
 export type ProposalDataSource = {

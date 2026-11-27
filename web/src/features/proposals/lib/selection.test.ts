@@ -16,8 +16,12 @@ describe("resolveSelectedId", () => {
   });
 
   it("el override manda aunque haya petición pendiente y recuerdo", () => {
-    expect(resolveSelectedId({ ...base, overrideId: 7, pendingRequest: { kind: "id", id: 9 } })).toBe(7);
-    expect(resolveSelectedId({ ...base, overrideId: null, pendingRequest: { kind: "id", id: 9 } })).toBeNull();
+    expect(
+      resolveSelectedId({ ...base, overrideId: 7, pendingRequest: { kind: "id", id: 9 } }),
+    ).toBe(7);
+    expect(
+      resolveSelectedId({ ...base, overrideId: null, pendingRequest: { kind: "id", id: 9 } }),
+    ).toBeNull();
   });
 
   it("la petición pendiente manda sobre el recuerdo", () => {

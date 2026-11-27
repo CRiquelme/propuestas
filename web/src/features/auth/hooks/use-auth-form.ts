@@ -16,7 +16,13 @@ export function useAuthForm(mode: "login" | "register") {
       };
       return mode === "login"
         ? login(apiUrl, field("email"), field("password"))
-        : register(apiUrl, field("name"), field("email"), field("password"), field("password_confirmation"));
+        : register(
+            apiUrl,
+            field("name"),
+            field("email"),
+            field("password"),
+            field("password_confirmation"),
+          );
     },
     onSuccess: () => {
       router.push("/proposals");
@@ -25,8 +31,15 @@ export function useAuthForm(mode: "login" | "register") {
   });
   const failure: unknown = mutation.error;
   return {
-    error: failure instanceof Error ? failure.message : failure === null || failure === undefined ? "" : "No se pudo completar la solicitud.",
+    error:
+      failure instanceof Error
+        ? failure.message
+        : failure === null || failure === undefined
+          ? ""
+          : "No se pudo completar la solicitud.",
     pending: mutation.isPending,
-    submit: (data: FormData): void => { mutation.mutate(data); },
+    submit: (data: FormData): void => {
+      mutation.mutate(data);
+    },
   };
 }

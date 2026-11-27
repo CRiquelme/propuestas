@@ -20,7 +20,11 @@ export function proposalListQueryOptions(source: ProposalDataSource, initialData
   });
 }
 
-export function proposalQueryOptions(source: ProposalDataSource, proposalId: number, initialData: Proposal) {
+export function proposalQueryOptions(
+  source: ProposalDataSource,
+  proposalId: number,
+  initialData: Proposal,
+) {
   return queryOptions({
     queryKey: source.keys.detail(proposalId),
     queryFn: () => source.get(proposalId),
@@ -40,12 +44,20 @@ export function taxRatesQueryOptions(source: ProposalDataSource, initialData: Ta
   });
 }
 
-export function useProposalsQuery(source: ProposalDataSource, initialData: Proposal[], enabled = true) {
+export function useProposalsQuery(
+  source: ProposalDataSource,
+  initialData: Proposal[],
+  enabled = true,
+) {
   const options = proposalListQueryOptions(source, initialData);
   return useQuery({ ...options, enabled, staleTime: enabled ? 0 : proposalStaleTime });
 }
 
-export function useProposalQuery(source: ProposalDataSource, proposalId: number, initialData: Proposal) {
+export function useProposalQuery(
+  source: ProposalDataSource,
+  proposalId: number,
+  initialData: Proposal,
+) {
   return useQuery(proposalQueryOptions(source, proposalId, initialData));
 }
 

@@ -14,7 +14,11 @@ export function readLastOpened(storage: Pick<Storage, "getItem">, key: string): 
   return Number.isSafeInteger(value) && value > 0 ? value : null;
 }
 
-export function writeLastOpened(storage: Pick<Storage, "getItem" | "setItem" | "removeItem">, key: string, proposalId: number | null): void {
+export function writeLastOpened(
+  storage: Pick<Storage, "getItem" | "setItem" | "removeItem">,
+  key: string,
+  proposalId: number | null,
+): void {
   if (proposalId === null) storage.removeItem(key);
   else storage.setItem(key, String(proposalId));
   if (typeof window !== "undefined") window.dispatchEvent(new Event(CHANGE_EVENT));
@@ -30,7 +34,10 @@ export function useLastOpenedId(userId: number | undefined): number | null {
       window.removeEventListener("storage", listener);
     };
   }, []);
-  const getSnapshot = useCallback((): number | null => key === null ? null : readLastOpened(window.localStorage, key), [key]);
+  const getSnapshot = useCallback(
+    (): number | null => (key === null ? null : readLastOpened(window.localStorage, key)),
+    [key],
+  );
   const getServerSnapshot = useCallback((): null => null, []);
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

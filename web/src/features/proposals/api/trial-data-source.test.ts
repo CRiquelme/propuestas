@@ -34,7 +34,12 @@ describe("fuente en memoria del modo prueba", () => {
     });
 
     expect(updated.title).toBe("Cotización de prueba");
-    expect(updated.items[0]).toMatchObject({ work: "Diagnóstico", hours: 3, hourly_rate: 20_000, cost: 60_000 });
+    expect(updated.items[0]).toMatchObject({
+      work: "Diagnóstico",
+      hours: 3,
+      hourly_rate: 20_000,
+      cost: 60_000,
+    });
     expect(updated.totals).toEqual({ net: 60_000, vat: 11_400, total: 71_400 });
     expect((await source.get(updated.id)).items).toEqual(updated.items);
   });

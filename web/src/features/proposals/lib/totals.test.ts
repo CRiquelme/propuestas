@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { calculateProposalTotals, changeProposalCalculationMode, changeProposalTaxYear } from "./totals";
+import {
+  calculateProposalTotals,
+  changeProposalCalculationMode,
+  changeProposalTaxYear,
+} from "./totals";
 import type { ProposalCalculationInput, TaxRate } from "./totals";
 
 const taxRates: TaxRate[] = [
@@ -47,6 +51,10 @@ describe("totales tributarios de la propuesta", () => {
       taxYear: 2026,
     };
 
-    expect(calculateProposalTotals(input, taxRates)).toEqual({ net: 100845, vat: 19160, total: 120005 });
+    expect(calculateProposalTotals(input, taxRates)).toEqual({
+      net: 100845,
+      vat: 19160,
+      total: 120005,
+    });
   });
 });

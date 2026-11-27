@@ -4,7 +4,9 @@ export const PENDING_OPEN_INVALID = "invalid";
 export type PendingOpenRequest = { kind: "id"; id: number } | { kind: "invalid" };
 
 export function parsePendingOpenRequest(cookieHeader: string): PendingOpenRequest | null {
-  const entry = cookieHeader.split("; ").find((cookie) => cookie.startsWith(PENDING_OPEN_COOKIE + "="));
+  const entry = cookieHeader
+    .split("; ")
+    .find((cookie) => cookie.startsWith(PENDING_OPEN_COOKIE + "="));
   const raw = entry?.slice(PENDING_OPEN_COOKIE.length + 1);
   if (raw === undefined) return null;
   if (raw === PENDING_OPEN_INVALID) return { kind: "invalid" };

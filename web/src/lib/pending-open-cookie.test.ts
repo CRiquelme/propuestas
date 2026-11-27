@@ -3,7 +3,9 @@ import { PENDING_OPEN_COOKIE, parsePendingOpenRequest } from "./pending-open-coo
 
 describe("cookie de ruta antigua", () => {
   it("lee el id pedido entre las cookies", () => {
-    expect(parsePendingOpenRequest(`XSRF-TOKEN=abc; ${PENDING_OPEN_COOKIE}=42; laravel_session=xyz`)).toEqual({ kind: "id", id: 42 });
+    expect(
+      parsePendingOpenRequest(`XSRF-TOKEN=abc; ${PENDING_OPEN_COOKIE}=42; laravel_session=xyz`),
+    ).toEqual({ kind: "id", id: 42 });
   });
 
   it("marca los ids inválidos para que no se reabra el recuerdo", () => {

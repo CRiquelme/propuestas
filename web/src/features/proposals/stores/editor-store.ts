@@ -49,14 +49,25 @@ function reset(proposal: Proposal, loadedKey: string | null) {
 
 export const useEditorStore = create<EditorStore>()((set, get) => ({
   ...reset(emptyProposal, null),
-  load: (proposal, loadedKey) => { set(reset(proposal, loadedKey ?? null)); },
-  edit: (next) => { set((state) => ({ proposal: next, revision: state.revision + 1 })); },
+  load: (proposal, loadedKey) => {
+    set(reset(proposal, loadedKey ?? null));
+  },
+  edit: (next) => {
+    set((state) => ({ proposal: next, revision: state.revision + 1 }));
+  },
   updateItem: (itemId, updates) => {
     const current = get().proposal;
-    get().edit({ ...current, items: current.items.map((item) => item.id === itemId ? { ...item, ...updates } : item) });
+    get().edit({
+      ...current,
+      items: current.items.map((item) => (item.id === itemId ? { ...item, ...updates } : item)),
+    });
   },
-  setRateDraft: (itemId, value) => { set((state) => ({ rateDrafts: { ...state.rateDrafts, [itemId]: value } })); },
-  markSaving: () => { set({ saveState: "saving", errorMessage: null }); },
+  setRateDraft: (itemId, value) => {
+    set((state) => ({ rateDrafts: { ...state.rateDrafts, [itemId]: value } }));
+  },
+  markSaving: () => {
+    set({ saveState: "saving", errorMessage: null });
+  },
   markSaved: (saved, savedRevision) => {
     set((state) => {
       if (state.revision !== savedRevision) return {};

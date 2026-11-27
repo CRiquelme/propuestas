@@ -18,5 +18,8 @@ export async function removeItemFromCurrentProposal(
 ): Promise<void> {
   await removeItem();
   const currentProposal = getCurrentProposal();
-  saveProposal({ ...currentProposal, items: currentProposal.items.filter((item) => item.id !== itemId) });
+  saveProposal({
+    ...currentProposal,
+    items: currentProposal.items.filter((item) => item.id !== itemId),
+  });
 }

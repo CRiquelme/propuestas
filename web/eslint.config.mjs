@@ -16,25 +16,49 @@ const vendorShadcn = ["src/components/ui/**"];
 const featureComponents = ["src/features/*/components/**/*.{ts,tsx}"];
 
 const componentRules = {
-  "no-restricted-imports": ["error", {
-    paths: [{ name: "react", importNames: ["useEffect"], message: sinUseEffect }],
-    patterns: [
-      { group: ["@tanstack/react-query"], message: sinLogicaEnComponente },
-      { group: ["@/components/ui/table"], message: "Usa DataTable de @/components/data-table." },
-      { group: ["@/components/ui/alert-dialog"], message: "Usa ConfirmDialog de @/components/confirm-dialog." },
-      { group: ["**/api", "**/api/**", "**/stores", "**/stores/**", "**/lib/last-opened"], message: sinLogicaEnComponente },
-    ],
-  }],
-  "no-restricted-properties": ["error", {
-    object: "React", property: "useEffect", message: sinUseEffect,
-  }, {
-    object: "window", property: "localStorage", message: sinAlmacenamientoEnComponente,
-  }, {
-    object: "window", property: "sessionStorage", message: sinAlmacenamientoEnComponente,
-  }, {
-    object: "document", property: "cookie", message: sinAlmacenamientoEnComponente,
-  }],
-  "no-restricted-globals": ["error",
+  "no-restricted-imports": [
+    "error",
+    {
+      paths: [{ name: "react", importNames: ["useEffect"], message: sinUseEffect }],
+      patterns: [
+        { group: ["@tanstack/react-query"], message: sinLogicaEnComponente },
+        { group: ["@/components/ui/table"], message: "Usa DataTable de @/components/data-table." },
+        {
+          group: ["@/components/ui/alert-dialog"],
+          message: "Usa ConfirmDialog de @/components/confirm-dialog.",
+        },
+        {
+          group: ["**/api", "**/api/**", "**/stores", "**/stores/**", "**/lib/last-opened"],
+          message: sinLogicaEnComponente,
+        },
+      ],
+    },
+  ],
+  "no-restricted-properties": [
+    "error",
+    {
+      object: "React",
+      property: "useEffect",
+      message: sinUseEffect,
+    },
+    {
+      object: "window",
+      property: "localStorage",
+      message: sinAlmacenamientoEnComponente,
+    },
+    {
+      object: "window",
+      property: "sessionStorage",
+      message: sinAlmacenamientoEnComponente,
+    },
+    {
+      object: "document",
+      property: "cookie",
+      message: sinAlmacenamientoEnComponente,
+    },
+  ],
+  "no-restricted-globals": [
+    "error",
     { name: "localStorage", message: sinAlmacenamientoEnComponente },
     { name: "sessionStorage", message: sinAlmacenamientoEnComponente },
   ],
@@ -58,12 +82,20 @@ export default defineConfig([
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      "no-restricted-imports": ["error", {
-        paths: [{ name: "react", importNames: ["useEffect"], message: sinUseEffect }],
-      }],
-      "no-restricted-properties": ["error", {
-        object: "React", property: "useEffect", message: sinUseEffect,
-      }],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [{ name: "react", importNames: ["useEffect"], message: sinUseEffect }],
+        },
+      ],
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "React",
+          property: "useEffect",
+          message: sinUseEffect,
+        },
+      ],
     },
   },
   {
@@ -74,14 +106,26 @@ export default defineConfig([
     files: ["src/**/*.tsx"],
     ignores: ["src/components/ui/**"],
     rules: {
-      "no-restricted-syntax": ["error", {
-        selector: "JSXOpeningElement[name.name='button']",
-        message: "Usa Button de @/components/ui/button, no <button> html.",
-      }, {
-        selector: "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='className']",
-        message: "Button no lleva className: usa variant y size. Si falta una variante, anótalo en el reporte.",
-      }],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXOpeningElement[name.name='button']",
+          message: "Usa Button de @/components/ui/button, no <button> html.",
+        },
+        {
+          selector: "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='className']",
+          message:
+            "Button no lleva className: usa variant y size. Si falta una variante, anótalo en el reporte.",
+        },
+      ],
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "playwright-report/**", "test-results/**"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "playwright-report/**",
+    "test-results/**",
+  ]),
 ]);

@@ -7,7 +7,12 @@ type SelectionInput = {
   rememberedId: number | null;
 };
 
-export function resolveSelectedId({ trial, overrideId, pendingRequest, rememberedId }: SelectionInput): number | null {
+export function resolveSelectedId({
+  trial,
+  overrideId,
+  pendingRequest,
+  rememberedId,
+}: SelectionInput): number | null {
   const requestedId = trial
     ? overrideId
     : overrideId !== undefined

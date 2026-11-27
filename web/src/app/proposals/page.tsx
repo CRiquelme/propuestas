@@ -3,7 +3,11 @@ import { connection } from "next/server";
 import { ProposalsWorkspace } from "@/features/proposals/components/proposals-workspace";
 
 export default function ProposalsPage() {
-  return <Suspense fallback={<main className="p-8">Cargando propuestas...</main>}><ProposalsContent /></Suspense>;
+  return (
+    <Suspense fallback={<main className="p-8">Cargando propuestas...</main>}>
+      <ProposalsContent />
+    </Suspense>
+  );
 }
 
 async function ProposalsContent() {

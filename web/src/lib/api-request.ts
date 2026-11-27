@@ -7,14 +7,22 @@ function hasTitleLengthError(payload: unknown): boolean {
   const errors = payload.errors;
   if (typeof errors !== "object" || errors === null || !("title" in errors)) return false;
   const titleErrors = errors.title;
-  return Array.isArray(titleErrors) && titleErrors.some((message: unknown) => typeof message === "string" && message.includes("255"));
+  return (
+    Array.isArray(titleErrors) &&
+    titleErrors.some((message: unknown) => typeof message === "string" && message.includes("255"))
+  );
 }
 
 export const titleTooLongError: ErrorMessageFor = (status, payload) =>
   status === 422 && hasTitleLengthError(payload) ? TITLE_TOO_LONG_MESSAGE : undefined;
 
 function hasMessage(payload: unknown): payload is { message: string } {
-  return typeof payload === "object" && payload !== null && "message" in payload && typeof payload.message === "string";
+  return (
+    typeof payload === "object" &&
+    payload !== null &&
+    "message" in payload &&
+    typeof payload.message === "string"
+  );
 }
 
 function hasErrors(payload: unknown): boolean {
@@ -41,7 +49,11 @@ export function jsonInit(method: string, body?: unknown): RequestInit {
   };
 }
 
-export async function request<T>(url: string, init: RequestInit, messageFor?: ErrorMessageFor): Promise<T> {
+export async function request<T>(
+  url: string,
+  init: RequestInit,
+  messageFor?: ErrorMessageFor,
+): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   const response = await fetch(url, { credentials: "include", ...init, headers });

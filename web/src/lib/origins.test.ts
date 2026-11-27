@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import { origin, portOf } from "./origins";
 
 const root = resolve(process.cwd(), "..");
-const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
+const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" })
+  .split("\0")
+  .filter(Boolean);
 const allowed = new Set([".env.example", "web/src/lib/origins.test.ts"]);
 const historicalDocs = "docs/";
 const forbidden = ["localhost:3000", "localhost:3100"];
@@ -16,7 +18,9 @@ describe("orígenes centralizados", () => {
       .filter((file) => !allowed.has(file) && !file.startsWith(historicalDocs))
       .flatMap((file) => {
         const text = readFileSync(join(root, file), "utf8");
-        return forbidden.filter((value) => text.includes(value)).map((value) => `${file}: ${value}`);
+        return forbidden
+          .filter((value) => text.includes(value))
+          .map((value) => `${file}: ${value}`);
       });
     expect(offenders).toEqual([]);
   });

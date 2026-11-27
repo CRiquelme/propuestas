@@ -15,7 +15,8 @@ function watchRequests(page: Page): RequestLog {
     if (parsed.origin !== baseUrl) return;
     const path = parsed.pathname;
     if (path.startsWith("/api/")) log.api.push(path);
-    if (path === "/api/me" || path.startsWith("/api/proposals") || path.startsWith("/api/items")) log.forbidden.push(path);
+    if (path === "/api/me" || path.startsWith("/api/proposals") || path.startsWith("/api/items"))
+      log.forbidden.push(path);
   });
   return log;
 }
@@ -25,11 +26,20 @@ async function createAccount(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const csrf = await fetch("/sanctum/csrf-cookie", { credentials: "include" });
     if (!csrf.ok) throw new Error("No se pudo iniciar la sesión segura.");
-    const token = decodeURIComponent(document.cookie.split("; ").find((cookie) => cookie.startsWith("XSRF-TOKEN="))?.slice("XSRF-TOKEN=".length) ?? "");
+    const token = decodeURIComponent(
+      document.cookie
+        .split("; ")
+        .find((cookie) => cookie.startsWith("XSRF-TOKEN="))
+        ?.slice("XSRF-TOKEN=".length) ?? "",
+    );
     const response = await fetch("/api/register", {
       method: "POST",
       credentials: "include",
-      headers: { Accept: "application/json", "Content-Type": "application/json", "X-XSRF-TOKEN": token },
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "X-XSRF-TOKEN": token,
+      },
       body: JSON.stringify({
         name: "Invitado con cuenta",
         email: `sesion-${String(Date.now())}@example.test`,
@@ -59,16 +69,27 @@ test("el modo prueba se crea y edita sin peticiones y se pierde al recargar", as
   await expect(page.getByRole("table").getByText("$60.000", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Guardado")).toBeVisible();
 
-  const storageKeys = await page.evaluate(() => Object.keys(window.localStorage).filter((key) => /propuesta|proposal|last-opened/i.test(key)));
+  const storageKeys = await page.evaluate(() =>
+    Object.keys(window.localStorage).filter((key) => /propuesta|proposal|last-opened/i.test(key)),
+  );
   expect(storageKeys).toEqual([]);
-  const cookieNames = await page.evaluate(() => document.cookie.split("; ").map((cookie) => cookie.split("=")[0] ?? "").filter((name) => /propuesta|proposal/i.test(name)));
+  const cookieNames = await page.evaluate(() =>
+    document.cookie
+      .split("; ")
+      .map((cookie) => cookie.split("=")[0] ?? "")
+      .filter((name) => /propuesta|proposal/i.test(name)),
+  );
   expect(cookieNames).toEqual([]);
   expect(log.forbidden).toEqual([]);
   expect(log.api).toEqual([]);
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Lista de propuestas" }).getByRole("button", { name: "Prueba sin cuenta" })).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Lista de propuestas" })
+      .getByRole("button", { name: "Prueba sin cuenta" }),
+  ).toHaveCount(0);
   expect(log.forbidden).toEqual([]);
   expect(log.api).toEqual([]);
 
@@ -108,7 +129,10 @@ test("ignora horas negativas en los totales del modo prueba", async ({ page }) =
 });
 
 test("la franja queda arriba sin tapar la barra móvil", async ({ page }) => {
-  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+  ]) {
     await page.setViewportSize(viewport);
     await page.goto("/prueba");
     const banner = page.getByText(bannerText);
@@ -123,6 +147,9 @@ test("la franja queda arriba sin tapar la barra móvil", async ({ page }) => {
       await page.getByRole("button", { name: "Abrir propuestas" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
     }
-    await page.screenshot({ path: `test-results/trial-${String(viewport.width)}.png`, fullPage: true });
+    await page.screenshot({
+      path: `test-results/trial-${String(viewport.width)}.png`,
+      fullPage: true,
+    });
   }
 });

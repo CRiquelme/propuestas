@@ -14,8 +14,12 @@ function listFiles(dir: string): string[] {
   });
 }
 
-const files = listFiles(featuresDir)
-  .map((path) => path.slice(srcDir.length + 1).split(sep).join("/"));
+const files = listFiles(featuresDir).map((path) =>
+  path
+    .slice(srcDir.length + 1)
+    .split(sep)
+    .join("/"),
+);
 
 function locationIssue(path: string): string | undefined {
   const parts = path.split("/");
@@ -37,12 +41,16 @@ function componentIssue(path: string): string | undefined {
 
 describe("estructura de features", () => {
   it("solo permite componentes, hooks, stores, lib, api y types.ts", () => {
-    const problems = files.map(locationIssue).filter((issue): issue is string => issue !== undefined);
+    const problems = files
+      .map(locationIssue)
+      .filter((issue): issue is string => issue !== undefined);
     expect(problems.join("\n")).toBe("");
   });
 
   it("solo permite *.tsx dentro de components, salvo tests", () => {
-    const problems = files.map(componentIssue).filter((issue): issue is string => issue !== undefined);
+    const problems = files
+      .map(componentIssue)
+      .filter((issue): issue is string => issue !== undefined);
     expect(problems.join("\n")).toBe("");
   });
 });

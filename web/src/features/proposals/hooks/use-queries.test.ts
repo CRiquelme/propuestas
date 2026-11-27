@@ -1,7 +1,11 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHttpDataSource } from "../api/data-source";
-import { proposalListQueryOptions, proposalQueryOptions, taxRatesQueryOptions } from "./use-queries";
+import {
+  proposalListQueryOptions,
+  proposalQueryOptions,
+  taxRatesQueryOptions,
+} from "./use-queries";
 import type { Proposal, TaxRate } from "@/features/proposals/types";
 
 const source = createHttpDataSource("/api");
@@ -27,7 +31,9 @@ const rates: TaxRate[] = [{ year: 2026, vat_basis_points: 1_900, withholding_bas
 const clients: QueryClient[] = [];
 
 afterEach(() => {
-  clients.splice(0).forEach((client) => { client.clear(); });
+  clients.splice(0).forEach((client) => {
+    client.clear();
+  });
   vi.unstubAllGlobals();
 });
 
@@ -38,7 +44,9 @@ describe("opciones de consulta", () => {
     const client = new QueryClient();
     clients.push(client);
 
-    await expect(client.query(proposalListQueryOptions(source, [proposal]))).resolves.toEqual([proposal]);
+    await expect(client.query(proposalListQueryOptions(source, [proposal]))).resolves.toEqual([
+      proposal,
+    ]);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -48,7 +56,9 @@ describe("opciones de consulta", () => {
     const client = new QueryClient();
     clients.push(client);
 
-    await expect(client.query(proposalQueryOptions(source, proposal.id, proposal))).resolves.toEqual(proposal);
+    await expect(
+      client.query(proposalQueryOptions(source, proposal.id, proposal)),
+    ).resolves.toEqual(proposal);
     await expect(client.query(taxRatesQueryOptions(source, rates))).resolves.toEqual(rates);
     expect(fetch).not.toHaveBeenCalled();
   });

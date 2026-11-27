@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import type { JSX, ReactNode } from 'react';
+import type { JSX, ReactNode } from "react";
 import {
   Table,
   TableBody,
@@ -9,13 +9,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from "@/components/ui/table";
 
 export type DataTableColumn<Row> = {
   id: string;
   header: ReactNode;
   cell: (row: Row) => ReactNode;
-  align?: 'start' | 'end';
+  align?: "start" | "end";
 };
 
 export type DataTableProps<Row> = {
@@ -29,12 +29,15 @@ export type DataTableProps<Row> = {
 export function DataTable<Row>(props: DataTableProps<Row>): JSX.Element {
   const { columns, rows, getRowKey, footer, emptyMessage } = props;
   return (
-    <div className='overflow-x-auto rounded-md border'>
+    <div className="overflow-x-auto rounded-md border">
       <Table>
         <TableHeader>
           <TableRow>
             {columns.map((column) => (
-              <TableHead key={column.id} className={column.align === 'end' ? 'text-right' : undefined}>
+              <TableHead
+                key={column.id}
+                className={column.align === "end" ? "text-right" : undefined}
+              >
                 {column.header}
               </TableHead>
             ))}
@@ -49,7 +52,10 @@ export function DataTable<Row>(props: DataTableProps<Row>): JSX.Element {
             rows.map((row) => (
               <TableRow key={getRowKey(row)}>
                 {columns.map((column) => (
-                  <TableCell key={column.id} className={column.align === 'end' ? 'text-right' : undefined}>
+                  <TableCell
+                    key={column.id}
+                    className={column.align === "end" ? "text-right" : undefined}
+                  >
                     {column.cell(row)}
                   </TableCell>
                 ))}
@@ -61,7 +67,10 @@ export function DataTable<Row>(props: DataTableProps<Row>): JSX.Element {
           <TableFooter>
             <TableRow>
               {columns.map((column) => (
-                <TableCell key={column.id} className={column.align === 'end' ? 'text-right' : undefined}>
+                <TableCell
+                  key={column.id}
+                  className={column.align === "end" ? "text-right" : undefined}
+                >
                   {footer[column.id]}
                 </TableCell>
               ))}

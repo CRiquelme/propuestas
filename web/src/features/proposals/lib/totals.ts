@@ -25,17 +25,27 @@ export function calculateProposalTotals(input: ProposalCalculationInput, rates: 
     return { net: input.enteredAmount, vat, total: input.enteredAmount + vat };
   }
   if (input.amountBasis === "liquid") {
-    const gross = roundHalfUp(amount * BigInt(10000), BigInt(10000 - rate.withholding_basis_points));
+    const gross = roundHalfUp(
+      amount * BigInt(10000),
+      BigInt(10000 - rate.withholding_basis_points),
+    );
     return { gross, withholding: gross - input.enteredAmount, liquid: input.enteredAmount };
   }
   const withholding = roundHalfUp(amount * BigInt(rate.withholding_basis_points), BigInt(10000));
   return { gross: input.enteredAmount, withholding, liquid: input.enteredAmount - withholding };
 }
 
-export function changeProposalCalculationMode(input: ProposalCalculationInput, documentType: ProposalDocumentType, amountBasis: ProposalAmountBasis): ProposalCalculationInput {
+export function changeProposalCalculationMode(
+  input: ProposalCalculationInput,
+  documentType: ProposalDocumentType,
+  amountBasis: ProposalAmountBasis,
+): ProposalCalculationInput {
   return { ...input, documentType, amountBasis };
 }
 
-export function changeProposalTaxYear(input: ProposalCalculationInput, taxYear: number): ProposalCalculationInput {
+export function changeProposalTaxYear(
+  input: ProposalCalculationInput,
+  taxYear: number,
+): ProposalCalculationInput {
   return { ...input, taxYear };
 }

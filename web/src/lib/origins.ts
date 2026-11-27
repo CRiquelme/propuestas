@@ -14,7 +14,8 @@ for (const file of envFiles) {
     const match = /^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
     const name = match?.[1];
     const value = match?.[2];
-    if (name && value !== undefined && !values.has(name)) values.set(name, value.replace(/^["']|["']$/g, ""));
+    if (name && value !== undefined && !values.has(name))
+      values.set(name, value.replace(/^["']|["']$/g, ""));
   }
 }
 

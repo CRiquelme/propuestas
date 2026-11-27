@@ -3,12 +3,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { redirect, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { createHttpDataSource, type ProposalDataSource } from "@/features/proposals/api/data-source";
+import {
+  createHttpDataSource,
+  type ProposalDataSource,
+} from "@/features/proposals/api/data-source";
 import { createTrialDataSource } from "@/features/proposals/api/trial-data-source";
 import { usePendingOpenRequest } from "@/features/proposals/hooks/use-pending-open-id";
 import { useProposalsQuery } from "@/features/proposals/hooks/use-queries";
 import { loadEditorDraft } from "@/features/proposals/lib/editor-draft";
-import { lastOpenedKey, useLastOpenedId, writeLastOpened } from "@/features/proposals/lib/last-opened";
+import {
+  lastOpenedKey,
+  useLastOpenedId,
+  writeLastOpened,
+} from "@/features/proposals/lib/last-opened";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
 import { resolveSelectedId } from "@/features/proposals/lib/selection";
 import { useSelectionStore } from "@/features/proposals/stores/selection-store";
@@ -19,8 +26,16 @@ type Props = { apiBaseUrl: string; trial?: boolean };
 export function useProposalsWorkspace({ apiBaseUrl, trial = false }: Props) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [source] = useState<ProposalDataSource>(() => trial ? createTrialDataSource() : createHttpDataSource(apiBaseUrl));
-  const auth = useQuery({ queryKey: ["auth", "me"], queryFn: () => source.currentUser(), retry: false, staleTime: 60_000, enabled: !trial });
+  const [source] = useState<ProposalDataSource>(() =>
+    trial ? createTrialDataSource() : createHttpDataSource(apiBaseUrl),
+  );
+  const auth = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: () => source.currentUser(),
+    retry: false,
+    staleTime: 60_000,
+    enabled: !trial,
+  });
   const userId = auth.data?.id;
   const proposalsQuery = useProposalsQuery(source, [], !trial ? auth.isSuccess : true);
   const rememberedId = useLastOpenedId(trial ? undefined : userId);
@@ -30,22 +45,30 @@ export function useProposalsWorkspace({ apiBaseUrl, trial = false }: Props) {
   const clearOverride = useSelectionStore((state) => state.clear);
   const creatingRef = useRef(false);
   const selectedId = resolveSelectedId({ trial, overrideId, pendingRequest, rememberedId });
-  const selected = selectedId === null ? null : proposalsQuery.data.find((proposal) => proposal.id === selectedId) ?? null;
+  const selected =
+    selectedId === null
+      ? null
+      : (proposalsQuery.data.find((proposal) => proposal.id === selectedId) ?? null);
 
   function remember(proposalId: number | null): void {
-    if (!trial && userId !== undefined) writeLastOpened(window.localStorage, lastOpenedKey(userId), proposalId);
+    if (!trial && userId !== undefined)
+      writeLastOpened(window.localStorage, lastOpenedKey(userId), proposalId);
   }
 
   const createMutation = useMutation({
     mutationFn: () => source.create(),
     onSuccess: (created) => {
       creatingRef.current = false;
-      queryClient.setQueryData<Proposal[]>(source.keys.list(), (current) => upsertProposalInList(current, created));
+      queryClient.setQueryData<Proposal[]>(source.keys.list(), (current) =>
+        upsertProposalInList(current, created),
+      );
       remember(created.id);
       loadEditorDraft(created, source);
       selectOverride(created.id);
     },
-    onError: () => { creatingRef.current = false; },
+    onError: () => {
+      creatingRef.current = false;
+    },
   });
   const logoutMutation = useMutation({
     mutationFn: () => source.logout(),
@@ -91,6 +114,8 @@ export function useProposalsWorkspace({ apiBaseUrl, trial = false }: Props) {
     create,
     select,
     forget,
-    logout: () => { logoutMutation.mutate(); },
+    logout: () => {
+      logoutMutation.mutate();
+    },
   };
 }

@@ -26,12 +26,18 @@ function enteredAmount(proposal: Proposal): number {
 function withCalculations(proposal: Proposal): Proposal {
   const items = proposal.items.map((item) => ({ ...item, cost: itemCost(item) }));
   const rate = trialTaxRates.find((entry) => entry.year === proposal.tax_year);
-  const totals = rate === undefined ? proposal.totals : calculateProposalTotals({
-    documentType: proposal.document_type,
-    amountBasis: proposal.amount_basis,
-    enteredAmount: enteredAmount({ ...proposal, items }),
-    taxYear: proposal.tax_year,
-  }, trialTaxRates);
+  const totals =
+    rate === undefined
+      ? proposal.totals
+      : calculateProposalTotals(
+          {
+            documentType: proposal.document_type,
+            amountBasis: proposal.amount_basis,
+            enteredAmount: enteredAmount({ ...proposal, items }),
+            taxYear: proposal.tax_year,
+          },
+          trialTaxRates,
+        );
   return { ...proposal, items, totals, updated_at: new Date().toISOString() };
 }
 
@@ -51,7 +57,13 @@ export function createTrialDataSource(): ProposalDataSource {
   return {
     scope: "trial",
     keys,
-    list: () => Promise.resolve([...proposals.values()].sort((left, right) => (right.updated_at ?? "").localeCompare(left.updated_at ?? "") || right.id - left.id)),
+    list: () =>
+      Promise.resolve(
+        [...proposals.values()].sort(
+          (left, right) =>
+            (right.updated_at ?? "").localeCompare(left.updated_at ?? "") || right.id - left.id,
+        ),
+      ),
     get: (proposalId) => {
       const proposal = proposals.get(proposalId);
       if (proposal === undefined) throw new Error("No se encontró la propuesta.");
@@ -80,15 +92,28 @@ export function createTrialDataSource(): ProposalDataSource {
     },
     update: (proposal) => Promise.resolve(save(proposal)),
     addItem: (proposal) => {
-      const item: ProposalItem = { id: nextItemId++, work: null, hours: null, hourly_rate: proposal.hourly_rate, cost: 0 };
+      const item: ProposalItem = {
+        id: nextItemId++,
+        work: null,
+        hours: null,
+        hourly_rate: proposal.hourly_rate,
+        cost: 0,
+      };
       const current = proposals.get(proposal.id);
-      if (current !== undefined) proposals.set(current.id, withCalculations({ ...current, items: [...current.items, item] }));
+      if (current !== undefined)
+        proposals.set(
+          current.id,
+          withCalculations({ ...current, items: [...current.items, item] }),
+        );
       return Promise.resolve(item);
     },
     removeItem: (proposalId, itemId) => {
       const current = proposals.get(proposalId);
       if (current === undefined) throw new Error("No se encontró la propuesta.");
-      proposals.set(proposalId, withCalculations({ ...current, items: current.items.filter((item) => item.id !== itemId) }));
+      proposals.set(
+        proposalId,
+        withCalculations({ ...current, items: current.items.filter((item) => item.id !== itemId) }),
+      );
       return Promise.resolve();
     },
     remove: (proposalId) => {

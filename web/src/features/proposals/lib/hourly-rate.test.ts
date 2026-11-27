@@ -11,6 +11,8 @@ describe("isValidHourlyRate", () => {
   });
 
   it("expone el mensaje único de validación", () => {
-    expect(INVALID_HOURLY_RATE_MESSAGE).toBe("El valor hora debe ser un entero positivo antes de guardar.");
+    expect(INVALID_HOURLY_RATE_MESSAGE).toBe(
+      "El valor hora debe ser un entero positivo antes de guardar.",
+    );
   });
 });

@@ -4,7 +4,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { TITLE_TOO_LONG_MESSAGE } from "@/features/proposals/api";
 import type { ProposalDataSource } from "@/features/proposals/api/data-source";
-import { INVALID_HOURLY_RATE_MESSAGE, isValidHourlyRate } from "@/features/proposals/lib/hourly-rate";
+import {
+  INVALID_HOURLY_RATE_MESSAGE,
+  isValidHourlyRate,
+} from "@/features/proposals/lib/hourly-rate";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
 import { SerializedSaveQueue } from "@/features/proposals/lib/save-queue";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
@@ -32,7 +35,10 @@ function messageForSaveError(error: unknown): string {
     : "No se guardaron los cambios. El texto editado sigue aquí; puedes reintentar.";
 }
 
-export function createSaveController(loadedKey: string | null, deps: SaveControllerDeps): SaveController {
+export function createSaveController(
+  loadedKey: string | null,
+  deps: SaveControllerDeps,
+): SaveController {
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
   const removedItemIds = new Set<number>();
   const queue = new SerializedSaveQueue<PendingSave>(async (entry) => {
@@ -45,17 +51,19 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
   }
 
   function enqueue(next: Proposal, currentRevision: number): void {
-    void queue.enqueue({
-      proposal: next,
-      onSuccess: (saved) => {
-        deps.onSaved(saved);
-        if (!applies() || useEditorStore.getState().revision !== currentRevision) return;
-        useEditorStore.getState().markSaved(saved, currentRevision);
-      },
-    }).catch((error: unknown) => {
-      if (!applies()) return;
-      useEditorStore.getState().markError(messageForSaveError(error), currentRevision);
-    });
+    void queue
+      .enqueue({
+        proposal: next,
+        onSuccess: (saved) => {
+          deps.onSaved(saved);
+          if (!applies() || useEditorStore.getState().revision !== currentRevision) return;
+          useEditorStore.getState().markSaved(saved, currentRevision);
+        },
+      })
+      .catch((error: unknown) => {
+        if (!applies()) return;
+        useEditorStore.getState().markError(messageForSaveError(error), currentRevision);
+      });
   }
 
   function withoutRemovedItems(proposal: Proposal): Proposal {
@@ -63,7 +71,9 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
   }
 
   function hasInvalidRateDraft(): boolean {
-    return Object.values(useEditorStore.getState().rateDrafts).some((value) => !isValidHourlyRate(value));
+    return Object.values(useEditorStore.getState().rateDrafts).some(
+      (value) => !isValidHourlyRate(value),
+    );
   }
 
   function scheduleSave(next: Proposal): void {
@@ -84,7 +94,10 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
 
   function updateItem(itemId: number, updates: Partial<ProposalItem>): void {
     const current = useEditorStore.getState().proposal;
-    scheduleSave({ ...current, items: current.items.map((item) => item.id === itemId ? { ...item, ...updates } : item) });
+    scheduleSave({
+      ...current,
+      items: current.items.map((item) => (item.id === itemId ? { ...item, ...updates } : item)),
+    });
   }
 
   function updateHourlyRate(itemId: number, value: string): void {
@@ -101,7 +114,12 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
       return;
     }
     const current = useEditorStore.getState().proposal;
-    scheduleSave({ ...current, items: current.items.map((item) => item.id === itemId ? { ...item, hourly_rate: Number(value) } : item) });
+    scheduleSave({
+      ...current,
+      items: current.items.map((item) =>
+        item.id === itemId ? { ...item, hourly_rate: Number(value) } : item,
+      ),
+    });
   }
 
   function retrySave(): void {
@@ -119,7 +137,9 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
   function removeDraftItem(itemId: number): void {
     removedItemIds.add(itemId);
     const current = useEditorStore.getState().proposal;
-    useEditorStore.getState().edit({ ...current, items: current.items.filter((item) => item.id !== itemId) });
+    useEditorStore
+      .getState()
+      .edit({ ...current, items: current.items.filter((item) => item.id !== itemId) });
   }
 
   function cancelPendingSave(): Promise<void> {
@@ -137,8 +157,12 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
     retrySave,
     removeDraftItem,
     cancelPendingSave,
-    begin: () => { useEditorStore.getState().markSaving(); },
-    fail: (message) => { useEditorStore.getState().markError(message); },
+    begin: () => {
+      useEditorStore.getState().markSaving();
+    },
+    fail: (message) => {
+      useEditorStore.getState().markError(message);
+    },
   };
 }
 
@@ -152,13 +176,17 @@ export function useProposalAutosave(initialProposal: Proposal, source: ProposalD
   const updateMutation = useMutation({
     mutationFn: (nextProposal: Proposal) => source.update(nextProposal),
   });
-  const [controller] = useState(() => createSaveController(loadedKey, {
-    save: (next) => updateMutation.mutateAsync(next),
-    onSaved: (saved) => {
-      queryClient.setQueryData<Proposal>(source.keys.detail(saved.id), saved);
-      queryClient.setQueryData<Proposal[]>(source.keys.list(), (current) => upsertProposalInList(current, saved));
-    },
-  }));
+  const [controller] = useState(() =>
+    createSaveController(loadedKey, {
+      save: (next) => updateMutation.mutateAsync(next),
+      onSaved: (saved) => {
+        queryClient.setQueryData<Proposal>(source.keys.detail(saved.id), saved);
+        queryClient.setQueryData<Proposal[]>(source.keys.list(), (current) =>
+          upsertProposalInList(current, saved),
+        );
+      },
+    }),
+  );
 
   return {
     proposal,

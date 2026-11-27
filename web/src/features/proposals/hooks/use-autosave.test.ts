@@ -129,7 +129,9 @@ describe("useProposalAutosave con el store", () => {
     await flush();
 
     expect(useEditorStore.getState().saveState).toBe("error");
-    expect(useEditorStore.getState().errorMessage).toBe("No se guardaron los cambios. El texto editado sigue aquí; puedes reintentar.");
+    expect(useEditorStore.getState().errorMessage).toBe(
+      "No se guardaron los cambios. El texto editado sigue aquí; puedes reintentar.",
+    );
 
     controller.retrySave();
     await flush();
@@ -143,7 +145,10 @@ describe("useProposalAutosave con el store", () => {
     const saved = { ...makeProposal(), title: "Cambio rápido de título" };
     const onSaved = vi.fn();
     useEditorStore.getState().load(makeProposal(), "detalle-7");
-    const controller = createSaveController("detalle-7", { save: () => Promise.resolve(saved), onSaved });
+    const controller = createSaveController("detalle-7", {
+      save: () => Promise.resolve(saved),
+      onSaved,
+    });
 
     controller.scheduleSave(saved);
     await vi.advanceTimersByTimeAsync(299);
@@ -168,22 +173,22 @@ describe("useProposalAutosave con el store", () => {
   });
 });
 
-  it("un guardado tardío no reintroduce un ítem ya borrado", async () => {
-    const save = vi.fn((next: Proposal) => Promise.resolve(next));
-    const controller = createSaveController(null, { save, onSaved: vi.fn() });
-    const removed = { id: 11, work: "Ítem temporal", hours: null, hourly_rate: 20_000, cost: 0 };
-    const kept = { id: 12, work: null, hours: null, hourly_rate: 20_000, cost: 0 };
+it("un guardado tardío no reintroduce un ítem ya borrado", async () => {
+  const save = vi.fn((next: Proposal) => Promise.resolve(next));
+  const controller = createSaveController(null, { save, onSaved: vi.fn() });
+  const removed = { id: 11, work: "Ítem temporal", hours: null, hourly_rate: 20_000, cost: 0 };
+  const kept = { id: 12, work: null, hours: null, hourly_rate: 20_000, cost: 0 };
 
-    controller.scheduleSave({ ...makeProposal(), items: [removed, kept] });
-    await vi.advanceTimersByTimeAsync(299);
-    controller.removeDraftItem(11);
-    await controller.cancelPendingSave();
+  controller.scheduleSave({ ...makeProposal(), items: [removed, kept] });
+  await vi.advanceTimersByTimeAsync(299);
+  controller.removeDraftItem(11);
+  await controller.cancelPendingSave();
 
-    controller.scheduleSave({ ...makeProposal(), items: [removed, kept] });
-    await vi.advanceTimersByTimeAsync(300);
-    await flush();
+  controller.scheduleSave({ ...makeProposal(), items: [removed, kept] });
+  await vi.advanceTimersByTimeAsync(300);
+  await flush();
 
-    expect(save).toHaveBeenCalledTimes(1);
-    expect(save.mock.calls[0]?.[0].items.map((item) => item.id)).toEqual([12]);
-    expect(useEditorStore.getState().proposal.items.map((item) => item.id)).toEqual([12]);
-  });
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(save.mock.calls[0]?.[0].items.map((item) => item.id)).toEqual([12]);
+  expect(useEditorStore.getState().proposal.items.map((item) => item.id)).toEqual([12]);
+});

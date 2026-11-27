@@ -20,7 +20,9 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }),
+}));
 vi.mock("@/features/auth/api", () => ({ login: mocks.login, register: mocks.register }));
 vi.mock("@tanstack/react-query", () => ({
   useMutation: (options: MutationOptions) => {
@@ -31,7 +33,9 @@ vi.mock("@tanstack/react-query", () => ({
 
 function form(fields: Record<string, string>): FormData {
   const data = new FormData();
-  Object.entries(fields).forEach(([name, value]) => { data.set(name, value); });
+  Object.entries(fields).forEach(([name, value]) => {
+    data.set(name, value);
+  });
   return data;
 }
 
@@ -55,7 +59,9 @@ describe("useAuthForm", () => {
     mocks.login.mockResolvedValue(user);
     const hook = useAuthForm("login");
 
-    await expect(options().mutationFn(form({ email: user.email, password: "clave1234" }))).resolves.toEqual(user);
+    await expect(
+      options().mutationFn(form({ email: user.email, password: "clave1234" })),
+    ).resolves.toEqual(user);
     expect(mocks.login).toHaveBeenCalledWith(expect.any(String), user.email, "clave1234");
 
     hook.submit(form({}));
@@ -70,10 +76,23 @@ describe("useAuthForm", () => {
     mocks.register.mockResolvedValue(user);
     useAuthForm("register");
 
-    await expect(options().mutationFn(form({
-      name: "Ana", email: user.email, password: "clave1234", password_confirmation: "clave1234",
-    }))).resolves.toEqual(user);
-    expect(mocks.register).toHaveBeenCalledWith(expect.any(String), "Ana", user.email, "clave1234", "clave1234");
+    await expect(
+      options().mutationFn(
+        form({
+          name: "Ana",
+          email: user.email,
+          password: "clave1234",
+          password_confirmation: "clave1234",
+        }),
+      ),
+    ).resolves.toEqual(user);
+    expect(mocks.register).toHaveBeenCalledWith(
+      expect.any(String),
+      "Ana",
+      user.email,
+      "clave1234",
+      "clave1234",
+    );
     expect(mocks.login).not.toHaveBeenCalled();
   });
 
