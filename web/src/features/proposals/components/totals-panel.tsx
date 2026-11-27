@@ -1,13 +1,14 @@
 "use client";
 
 import { formatCurrency } from "@/lib/format";
+import { calculateProposalItemsCost } from "@/features/proposals/lib/items";
 import { calculateProposalTotals } from "@/features/proposals/lib/totals";
 import type { Proposal, ProposalAmountBasis, ProposalDocumentType, TaxRate } from "@/features/proposals/types";
 
 type Props = { proposal: Proposal; rates: TaxRate[]; onChange: (proposal: Proposal) => void };
 
 export function ProposalTotalsPanel({ proposal, rates, onChange }: Props) {
-  const enteredAmount = proposal.items.reduce((sum, item) => sum + (item.work?.trim() && item.hours !== null ? item.hours * item.hourly_rate : 0), 0);
+  const enteredAmount = Math.round(calculateProposalItemsCost(proposal.items));
   const totals = rates.some((entry) => entry.year === proposal.tax_year) ? calculateProposalTotals({ documentType: proposal.document_type, amountBasis: proposal.amount_basis, enteredAmount, taxYear: proposal.tax_year }, rates) : proposal.totals;
   const rate = rates.find((entry) => entry.year === proposal.tax_year);
 

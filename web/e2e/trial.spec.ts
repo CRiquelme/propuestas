@@ -93,6 +93,20 @@ test("el modo prueba no usa una sesión abierta en el mismo navegador", async ({
   expect(log.api).toEqual([]);
 });
 
+test("ignora horas negativas en los totales del modo prueba", async ({ page }) => {
+  const log = watchRequests(page);
+  await page.goto("/prueba");
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await page.getByLabel("Trabajo").first().fill("Diagnóstico");
+  await page.getByLabel("Horas").first().fill("-5");
+  await expect(page.getByRole("table").getByText("$0", { exact: true }).first()).toBeVisible();
+  const totals = page.getByRole("region", { name: "Totales" });
+  await expect(totals.getByRole("term").filter({ hasText: "Neto" })).toBeVisible();
+  await expect(totals.getByText("$0", { exact: true })).toHaveCount(3);
+  expect(log.forbidden).toEqual([]);
+  expect(log.api).toEqual([]);
+});
+
 test("la franja queda arriba sin tapar la barra móvil", async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);

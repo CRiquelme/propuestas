@@ -26,6 +26,16 @@ describe("ítems de propuesta", () => {
     expect(calculateProposalItemsCost([item])).toBe(50000);
   });
 
+  it("no suma horas negativas ni tarifas no positivas", () => {
+    const items: ProposalItem[] = [
+      { id: 6, work: "Diagnóstico", hours: -5, hourly_rate: 20000, cost: 0 },
+      { id: 7, work: "Diagnóstico", hours: 2, hourly_rate: 0, cost: 0 },
+    ];
+
+    expect(items.every((item) => !isCompleteProposalItem(item))).toBe(true);
+    expect(calculateProposalItemsCost(items)).toBe(0);
+  });
+
   it("no calcula costo para trabajo nulo o compuesto solo por espacios", () => {
     const items: ProposalItem[] = [
       { id: 4, work: null, hours: 2, hourly_rate: 20000, cost: 0 },
