@@ -4,9 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { addProposalItem, deleteProposal, getTaxRates, removeProposalItem } from "@/features/proposals/api";
 import { addItemToCurrentProposal, removeItemFromCurrentProposal } from "@/features/proposals/lib/item-mutations";
-import { proposalKeys } from "@/features/proposals/lib/query-keys";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
 import { ProposalHeader } from "@/features/proposals/components/header";
 import { ProposalItemsTable } from "@/features/proposals/components/items-table";
@@ -14,22 +12,23 @@ import { useProposalAutosave } from "@/features/proposals/hooks/use-autosave";
 import { useProposalQuery } from "@/features/proposals/hooks/use-queries";
 import { SaveStatus } from "@/features/proposals/components/save-status";
 import { ProposalTotalsPanel } from "@/features/proposals/components/totals-panel";
+import type { ProposalDataSource } from "@/features/proposals/lib/data-source";
 import type { Proposal, ProposalItem } from "@/features/proposals/types";
 
-type ProposalEditorProps = { initialProposal: Proposal; apiBaseUrl: string; onDeleted: () => void };
+type ProposalEditorProps = { initialProposal: Proposal; source: ProposalDataSource; onDeleted: () => void };
 
-export function ProposalEditor({ initialProposal, apiBaseUrl, onDeleted }: ProposalEditorProps) {
+export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalEditorProps) {
   const queryClient = useQueryClient();
-  const proposalQuery = useProposalQuery(apiBaseUrl, initialProposal.id, initialProposal);
-  const taxRatesQuery = useQuery({ queryKey: proposalKeys.taxRates, queryFn: () => getTaxRates(apiBaseUrl), staleTime: 60_000 });
+  const proposalQuery = useProposalQuery(source, initialProposal.id, initialProposal);
+  const taxRatesQuery = useQuery({ queryKey: source.keys.taxRates, queryFn: () => source.taxRates(), staleTime: 60_000 });
   const [headerExpanded, setHeaderExpanded] = useState(false);
-  const editor = useProposalAutosave(proposalQuery.data, apiBaseUrl);
+  const editor = useProposalAutosave(proposalQuery.data, source);
   const { proposal } = editor;
 
   const deleteMutation = useMutation({
-    mutationFn: (proposalId: number) => deleteProposal(apiBaseUrl, proposalId),
+    mutationFn: (proposalId: number) => source.remove(proposalId),
     onSuccess: (_result, proposalId) => {
-      queryClient.setQueryData<Proposal[]>(proposalKeys.list(), (current) => (current ?? []).filter((entry) => entry.id !== proposalId));
+      queryClient.setQueryData<Proposal[]>(source.keys.list(), (current) => (current ?? []).filter((entry) => entry.id !== proposalId));
       onDeleted();
     },
     onError: () => {
@@ -38,15 +37,15 @@ export function ProposalEditor({ initialProposal, apiBaseUrl, onDeleted }: Propo
     },
   });
   const addItemMutation = useMutation({
-    mutationFn: (current: Proposal) => addProposalItem(apiBaseUrl, current),
+    mutationFn: (current: Proposal) => source.addItem(current),
   });
   const removeItemMutation = useMutation({
-    mutationFn: ({ proposalId, itemId }: { proposalId: number; itemId: number }) => removeProposalItem(apiBaseUrl, proposalId, itemId),
+    mutationFn: ({ proposalId, itemId }: { proposalId: number; itemId: number }) => source.removeItem(proposalId, itemId),
   });
 
   function updateProposalCache(updated: Proposal): void {
-    queryClient.setQueryData<Proposal>(proposalKeys.detail(updated.id), updated);
-    queryClient.setQueryData<Proposal[]>(proposalKeys.list(), (current) => upsertProposalInList(current, updated));
+    queryClient.setQueryData<Proposal>(source.keys.detail(updated.id), updated);
+    queryClient.setQueryData<Proposal[]>(source.keys.list(), (current) => upsertProposalInList(current, updated));
   }
 
   async function addItem(): Promise<void> {

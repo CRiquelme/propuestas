@@ -1,0 +1,114 @@
+import { expect, test, type Page } from "@playwright/test";
+import { origin } from "../src/lib/origins";
+
+test.setTimeout(60_000);
+
+const baseUrl = origin("E2E_ORIGIN");
+const bannerText = "Modo prueba: nada de lo que hagas se guardará.";
+
+type RequestLog = { forbidden: string[]; api: string[] };
+
+function watchRequests(page: Page): RequestLog {
+  const log: RequestLog = { forbidden: [], api: [] };
+  page.on("request", (request) => {
+    const parsed = new URL(request.url());
+    if (parsed.origin !== baseUrl) return;
+    const path = parsed.pathname;
+    if (path.startsWith("/api/")) log.api.push(path);
+    if (path === "/api/me" || path.startsWith("/api/proposals") || path.startsWith("/api/items")) log.forbidden.push(path);
+  });
+  return log;
+}
+
+async function createAccount(page: Page): Promise<void> {
+  await page.goto("/login");
+  await page.evaluate(async () => {
+    const csrf = await fetch("/sanctum/csrf-cookie", { credentials: "include" });
+    if (!csrf.ok) throw new Error("No se pudo iniciar la sesión segura.");
+    const token = decodeURIComponent(document.cookie.split("; ").find((cookie) => cookie.startsWith("XSRF-TOKEN="))?.slice("XSRF-TOKEN=".length) ?? "");
+    const response = await fetch("/api/register", {
+      method: "POST",
+      credentials: "include",
+      headers: { Accept: "application/json", "Content-Type": "application/json", "X-XSRF-TOKEN": token },
+      body: JSON.stringify({
+        name: "Invitado con cuenta",
+        email: `sesion-${String(Date.now())}@example.test`,
+        password: "password",
+        password_confirmation: "password",
+      }),
+    });
+    if (!response.ok) throw new Error("No se pudo crear la cuenta de prueba.");
+  });
+}
+
+test("el modo prueba se crea y edita sin peticiones y se pierde al recargar", async ({ page }) => {
+  const log = watchRequests(page);
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Probar sin cuenta" }).click();
+  await expect(page).toHaveURL(/\/prueba$/);
+  await expect(page.getByText(bannerText)).toBeVisible();
+  const createAccountLink = page.getByRole("link", { name: "Crear cuenta" });
+  await expect(createAccountLink).toBeVisible();
+
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await page.getByLabel("Título").fill("Prueba sin cuenta");
+  await page.getByRole("button", { name: "Añadir ítem" }).click();
+  await page.getByLabel("Trabajo").nth(1).fill("Diagnóstico");
+  await page.getByLabel("Horas").nth(1).fill("3");
+  await page.getByLabel("Valor hora").nth(1).fill("20000");
+  await expect(page.getByRole("table").getByText("$60.000", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Guardado")).toBeVisible();
+
+  const storageKeys = await page.evaluate(() => Object.keys(window.localStorage).filter((key) => /propuesta|proposal|last-opened/i.test(key)));
+  expect(storageKeys).toEqual([]);
+  const cookieNames = await page.evaluate(() => document.cookie.split("; ").map((cookie) => cookie.split("=")[0] ?? "").filter((name) => /propuesta|proposal/i.test(name)));
+  expect(cookieNames).toEqual([]);
+  expect(log.forbidden).toEqual([]);
+  expect(log.api).toEqual([]);
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Lista de propuestas" }).getByRole("button", { name: "Prueba sin cuenta" })).toHaveCount(0);
+  expect(log.forbidden).toEqual([]);
+  expect(log.api).toEqual([]);
+
+  await page.getByRole("link", { name: "Crear cuenta" }).click();
+  await expect(page).toHaveURL(/\/register$/);
+  expect(log.forbidden).toEqual([]);
+  expect(log.api).toEqual([]);
+});
+
+test("el modo prueba no usa una sesión abierta en el mismo navegador", async ({ page }) => {
+  await createAccount(page);
+  const log = watchRequests(page);
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Probar sin cuenta" }).click();
+  await expect(page).toHaveURL(/\/prueba$/);
+  await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
+  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
+  expect(log.forbidden).toEqual([]);
+  expect(log.api).toEqual([]);
+});
+
+test("la franja queda arriba sin tapar la barra móvil", async ({ page }) => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/prueba");
+    const banner = page.getByText(bannerText);
+    await expect(banner).toBeVisible();
+    const box = await banner.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box?.y ?? 0).toBeLessThan(80);
+    await expect(page.getByRole("link", { name: "Crear cuenta" })).toBeVisible();
+    await expect(page.locator("body")).toHaveJSProperty("scrollWidth", viewport.width);
+    if (viewport.width === 390) {
+      await expect(page.getByRole("button", { name: "Abrir propuestas" })).toBeVisible();
+      await page.getByRole("button", { name: "Abrir propuestas" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+    }
+    await page.screenshot({ path: `test-results/trial-${String(viewport.width)}.png`, fullPage: true });
+  }
+});

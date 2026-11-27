@@ -395,6 +395,20 @@ test("recuerda la última propuesta del usuario y abre las rutas viejas en el mi
   await expect(page.locator("p[role=alert]")).toHaveCount(0);
 });
 
+
+test("/proposals/0 y /proposals/abc muestran el listado sin reabrir el recuerdo", async ({ page }) => {
+  await page.goto(proposalsUrl);
+  await createProposal(page, "Ultima abierta");
+  await expect(page.getByLabel("Título")).toHaveValue("Ultima abierta");
+
+  for (const invalid of ["0", "abc"]) {
+    await page.goto(`/proposals/${invalid}`);
+    await expect(page).toHaveURL(proposalsUrl);
+    await expect(page.getByRole("heading", { name: "Selecciona una propuesta o crea una nueva" })).toBeVisible();
+    await expect(page.getByLabel("Título")).toHaveCount(0);
+    await expect(page.locator("p[role=alert]")).toHaveCount(0);
+  }
+});
 test("sin sesión las páginas de propuestas van a iniciar sesión", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto(proposalsUrl);

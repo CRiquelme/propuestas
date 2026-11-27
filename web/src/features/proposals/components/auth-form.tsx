@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type SyntheticEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { login, register } from "@/features/proposals/api";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <Button type="submit" disabled={pending}>{pending ? "Enviando…" : mode === "login" ? "Entrar" : "Crear cuenta"}</Button>
     </form>
-    <p className="text-sm text-muted-foreground">{mode === "login" ? <>¿No tienes cuenta? <a className="underline" href="/register">Regístrate</a></> : <>¿Ya tienes cuenta? <a className="underline" href="/login">Inicia sesión</a></>}</p>
+    <div className="text-sm text-muted-foreground">
+      {mode === "login" ? <>¿No tienes cuenta? <a className="underline" href="/register">Regístrate</a></> : <>¿Ya tienes cuenta? <a className="underline" href="/login">Inicia sesión</a></>}
+      <span className="mx-2">·</span>
+      <Link className="font-medium underline" href="/prueba">Probar sin cuenta</Link>
+    </div>
   </main>;
 }

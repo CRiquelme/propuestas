@@ -1,0 +1,101 @@
+import { proposalKeysFor } from "@/features/proposals/lib/query-keys";
+import { calculateProposalTotals } from "@/features/proposals/lib/totals";
+import type { ProposalDataSource } from "@/features/proposals/lib/data-source";
+import type { AuthUser } from "@/features/proposals/api";
+import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
+
+const trialTaxRates: TaxRate[] = [
+  { year: 2026, vat_basis_points: 1_900, withholding_basis_points: 1_525 },
+  { year: 2027, vat_basis_points: 1_900, withholding_basis_points: 1_600 },
+  { year: 2028, vat_basis_points: 1_900, withholding_basis_points: 1_700 },
+];
+
+const trialUser: AuthUser = { id: 0, name: "Invitado", email: "" };
+let sessionCount = 0;
+
+function itemCost(item: ProposalItem): number {
+  if (item.work === null || item.work.trim() === "" || item.hours === null) return 0;
+  return Math.round(item.hours * item.hourly_rate);
+}
+
+function enteredAmount(proposal: Proposal): number {
+  return proposal.items.reduce((sum, item) => sum + (item.work !== null && item.work.trim() !== "" && item.hours !== null && item.hours > 0 ? Math.round(item.hours * item.hourly_rate) : 0), 0);
+}
+
+function withCalculations(proposal: Proposal): Proposal {
+  const items = proposal.items.map((item) => ({ ...item, cost: itemCost(item) }));
+  const rate = trialTaxRates.find((entry) => entry.year === proposal.tax_year);
+  const totals = rate === undefined ? proposal.totals : calculateProposalTotals({
+    documentType: proposal.document_type,
+    amountBasis: proposal.amount_basis,
+    enteredAmount: enteredAmount({ ...proposal, items }),
+    taxYear: proposal.tax_year,
+  }, trialTaxRates);
+  return { ...proposal, items, totals, updated_at: new Date().toISOString() };
+}
+
+export function createTrialDataSource(): ProposalDataSource {
+  sessionCount += 1;
+  const keys = proposalKeysFor("trial", String(sessionCount));
+  const proposals = new Map<number, Proposal>();
+  let nextProposalId = 1;
+  let nextItemId = 1;
+
+  function save(proposal: Proposal): Proposal {
+    const saved = withCalculations(proposal);
+    proposals.set(saved.id, saved);
+    return saved;
+  }
+
+  return {
+    scope: "trial",
+    keys,
+    list: () => Promise.resolve([...proposals.values()].sort((left, right) => (right.updated_at ?? "").localeCompare(left.updated_at ?? "") || right.id - left.id)),
+    get: (proposalId) => {
+      const proposal = proposals.get(proposalId);
+      if (proposal === undefined) throw new Error("No se encontró la propuesta.");
+      return Promise.resolve(proposal);
+    },
+    create: () => {
+      const rate = trialTaxRates[0];
+      if (rate === undefined) throw new Error("No hay tasas de prueba configuradas.");
+      const proposal: Proposal = {
+        id: nextProposalId++,
+        title: "Nueva propuesta",
+        applicant: null,
+        email: null,
+        description: null,
+        hourly_rate: 20_000,
+        document_type: "invoice",
+        amount_basis: "net",
+        tax_year: rate.year,
+        vat_basis_points: rate.vat_basis_points,
+        withholding_basis_points: rate.withholding_basis_points,
+        totals: { net: 0, vat: 0, total: 0 },
+        updated_at: null,
+        items: [{ id: nextItemId++, work: null, hours: null, hourly_rate: 20_000, cost: 0 }],
+      };
+      return Promise.resolve(save(proposal));
+    },
+    update: (proposal) => Promise.resolve(save(proposal)),
+    addItem: (proposal) => {
+      const item: ProposalItem = { id: nextItemId++, work: null, hours: null, hourly_rate: proposal.hourly_rate, cost: 0 };
+      const current = proposals.get(proposal.id);
+      if (current !== undefined) proposals.set(current.id, withCalculations({ ...current, items: [...current.items, item] }));
+      return Promise.resolve(item);
+    },
+    removeItem: (proposalId, itemId) => {
+      const current = proposals.get(proposalId);
+      if (current === undefined) throw new Error("No se encontró la propuesta.");
+      proposals.set(proposalId, withCalculations({ ...current, items: current.items.filter((item) => item.id !== itemId) }));
+      return Promise.resolve();
+    },
+    remove: (proposalId) => {
+      proposals.delete(proposalId);
+      return Promise.resolve();
+    },
+    taxRates: () => Promise.resolve(trialTaxRates),
+    currentUser: () => Promise.resolve(trialUser),
+    logout: () => Promise.resolve(),
+  };
+}

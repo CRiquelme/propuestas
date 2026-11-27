@@ -1,20 +1,20 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { consumePendingOpenId } from "@/lib/pending-open-cookie";
+import { consumePendingOpenRequest, type PendingOpenRequest } from "@/lib/pending-open-cookie";
 
-let cachedPendingOpenId: number | null | undefined;
+let cachedRequest: PendingOpenRequest | null | undefined;
 
 function subscribe(): () => void {
   return () => {};
 }
 
-export function usePendingOpenId(): number | null {
+export function usePendingOpenRequest(): PendingOpenRequest | null {
   return useSyncExternalStore(
     subscribe,
     () => {
-      if (cachedPendingOpenId === undefined) cachedPendingOpenId = consumePendingOpenId();
-      return cachedPendingOpenId;
+      if (cachedRequest === undefined) cachedRequest = consumePendingOpenRequest();
+      return cachedRequest;
     },
     () => null,
   );

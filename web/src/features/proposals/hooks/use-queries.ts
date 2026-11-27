@@ -1,48 +1,54 @@
 "use client";
 
-import { useQuery, queryOptions } from "@tanstack/react-query";
-import { getProposal, getProposals, getTaxRates } from "@/features/proposals/api";
-import { proposalKeys } from "@/features/proposals/lib/query-keys";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import type { ProposalDataSource } from "@/features/proposals/lib/data-source";
 import type { Proposal, TaxRate } from "@/features/proposals/types";
 
 const proposalStaleTime = 60_000;
 
-export function proposalListQueryOptions(apiBaseUrl: string, initialData: Proposal[]) {
+function transient(source: ProposalDataSource) {
+  return source.scope === "trial" ? { gcTime: 0 } : {};
+}
+
+export function proposalListQueryOptions(source: ProposalDataSource, initialData: Proposal[]) {
   return queryOptions({
-    queryKey: proposalKeys.list(),
-    queryFn: () => getProposals(apiBaseUrl),
+    queryKey: source.keys.list(),
+    queryFn: () => source.list(),
     initialData,
     staleTime: proposalStaleTime,
+    ...transient(source),
   });
 }
 
-export function proposalQueryOptions(apiBaseUrl: string, proposalId: number, initialData: Proposal) {
+export function proposalQueryOptions(source: ProposalDataSource, proposalId: number, initialData: Proposal) {
   return queryOptions({
-    queryKey: proposalKeys.detail(proposalId),
-    queryFn: () => getProposal(apiBaseUrl, String(proposalId)),
+    queryKey: source.keys.detail(proposalId),
+    queryFn: () => source.get(proposalId),
     initialData,
     staleTime: proposalStaleTime,
+    ...transient(source),
   });
 }
 
-export function taxRatesQueryOptions(apiBaseUrl: string, initialData: TaxRate[]) {
+export function taxRatesQueryOptions(source: ProposalDataSource, initialData: TaxRate[]) {
   return queryOptions({
-    queryKey: proposalKeys.taxRates,
-    queryFn: () => getTaxRates(apiBaseUrl),
+    queryKey: source.keys.taxRates,
+    queryFn: () => source.taxRates(),
     initialData,
     staleTime: proposalStaleTime,
+    ...transient(source),
   });
 }
 
-export function useProposalsQuery(apiBaseUrl: string, initialData: Proposal[], enabled = true) {
-  const options = proposalListQueryOptions(apiBaseUrl, initialData);
+export function useProposalsQuery(source: ProposalDataSource, initialData: Proposal[], enabled = true) {
+  const options = proposalListQueryOptions(source, initialData);
   return useQuery({ ...options, enabled, staleTime: enabled ? 0 : proposalStaleTime });
 }
 
-export function useProposalQuery(apiBaseUrl: string, proposalId: number, initialData: Proposal) {
-  return useQuery(proposalQueryOptions(apiBaseUrl, proposalId, initialData));
+export function useProposalQuery(source: ProposalDataSource, proposalId: number, initialData: Proposal) {
+  return useQuery(proposalQueryOptions(source, proposalId, initialData));
 }
 
-export function useTaxRatesQuery(apiBaseUrl: string, initialData: TaxRate[]) {
-  return useQuery(taxRatesQueryOptions(apiBaseUrl, initialData));
+export function useTaxRatesQuery(source: ProposalDataSource, initialData: TaxRate[]) {
+  return useQuery(taxRatesQueryOptions(source, initialData));
 }

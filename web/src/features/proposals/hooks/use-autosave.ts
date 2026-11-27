@@ -2,16 +2,16 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { TITLE_TOO_LONG_MESSAGE, updateProposal } from "@/features/proposals/api";
+import { TITLE_TOO_LONG_MESSAGE } from "@/features/proposals/api";
+import type { ProposalDataSource } from "@/features/proposals/lib/data-source";
 import { SerializedSaveQueue } from "@/features/proposals/lib/save-queue";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
-import { proposalKeys } from "@/features/proposals/lib/query-keys";
 import type { Proposal, ProposalItem } from "@/features/proposals/types";
 import type { SaveState } from "@/features/proposals/components/save-status";
 
 type PendingSave = { proposal: Proposal; onSuccess: (saved: Proposal) => void };
 
-export function useProposalAutosave(initialProposal: Proposal, apiBaseUrl: string) {
+export function useProposalAutosave(initialProposal: Proposal, source: ProposalDataSource) {
   const queryClient = useQueryClient();
   const [proposal, setProposal] = useState(initialProposal);
   const [saveState, setSaveState] = useState<SaveState>("saved");
@@ -22,7 +22,7 @@ export function useProposalAutosave(initialProposal: Proposal, apiBaseUrl: strin
   const revision = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const updateMutation = useMutation({
-    mutationFn: (nextProposal: Proposal) => updateProposal(apiBaseUrl, nextProposal),
+    mutationFn: (nextProposal: Proposal) => source.update(nextProposal),
   });
   const queue = useRef<SerializedSaveQueue<PendingSave> | null>(null);
 
@@ -46,8 +46,8 @@ export function useProposalAutosave(initialProposal: Proposal, apiBaseUrl: strin
         if (currentRevision === revision.current) {
           rateDraftsRef.current = {};
           setRateDrafts({});
-          queryClient.setQueryData<Proposal>(proposalKeys.detail(saved.id), saved);
-          queryClient.setQueryData<Proposal[]>(proposalKeys.list(), (current) => upsertProposalInList(current, saved));
+          queryClient.setQueryData<Proposal>(source.keys.detail(saved.id), saved);
+          queryClient.setQueryData<Proposal[]>(source.keys.list(), (current) => upsertProposalInList(current, saved));
           proposalRef.current = saved;
           setProposal(saved);
           setSaveState("saved");
