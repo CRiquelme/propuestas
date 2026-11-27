@@ -11,7 +11,7 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 6. Nunca escribas secretos en el repo. Van en `api/.env` o `web/.env.local` (ignorados).
 7. Al terminar una tarea, antes de reportar, lanza un revisor independiente con la skill revisar, pasándole la instrucción original. Si el veredicto es OBSERVADO por algo bloqueante, corrígelo y vuelve a revisar. Adjunta el reporte de docs/reviews/ al reportar.
 8. El repo vive en WSL en /home/carlos/code/propuestas. Si trabajas desde Windows, ejecuta cada comando con `wsl.exe -d Ubuntu-20.04 -- bash -lc 'cd /home/carlos/code/propuestas && …'`. La carpeta D:\proyectos\propuestas es una copia antigua: no se usa.
-9. Cuando Carlos diga "sigue la bandeja", toma la tarea con Estado: pendiente de número más bajo en docs/tareas/, cámbiala a en curso y sigue su Instrucción. Al terminar, escribe el Reporte, ponla en hecha o bloqueada y commitea la tarea con el trabajo. En el chat responde solo con una línea: número de tarea, estado y hash final. Si no hay pendientes, dilo y no hagas nada.
+9. Cuando Carlos diga "sigue la bandeja", toma la tarea con Estado: pendiente de número más bajo en docs/tareas/, cámbiala a en curso y sigue su Instrucción. Al terminar, escribe el Reporte y ponla en hecha o bloqueada: los archivos de docs/tareas/ son locales e ignorados por git, se actualizan pero no se commitean. En el chat responde solo con una línea: número de tarea, estado y hash final. Si no hay pendientes, dilo y no hagas nada.
 10. Nunca uses git push --force ni --force-with-lease ni reescribas commits ya publicados sin el OK explícito de Carlos. Para mensajes de commit desde PowerShell, escribe el mensaje en un archivo temporal y usa git commit -F <archivo> para evitar problemas de comillas.
 
 ## Mapa
@@ -22,6 +22,8 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 - web/: Next.js (`src/app/` con rutas, `src/features/<feature>/` con `api.ts`, `types.ts`, `components/`, `hooks/` y `lib/`; `e2e/` con Playwright)
 - web/src/providers/: proveedores de cliente, incluido el QueryClient
 - Los tests de lógica pura viven junto a sus módulos en `features/<feature>/lib/`
+- web/src/components/: compuestos propios con tests (`FormField`, `DataTable`, `ConfirmDialog`)
+- docs/design-system.md: catálogo y reglas de UI; léelo antes de tocar UI
 - web/src/components/ui/: componentes shadcn generados con `pnpm dlx shadcn@4.23.0 add`; no se editan a mano
 - .agents/skills/verificar/: cómo levantar, recorrer y dejar evidencia
 
@@ -51,6 +53,9 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 | Sin `useEffect` | ESLint `no-restricted-imports` / `no-restricted-properties` |
 | shadcn en `src/components/ui/` queda fuera de `strictTypeChecked` y del veto a `useEffect`; el resto del código no | override en `web/eslint.config.mjs` (`ignores: src/components/ui/**`) + revisión del PR: esa carpeta solo cambia con `shadcn add` |
 | Sin `eslint-disable` | ESLint `noInlineConfig` + `--max-warnings=0` |
+| Sin `<button>` crudo ni `className` en `<Button>`: usa variantes y tamaños | ESLint de 012a |
+| Formato Prettier (printWidth 100) | `pnpm format:check` dentro de `check` (012a) |
+| Tablas solo con `DataTable`, confirmaciones solo con `ConfirmDialog` | ESLint de imports que suma la coordinadora |
 | Lecturas con `useQuery`, escrituras con `useMutation`, claves estables y caché coherente | Hooks de la feature + Vitest en `hooks/use-queries.test.ts` y `lib/proposal-cache.test.ts` |
 | Comportamiento y carreras | Pest (api) + Vitest (web), `SerializedSaveQueue` en `lib/save-queue.test.ts`, mutaciones de ítems en `lib/item-mutations.test.ts` y Playwright |
 | Tests con datos sembrados preparan su fixture en el caso; los casos de configuración ausente siguen sin seeder | Pest + TaxRateSeeder explícito en los Feature tests |
