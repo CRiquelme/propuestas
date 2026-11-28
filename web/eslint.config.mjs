@@ -2,7 +2,13 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import tseslint from "typescript-eslint";
-import { designRules, featureComponentRules, local } from "./eslint/design-rules.mjs";
+import { designRules, designSyntax, featureComponentRules, local } from "./eslint/design-rules.mjs";
+import {
+  copySyntax,
+  noParentImportsPattern,
+  typesHelpersSyntax,
+  viewStateSyntax,
+} from "./eslint/feature-rules.mjs";
 
 const sinUseEffect =
   "useEffect está prohibido. Calcula el valor durante el render o muévelo a un handler de evento.";
@@ -32,6 +38,7 @@ const componentRules = {
           group: ["**/api", "**/api/**", "**/stores", "**/stores/**", "**/lib/last-opened"],
           message: sinLogicaEnComponente,
         },
+        noParentImportsPattern,
       ],
     },
   ],
@@ -87,6 +94,7 @@ export default defineConfig([
         "error",
         {
           paths: [{ name: "react", importNames: ["useEffect"], message: sinUseEffect }],
+          patterns: [noParentImportsPattern],
         },
       ],
       "no-restricted-properties": [
@@ -112,6 +120,35 @@ export default defineConfig([
   {
     files: ["src/features/*/components/**/*.tsx"],
     rules: featureComponentRules,
+  },
+  {
+    files: ["src/features/*/components/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...designSyntax,
+        ...typesHelpersSyntax,
+        ...copySyntax,
+        ...viewStateSyntax,
+      ],
+    },
+  },
+  {
+    files: ["src/app/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": ["error", ...designSyntax, ...copySyntax],
+    },
+  },
+  {
+    files: ["**/*.test.{ts,tsx,mjs}", "e2e/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [{ name: "react", importNames: ["useEffect"], message: sinUseEffect }],
+        },
+      ],
+    },
   },
   globalIgnores([
     ".next/**",
