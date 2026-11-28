@@ -2,116 +2,95 @@ import type { DataTableColumn } from "@/components/data-table";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { calculateItemCost, parseItemHours } from "@/features/proposals/lib/items";
+import { itemsCopy } from "@/features/proposals/lib/copy/items";
+import {
+  createItemHandlers,
+  itemHoursValue,
+  itemRateValue,
+  itemRemoveLabel,
+  itemWorkValue,
+} from "@/features/proposals/lib/item-fields";
+import { calculateItemCost } from "@/features/proposals/lib/items";
 import { formatCurrency } from "@/lib/format";
-import type { ProposalItem } from "@/features/proposals/types";
+import type { ItemColumnHandlers, ProposalItem } from "@/features/proposals/types";
 
-export type ItemColumnHandlers = {
-  rates: Record<number, string>;
-  onItemChange: (itemId: number, updates: Partial<ProposalItem>) => void;
-  onRateChange: (itemId: number, value: string) => void;
-  onRemove: (item: ProposalItem) => void;
-};
-
-export function buildItemColumns({
-  rates,
-  onItemChange,
-  onRateChange,
-  onRemove,
-}: ItemColumnHandlers): DataTableColumn<ProposalItem>[] {
+export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<ProposalItem>[] {
+  const { rates } = handlers;
+  const {
+    work: workField,
+    hours: hoursField,
+    rate: rateField,
+    remove: removeField,
+  } = createItemHandlers(handlers);
   return [
     {
       id: "work",
-      header: "Trabajo",
-      cell: (item) => {
-        const { id, work } = item;
-        return (
-          <FormField id={"item-work-" + String(id)} label="Trabajo" hideLabel>
-            <Input
-              id={"item-work-" + String(id)}
-              value={work ?? ""}
-              onChange={(event) => {
-                onItemChange(id, { work: event.currentTarget.value || null });
-              }}
-            />
-          </FormField>
-        );
-      },
+      header: itemsCopy.columns.work,
+      cell: ({ id, work }) => (
+        <FormField id={"item-work-" + String(id)} label={itemsCopy.columns.work} hideLabel>
+          <Input
+            id={"item-work-" + String(id)}
+            value={itemWorkValue(work)}
+            onChange={workField(id)}
+          />
+        </FormField>
+      ),
     },
     {
       id: "hours",
-      header: "Horas",
-      cell: (item) => {
-        const { id, hours } = item;
-        return (
-          <FormField id={"item-hours-" + String(id)} label="Horas" hideLabel>
-            <Input
-              id={"item-hours-" + String(id)}
-              type="number"
-              min="1"
-              step="1"
-              value={hours ?? ""}
-              onChange={(event) => {
-                const parsed = parseItemHours(event.currentTarget.value);
-                if (parsed !== undefined) onItemChange(id, { hours: parsed });
-              }}
-            />
-          </FormField>
-        );
-      },
+      header: itemsCopy.columns.hours,
+      cell: ({ id, hours }) => (
+        <FormField id={"item-hours-" + String(id)} label={itemsCopy.columns.hours} hideLabel>
+          <Input
+            id={"item-hours-" + String(id)}
+            type="number"
+            min="1"
+            step="1"
+            value={itemHoursValue(hours)}
+            onChange={hoursField(id)}
+          />
+        </FormField>
+      ),
     },
     {
       id: "rate",
-      header: "Valor hora",
-      cell: (item) => {
-        const { id, hourly_rate } = item;
-        return (
-          <FormField id={"item-rate-" + String(id)} label="Valor hora" hideLabel>
-            <Input
-              id={"item-rate-" + String(id)}
-              type="number"
-              min="1"
-              step="1"
-              value={rates[id] ?? String(hourly_rate)}
-              onChange={(event) => {
-                onRateChange(id, event.currentTarget.value);
-              }}
-            />
-          </FormField>
-        );
-      },
+      header: itemsCopy.columns.rate,
+      cell: ({ id, hourly_rate }) => (
+        <FormField id={"item-rate-" + String(id)} label={itemsCopy.columns.rate} hideLabel>
+          <Input
+            id={"item-rate-" + String(id)}
+            type="number"
+            min="1"
+            step="1"
+            value={itemRateValue(rates, id, hourly_rate)}
+            onChange={rateField(id)}
+          />
+        </FormField>
+      ),
     },
     {
       id: "cost",
-      header: "Costo",
+      header: itemsCopy.columns.cost,
       align: "end",
-      cell: (item) => {
-        const { work, hours, hourly_rate } = item;
-        return (
-          <output className="font-medium tabular-nums">
-            {formatCurrency(calculateItemCost({ work, hours, hourly_rate }))}
-          </output>
-        );
-      },
+      cell: ({ work, hours, hourly_rate }) => (
+        <output className="font-medium tabular-nums">
+          {formatCurrency(calculateItemCost({ work, hours, hourly_rate }))}
+        </output>
+      ),
     },
     {
       id: "remove",
-      header: "Quitar",
-      cell: (item) => {
-        const { work } = item;
-        return (
-          <Button
-            type="button"
-            variant="ghost"
-            aria-label={"Quitar ítem: " + (work?.trim() || "sin descripción")}
-            onClick={() => {
-              onRemove(item);
-            }}
-          >
-            Quitar ítem
-          </Button>
-        );
-      },
+      header: itemsCopy.columns.remove,
+      cell: (item) => (
+        <Button
+          type="button"
+          variant="ghost"
+          aria-label={itemRemoveLabel(item.work)}
+          onClick={removeField(item)}
+        >
+          {itemsCopy.remove}
+        </Button>
+      ),
     },
   ];
 }

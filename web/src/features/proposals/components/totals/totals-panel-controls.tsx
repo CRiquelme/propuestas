@@ -2,31 +2,20 @@
 
 import { FormField } from "@/components/form-field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { totalsCopy } from "@/features/proposals/lib/copy/totals";
+import {
+  amountBasisOptions,
+  documentTypeOptions,
+  parseAmountBasis,
+  parseDocumentType,
+  parseTaxYear,
+} from "@/features/proposals/lib/totals-options";
 import type {
   Proposal,
   ProposalAmountBasis,
   ProposalDocumentType,
   TaxRate,
 } from "@/features/proposals/types";
-
-type AmountBasisOption = { value: ProposalAmountBasis; label: string };
-type DocumentTypeOption = { value: ProposalDocumentType; label: string };
-
-const documentTypeOptions: DocumentTypeOption[] = [
-  { value: "invoice", label: "Factura" },
-  { value: "receipt", label: "Boleta de honorarios" },
-];
-
-const amountBasisOptions: Record<ProposalDocumentType, AmountBasisOption[]> = {
-  invoice: [
-    { value: "net", label: "Neto" },
-    { value: "total", label: "Total con IVA" },
-  ],
-  receipt: [
-    { value: "gross", label: "Bruto" },
-    { value: "liquid", label: "Líquido" },
-  ],
-};
 
 type Props = {
   proposal: Proposal;
@@ -46,13 +35,13 @@ export function ProposalTotalsControls({
   const { document_type, amount_basis, tax_year } = proposal;
   return (
     <div className="grid gap-4 sm:grid-cols-3">
-      <FormField id="proposal-document-type" label="Tipo de documento">
+      <FormField id="proposal-document-type" label={totalsCopy.documentType.label}>
         <NativeSelect
           id="proposal-document-type"
-          aria-label="Tipo de documento"
+          aria-label={totalsCopy.documentType.label}
           value={document_type}
           onChange={(event) => {
-            onDocumentTypeChange(event.currentTarget.value as ProposalDocumentType);
+            onDocumentTypeChange(parseDocumentType(event.currentTarget.value));
           }}
         >
           {documentTypeOptions.map(({ value, label }) => (
@@ -62,13 +51,13 @@ export function ProposalTotalsControls({
           ))}
         </NativeSelect>
       </FormField>
-      <FormField id="proposal-amount-basis" label="Base del monto">
+      <FormField id="proposal-amount-basis" label={totalsCopy.amountBasis.label}>
         <NativeSelect
           id="proposal-amount-basis"
-          aria-label="Base del monto"
+          aria-label={totalsCopy.amountBasis.label}
           value={amount_basis}
           onChange={(event) => {
-            onAmountBasisChange(event.currentTarget.value as ProposalAmountBasis);
+            onAmountBasisChange(parseAmountBasis(event.currentTarget.value));
           }}
         >
           {amountBasisOptions[document_type].map(({ value, label }) => (
@@ -78,13 +67,13 @@ export function ProposalTotalsControls({
           ))}
         </NativeSelect>
       </FormField>
-      <FormField id="proposal-tax-year" label="Año de tasas">
+      <FormField id="proposal-tax-year" label={totalsCopy.taxYear}>
         <NativeSelect
           id="proposal-tax-year"
-          aria-label="Año de tasas"
+          aria-label={totalsCopy.taxYear}
           value={tax_year}
           onChange={(event) => {
-            onYearChange(Number(event.currentTarget.value));
+            onYearChange(parseTaxYear(event.currentTarget.value));
           }}
         >
           {rates.map(({ year }) => (
