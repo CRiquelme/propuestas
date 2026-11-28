@@ -7,22 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form";
 import { authCopy, type AuthMode } from "@/features/auth/lib/auth-copy";
+import { commonCopy } from "@/lib/copy";
 
-function NameField({ mode }: { mode: AuthMode }) {
-  if (mode !== "register") return null;
-
+function NameField({ label }: { label: string }) {
   return (
-    <FormField id="name" label="Nombre">
+    <FormField id="name" label={label}>
       <Input id="name" name="name" autoComplete="name" required maxLength={255} />
     </FormField>
   );
 }
 
-function PasswordConfirmationField({ mode }: { mode: AuthMode }) {
-  if (mode !== "register") return null;
-
+function PasswordConfirmationField({ label }: { label: string }) {
   return (
-    <FormField id="password_confirmation" label="Confirmar contraseña">
+    <FormField id="password_confirmation" label={label}>
       <Input
         id="password_confirmation"
         name="password_confirmation"
@@ -36,39 +33,35 @@ function PasswordConfirmationField({ mode }: { mode: AuthMode }) {
 }
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
-  const { error, pending, submit } = useAuthForm(mode);
+  const { error, handleSubmit, pending, submitLabel } = useAuthForm(mode);
+  const { fields, tryWithoutAccount } = authCopy;
+  const { name, password, passwordConfirmation } = fields;
   const {
     title,
-    submitLabel,
-    pendingLabel,
     passwordAutoComplete,
     alternativePrompt,
     alternativeLabel,
     alternativeHref,
+    showRegisterFields,
   } = authCopy[mode];
+  const { email, tagline } = commonCopy;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-6 py-12">
       <header>
         <div className="space-y-2">
-          <Text variant="eyebrow">Cotizador por horas</Text>
+          <Text variant="eyebrow">{tagline}</Text>
           <Text variant="title" as="h1">
             {title}
           </Text>
         </div>
       </header>
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit(new FormData(event.currentTarget));
-        }}
-      >
-        <NameField mode={mode} />
-        <FormField id="email" label="Correo">
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        {showRegisterFields && <NameField label={name} />}
+        <FormField id="email" label={email}>
           <Input id="email" name="email" type="email" autoComplete="email" required />
         </FormField>
-        <FormField id="password" label="Contraseña">
+        <FormField id="password" label={password}>
           <Input
             id="password"
             name="password"
@@ -78,10 +71,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             required
           />
         </FormField>
-        <PasswordConfirmationField mode={mode} />
+        {showRegisterFields && <PasswordConfirmationField label={passwordConfirmation} />}
         {error && <Text variant="error">{error}</Text>}
         <Button type="submit" disabled={pending}>
-          {pending ? pendingLabel : submitLabel}
+          {submitLabel}
         </Button>
       </form>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -94,7 +87,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         <span>·</span>
         <Text variant="muted" as="span">
           <Link className="font-medium underline" href="/prueba">
-            Probar sin cuenta
+            {tryWithoutAccount}
           </Link>
         </Text>
       </div>

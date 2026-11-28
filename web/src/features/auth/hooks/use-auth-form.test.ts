@@ -1,5 +1,7 @@
+import type { SyntheticEvent } from "react";
 import type { AuthUser } from "@/features/auth/api";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { authCopy } from "@/features/auth/lib/auth-copy";
 import { useAuthForm } from "./use-auth-form";
 
 type MutationOptions = {
@@ -54,6 +56,10 @@ beforeEach(() => {
   mocks.state.pending = false;
 });
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe("useAuthForm", () => {
   it("envía login con los campos y navega tras el éxito", async () => {
     mocks.login.mockResolvedValue(user);
@@ -103,5 +109,38 @@ describe("useAuthForm", () => {
     const hook = useAuthForm("login");
     expect(hook.error).toBe("Credenciales inválidas");
     expect(hook.pending).toBe(true);
+  });
+
+  it("usa el error genérico del copy cuando el fallo no es un Error", () => {
+    mocks.state.error = {} as Error;
+
+    expect(useAuthForm("login").error).toBe(authCopy.genericError);
+  });
+
+  it("resuelve la etiqueta del botón según pending", () => {
+    expect(useAuthForm("login").submitLabel).toBe("Entrar");
+
+    mocks.state.pending = true;
+    expect(useAuthForm("register").submitLabel).toBe("Enviando…");
+  });
+
+  it("el handler del formulario previene el envío y delega en submit", () => {
+    const hook = useAuthForm("login");
+    const data = form({ email: user.email, password: "clave1234" });
+    const FormDataMock = vi.fn(function (this: unknown) {
+      return data;
+    });
+    vi.stubGlobal("FormData", FormDataMock);
+    const preventDefault = vi.fn();
+    const currentTarget = {};
+
+    hook.handleSubmit({
+      preventDefault,
+      currentTarget,
+    } as unknown as SyntheticEvent<HTMLFormElement>);
+
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(FormDataMock).toHaveBeenCalledWith(currentTarget);
+    expect(mocks.mutate).toHaveBeenCalledWith(data);
   });
 });
