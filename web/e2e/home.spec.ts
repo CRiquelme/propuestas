@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Response as PlaywrightResponse } from "@playwright/test";
 import { origin } from "../src/lib/origins";
+import { waitForDialogSettled } from "./helpers";
 
 test.setTimeout(60_000);
 
@@ -460,7 +461,11 @@ test("la barra lateral móvil se abre, navega y se cierra sin desbordamiento", a
 
   await page.getByRole("button", { name: "Abrir propuestas" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await page.screenshot({ path: "test-results/sidebar-mobile-open.png" });
+  await waitForDialogSettled(page);
+  await page.screenshot({
+    path: "test-results/sidebar-mobile-open.png",
+    animations: "disabled",
+  });
   await page
     .getByRole("navigation", { name: "Lista de propuestas" })
     .getByRole("button", { name: "Nueva propuesta" })

@@ -1,9 +1,12 @@
-import { createElement, type ComponentType } from "react";
+import { createElement, type ComponentType, type FunctionComponent, type ReactNode } from "react";
 
-export type ViewMap<State extends string, Props extends object> = Record<
-  State,
-  ComponentType<Props>
->;
+type ViewComponent<State extends string, Props extends object> = Props extends { view: unknown }
+  ? FunctionComponent<Omit<Props, "view"> & { view: Props["view"] & State }>
+  : ComponentType<Props>;
+
+export type ViewMap<State extends string, Props extends object> = {
+  [S in State]: ViewComponent<S, Props>;
+};
 
 type StateViewProps<State extends string, Props extends object> = {
   state: State;
@@ -11,12 +14,14 @@ type StateViewProps<State extends string, Props extends object> = {
   props: Props;
 };
 
-// Un solo punto donde se elige la vista: el mapa es `Record`, así que sumar un estado
-// (loading, error, empty, ready, …) obliga a darle su componente y nadie escribe `if`.
-export function StateView<State extends string, Props extends object>({
-  state,
-  views,
-  props,
-}: StateViewProps<State, Props>) {
-  return createElement(views[state], props);
+// El `view` del props acota el componente de cada estado: un mapa de cuerpo puede
+// declarar solo sus estados y el shell se comporta como una vista más del mapa principal.
+export function StateView<State extends string, Props extends object>(
+  props: StateViewProps<State, Props>,
+): ReactNode;
+export function StateView(props: StateViewProps<string, object>): ReactNode {
+  const { state, views, props: viewProps } = props;
+  const View = views[state];
+  if (View === undefined) throw new Error(`No hay vista para el estado ${state}.`);
+  return createElement(View, viewProps);
 }

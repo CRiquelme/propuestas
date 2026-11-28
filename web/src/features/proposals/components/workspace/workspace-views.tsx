@@ -12,7 +12,10 @@ import { WorkspaceEmpty } from "@/features/proposals/components/workspace/worksp
 import { WorkspaceHeader } from "@/features/proposals/components/workspace/workspace-header";
 import { WorkspaceSkeleton } from "@/features/proposals/components/workspace/workspace-skeleton";
 import type { ProposalEditorProps } from "@/features/proposals/hooks/use-proposal-editor";
-import type { WorkspaceViewState } from "@/features/proposals/lib/workspace-view";
+import type {
+  WorkspaceBodyState,
+  WorkspaceViewState,
+} from "@/features/proposals/lib/workspace-view";
 import type { Proposal } from "@/features/proposals/types";
 
 type WorkspaceViewProps = {
@@ -32,6 +35,8 @@ type WorkspaceViewProps = {
   onDeleted: () => void;
   onLogout: () => void;
 };
+
+type WorkspaceBodyProps = Omit<WorkspaceViewProps, "view"> & { view: WorkspaceBodyState };
 
 type WorkspaceLayoutProps = Omit<
   WorkspaceViewProps,
@@ -75,16 +80,15 @@ function WorkspaceLayout({
   );
 }
 
-function WorkspaceEmptyBody({ emptyTitle, showCreateError }: WorkspaceViewProps) {
+function WorkspaceEmptyBody({ emptyTitle, showCreateError }: WorkspaceBodyProps) {
   return <WorkspaceEmpty title={emptyTitle} showCreateError={showCreateError} />;
 }
 
-function WorkspaceReadyBody({ selected, source, onDeleted }: WorkspaceViewProps) {
+function WorkspaceReadyBody({ selected, source, onDeleted }: WorkspaceBodyProps) {
   return <WorkspaceContent selected={selected as Proposal} source={source} onDeleted={onDeleted} />;
 }
 
-const workspaceBodyViews: ViewMap<WorkspaceViewState, WorkspaceViewProps> = {
-  loading: WorkspaceEmptyBody,
+const workspaceBodyViews: ViewMap<WorkspaceBodyState, WorkspaceBodyProps> = {
   empty: WorkspaceEmptyBody,
   ready: WorkspaceReadyBody,
 };
@@ -97,7 +101,7 @@ function WorkspaceShell({
   showCreateError,
   onDeleted,
   ...layoutProps
-}: WorkspaceViewProps) {
+}: WorkspaceBodyProps) {
   return (
     <WorkspaceLayout {...layoutProps}>
       <StateView
