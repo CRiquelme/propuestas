@@ -6,9 +6,9 @@ import { Text, type TextElement, type TextProps, type TextVariant } from "./text
 const variants: Array<[TextVariant, string]> = [
   ["body", ""],
   ["eyebrow", "text-sm font-medium text-muted-foreground"],
-  ["title", "text-3xl font-semibold tracking-tight"],
-  ["heading", "text-xl font-semibold"],
-  ["section", "text-lg font-semibold"],
+  ["title", "font-heading text-3xl font-semibold tracking-tight"],
+  ["heading", "font-heading text-xl font-semibold"],
+  ["section", "font-heading text-lg font-semibold"],
   ["strong", "text-sm font-semibold"],
   ["muted", "text-sm text-muted-foreground"],
   ["value", "font-semibold"],
@@ -27,6 +27,13 @@ describe("Text", () => {
   it("aplica la clase correspondiente a cada variante", () => {
     variants.forEach(([variant, className]) => {
       expect(render(variant)).toContain("class=" + quote + className + quote);
+    });
+  });
+
+  it("usa la fuente de títulos solo en title, heading y section", () => {
+    const titulos: TextVariant[] = ["title", "heading", "section"];
+    variants.forEach(([variant]) => {
+      expect(render(variant).includes("font-heading")).toBe(titulos.includes(variant));
     });
   });
 

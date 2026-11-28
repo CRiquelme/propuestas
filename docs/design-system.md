@@ -8,6 +8,41 @@ Léelo antes de tocar UI. Sirve para que personas y agentes usen siempre los mis
 - `web/src/components/`: compuestos propios del proyecto. Cada uno expone una API chica, se documenta aquí y lleva su test junto al archivo.
 - `web/src/features/<feature>/components/`: solo pintan. Reciben props de los hooks; no importan react-query, `api/`, `stores/` ni `lib/last-opened`, y no leen almacenamiento ni cookies. ESLint lo impone.
 
+## Tema y tokens
+
+Tema elegido y confirmado por Carlos: preset shadcn **`b5utENHtc8`** (versión b), estilo **Rhea**, base color y theme **mist**, chart color **mist**, iconos **lucide**, fuente de texto **Public Sans**, fuente de títulos **Oxanium**, radio por defecto (en este repo `0.625rem`), menú con acento `subtle` y color `default`. Decodificación: `corepack pnpm dlx shadcn@latest preset decode b5utENHtc8`. Referencia: https://ui.shadcn.com/create?preset=b5utENHtc8.
+
+Para reaplicarlo desde `web/`: `corepack pnpm dlx shadcn@latest apply b5utENHtc8 -y --only theme,font` y revisar el diff antes de aceptarlo. El CLI de esta versión escribe `components.json` (`style: "radix-rhea"`, `baseColor: "mist"`) y los tokens de `globals.css`. Con `--only font` puede dejar `:root` sin `--background`/`--foreground`: comprueba que `:root` y `.dark` queden completos. El preset también cambia `--destructive` a valores que no llegan a AA: se mantienen los del repo (`oklch(0.42 0.2 27.325)` en claro y `oklch(0.78 0.16 23)` en oscuro). Los tokens `warning` se agregaron a mano y el CLI no los conoce.
+
+Fuentes: `next/font/google` cargan Public Sans en `--font-sans` (cuerpo; `html` usa `font-sans`) y Oxanium en `--font-heading` (títulos); Geist Mono sigue en `--font-mono`. No hay `<link>` a CDNs. En `@theme inline`, `--font-sans: var(--font-sans)` y `--font-heading: var(--font-heading)` son el patrón de Tailwind v4: el nombre de la utilidad se resuelve a la variable que `next/font` define en `html`, no a una referencia circular en el mismo ámbito.
+
+Estilo Rhea: `components.json` declara `radix-rhea`. La regeneración completa del preset tocó 12 archivos de `src/components/ui/` más `hooks/use-mobile.ts` y `lib/utils.ts`; se revisó cada diff y se revirtieron todos porque borraban personalizaciones del repo (por ejemplo el `style` de `Button`, el hook móvil SSR-safe y el comportamiento móvil de `Sidebar`) o introducían `hsl(var(--sidebar-border))` sobre tokens oklch. Los componentes `ui/` siguen siendo los del repo y no se editan a mano; el cambio visible del tema está en los tokens.
+
+| Token | Rol | Claro | Oscuro |
+|---|---|---|---|
+| `--background` / `--foreground` | Fondo y texto del cuerpo | `oklch(1 0 0)` / `oklch(0.148 0.004 228.8)` | `oklch(0.148 0.004 228.8)` / `oklch(0.987 0.002 197.1)` |
+| `--card` / `--card-foreground` | Tarjetas | `oklch(1 0 0)` / `oklch(0.148 0.004 228.8)` | `oklch(0.218 0.008 223.9)` / `oklch(0.987 0.002 197.1)` |
+| `--popover` / `--popover-foreground` | Popovers y menús | `oklch(1 0 0)` / `oklch(0.148 0.004 228.8)` | `oklch(0.218 0.008 223.9)` / `oklch(0.987 0.002 197.1)` |
+| `--primary` / `--primary-foreground` | Acción principal | `oklch(0.218 0.008 223.9)` / `oklch(0.987 0.002 197.1)` | `oklch(0.925 0.005 214.3)` / `oklch(0.218 0.008 223.9)` |
+| `--secondary` / `--secondary-foreground` | Acción secundaria | `oklch(0.963 0.002 197.1)` / `oklch(0.218 0.008 223.9)` | `oklch(0.275 0.011 216.9)` / `oklch(0.987 0.002 197.1)` |
+| `--muted` / `--muted-foreground` | Superficies y texto secundario | `oklch(0.963 0.002 197.1)` / `oklch(0.56 0.021 213.5)` | `oklch(0.275 0.011 216.9)` / `oklch(0.723 0.014 214.4)` |
+| `--accent` / `--accent-foreground` | Hover y selección | `oklch(0.963 0.002 197.1)` / `oklch(0.218 0.008 223.9)` | `oklch(0.275 0.011 216.9)` / `oklch(0.987 0.002 197.1)` |
+| `--destructive` | Borrado; conservado del repo para pasar AA | `oklch(0.42 0.2 27.325)` | `oklch(0.78 0.16 23)` |
+| `--warning` / `--warning-foreground` | Franja y texto del banner del modo prueba (`bg-warning`, `text-warning-foreground`) | `oklch(0.65 0.14 72)` / `oklch(0.25 0.05 70)` | `oklch(0.78 0.13 72)` / `oklch(0.25 0.05 70)` |
+| `--border` / `--input` / `--ring` | Bordes, campos y foco | `oklch(0.925 0.005 214.3)` (border e input), `oklch(0.723 0.014 214.4)` (ring) | `oklch(1 0 0 / 10%)`, `oklch(1 0 0 / 15%)`, `oklch(0.56 0.021 213.5)` |
+| `--chart-1` … `--chart-5` | Gráficos | `oklch(0.872 0.007 219.6)`, `oklch(0.56 0.021 213.5)`, `oklch(0.45 0.017 213.2)`, `oklch(0.378 0.015 216)`, `oklch(0.275 0.011 216.9)` | Igual que en claro |
+| `--sidebar` / `--sidebar-foreground` | Barra lateral | `oklch(0.987 0.002 197.1)` / `oklch(0.148 0.004 228.8)` | `oklch(0.218 0.008 223.9)` / `oklch(0.987 0.002 197.1)` |
+| `--sidebar-primary` / `--sidebar-primary-foreground` | Elemento activo de la barra | `oklch(0.218 0.008 223.9)` / `oklch(0.987 0.002 197.1)` | `oklch(0.488 0.243 264.376)` / `oklch(0.987 0.002 197.1)` |
+| `--sidebar-accent` / `--sidebar-accent-foreground` | Hover de la barra | `oklch(0.963 0.002 197.1)` / `oklch(0.218 0.008 223.9)` | `oklch(0.275 0.011 216.9)` / `oklch(0.987 0.002 197.1)` |
+| `--sidebar-border` / `--sidebar-ring` | Borde y foco de la barra | `oklch(0.925 0.005 214.3)` / `oklch(0.723 0.014 214.4)` | `oklch(1 0 0 / 10%)` / `oklch(0.56 0.021 213.5)` |
+| `--radius` | Radio base (`sm`…`4xl` se derivan de él) | `0.625rem` | `0.625rem` |
+
+Los colores salen de tokens, no de valores crudos: no escribas hex/rgb ni oklch nuevos en componentes; usa las clases que `@theme inline` expone (`bg-warning`, `text-warning-foreground`, `bg-primary`, etc.). Si falta un color, se propone el token y su par de contraste, no un valor suelto.
+
+Candado de contraste: `web/src/lib/theme-contrast.ts` convierte oklch a sRGB lineal y calcula la luminancia WCAG sin dependencias. `theme-contrast.test.ts` lee `globals.css`, extrae `:root` y `.dark` y exige ≥ 4,5:1 para `foreground/background`, `card-foreground/card`, `popover-foreground/popover`, `primary-foreground/primary`, `secondary-foreground/secondary`, `muted-foreground/background`, `accent-foreground/accent`, `destructive`, `warning-foreground/warning` y `sidebar-foreground/sidebar`; además exige `warning/background` ≥ 3:1. Si un par baja, se ajusta solo ese token, nunca el umbral.
+
+Pendiente de referencias de Carlos: espaciado, tono y estilo por pantalla (016f).
+
 ## Catálogo
 
 ### Button (`components/ui/button.tsx`)
@@ -20,7 +55,7 @@ Agrupa un bloque con encabezado y contenido: `Card`, `CardHeader`, `CardTitle`, 
 
 ### Text (`components/text.tsx`)
 
-Tipografía única del proyecto. Las features no ponen `className` en `p`, `h1`-`h6`, `span`, `dt` ni `dd`: usan `<Text variant as>`. Contrato:
+Tipografía única del proyecto. Las features no ponen `className` en `p`, `h1`-`h6`, `span`, `dt` ni `dd`: usan `<Text variant as>`. Las variantes de título (`title`, `heading`, `section`) usan `font-heading` (Oxanium); el resto hereda Public Sans del `body`. Contrato:
 
 ```ts
 Text({ as?: "p"|"span"|"h1"|"h2"|"h3"|"h4"|"dt"|"dd", variant?, id?, children }): JSX.Element
@@ -32,9 +67,9 @@ Por defecto `as="p"` y `variant="body"`. No acepta `className`. Variantes (una s
 |---|---|---|
 | `body` | sin clases | texto que hereda el estilo del contenedor |
 | `eyebrow` | `text-sm font-medium text-muted-foreground` | rótulos cortos |
-| `title` | `text-3xl font-semibold tracking-tight` | título principal |
-| `heading` | `text-xl font-semibold` | encabezado de sección grande |
-| `section` | `text-lg font-semibold` | título de bloque |
+| `title` | `font-heading text-3xl font-semibold tracking-tight` | título principal |
+| `heading` | `font-heading text-xl font-semibold` | encabezado de sección grande |
+| `section` | `font-heading text-lg font-semibold` | título de bloque |
 | `strong` | `text-sm font-semibold` | texto destacado |
 | `muted` | `text-sm text-muted-foreground` | texto secundario |
 | `value` | `font-semibold` | valores de un resumen (`dd`) |
@@ -153,4 +188,4 @@ Escribe `componente.test.ts` junto al componente con `createElement` y `renderTo
 
 ## Pendientes conocidos
 
-Ninguno de componentes. Los tres pendientes del Paso 12 quedaron resueltos: los totales usan `NativeSelect`, la tabla de ítems usa `DataTable` y el borrado usa `ConfirmDialog`.
+Ninguno de componentes ni de tema: los tres pendientes del Paso 12 quedaron resueltos (los totales usan `NativeSelect`, la tabla de ítems usa `DataTable` y el borrado usa `ConfirmDialog`) y el tema mist con `warning` y fuentes quedó cubierto en «Tema y tokens». Sigue abierta solo la nota de referencias de Carlos de esa sección (016f).
