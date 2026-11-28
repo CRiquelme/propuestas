@@ -1,6 +1,7 @@
 # AGENTS.md
 
 Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, lee CONTEXT.md.
+Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno local.
 
 ## Cómo trabajamos
 1. Antes de programar, explica en tus palabras qué entendiste de la issue y espera el ok.
@@ -10,17 +11,15 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 5. No silencies errores: arregla la causa o pregunta.
 6. Nunca escribas secretos en el repo. Van en `api/.env` o `web/.env.local` (ignorados).
 7. Un refactor o tooling sin cambio visual no lleva revisor: basta `pnpm check` con E2E y, si es barata, una comparación de capturas. Un cambio de UI lleva un revisor solo sobre esa pantalla, con tope de 15 minutos. La revisión completa de la app queda para el cierre de cada Paso.
-8. El repo vive en WSL en /home/carlos/code/propuestas. Si trabajas desde Windows, ejecuta cada comando con `wsl.exe -d Ubuntu-20.04 -- bash -lc 'cd /home/carlos/code/propuestas && …'`. La carpeta D:\proyectos\propuestas es una copia antigua: no se usa.
-9. Cuando Carlos diga "sigue la bandeja", toma la tarea con Estado: pendiente de número más bajo en docs/tareas/, cámbiala a en curso y sigue su Instrucción. Al terminar, escribe el Reporte y ponla en hecha o bloqueada: los archivos de docs/tareas/ son locales e ignorados por git, se actualizan pero no se commitean. En el chat responde solo con una línea: número de tarea, estado y hash final. Si no hay pendientes, dilo y no hagas nada.
-10. Nunca uses git push --force ni --force-with-lease ni reescribas commits ya publicados sin el OK explícito de Carlos. Para mensajes de commit desde PowerShell, escribe el mensaje en un archivo temporal y usa git commit -F <archivo> para evitar problemas de comillas.
-11. Todo coordinador, al cerrar con push validado y local == remoto, limpia worktrees limpios cuyo HEAD sea ancestro de origin/main o de la rama del paso, y borra con `git branch -d` (nunca `-D` ni `--force`) las ramas locales cuyo último commit sea ancestro de origin/main o de la rama del paso, salvo main, la rama actual, las de worktree vivo y las que tengan homónima en origin; si `-d` se niega porque el upstream es otra rama, hace `git branch --unset-upstream <rama>` y repite `-d`; nunca borra ramas remotas.
+8. Nunca uses git push --force ni --force-with-lease ni reescribas commits ya publicados sin el OK explícito de Carlos.
+9. Todo coordinador, al cerrar con push validado y local == remoto, limpia worktrees limpios cuyo HEAD sea ancestro de origin/main o de la rama del paso, y borra con `git branch -d` (nunca `-D` ni `--force`) las ramas locales cuyo último commit sea ancestro de origin/main o de la rama del paso, salvo main, la rama actual, las de worktree vivo y las que tengan homónima en origin; si `-d` se niega porque el upstream es otra rama, hace `git branch --unset-upstream <rama>` y repite `-d`; nunca borra ramas remotas.
 
 ## Mapa
 - CONTEXT.md: glosario del dominio
 - docs/prd/: PRD corto e issues
 - docs/adr/: decisiones y su porqué
 - api/: Laravel (`app/Domain`, `Http`, `Models`, `Services`, `routes/api.php`, `tests/` con Pest)
-- web/: Next.js (`src/app/` con rutas, `src/features/<feature>/` con `api.ts`, `types.ts`, `components/<área>/`, `hooks/` y `lib/`; `e2e/` con Playwright)
+- web/: Next.js (`src/app/` con rutas, `src/features/<feature>/` con `api/`, `types.ts`, `components/<área>/`, `hooks/`, `stores/` y `lib/`; `e2e/` con Playwright)
 - web/src/providers/: proveedores de cliente, incluido el QueryClient
 - Los tests de lógica pura viven junto a sus módulos en `features/<feature>/lib/`
 - web/src/components/: compuestos propios con tests (`FormField`, `DataTable`, `ConfirmDialog`, `StateView`)
@@ -35,13 +34,15 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 - `web/src/components/ui/**` y `web/src/hooks/use-mobile.ts` son de shadcn: no se editan a mano.
 - `web/src/structure.test.ts` falla si un archivo de feature queda fuera de esas carpetas o si un `*.tsx` no está en `components/` (salvo tests).
 - ESLint prohíbe en `web/src/features/*/components/**` importar react-query, `api/`, `stores/` o `lib/last-opened`, y usar almacenamiento o cookies; límite de 120 líneas útiles. Ambos candados corren en `pnpm check`.
+- La regla `apiLocal/no-raw-fetch` limita `fetch` y `XMLHttpRequest` a `features/*/api/` y `src/lib/api-request.ts` (tests en `web/eslint/api-rules.test.mjs`).
 
 ## Código del frontend
 - Un componente o hook propio apunta a quedarse cerca de 120 líneas. Si las supera o mezcla layout con orquestación de mutaciones o navegación, se parte: acciones en un hook, diálogos en un componente chico, el contenedor solo compone. La lógica pura sigue en `lib/` con tests. No se parte un archivo solo para bajar líneas. No se edita `web/src/components/ui/`.
-- Acceso a datos solo por `api.ts`, nunca fetch suelto en componentes.
+- Acceso a datos solo por `api/` (`features/<f>/api/` y `web/src/lib/api-request.ts`), nunca `fetch` suelto en componentes.
 - Lecturas remotas con `useQuery` y escrituras con `useMutation`, con claves estables y actualizaciones de caché tras respuestas confirmadas.
 - Contratos del API de la feature en `types.ts`; evita duplicar formatos, cálculos, tipos y validaciones.
 - El autoguardado mantiene `SerializedSaveQueue` y la revisión en `useEditorStore`. El borrador vive en el store; una respuesta vieja no lo reemplaza.
+- Sin lógica de dominio en la UI ni identificadores en español: revisión del PR (no automatizable).
 - Nombres en inglés en el código y textos visibles en español.
 - Sin `useEffect` ni `eslint-disable`.
 
@@ -68,9 +69,12 @@ Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, 
 | 10. Carga con `*Skeleton`; nunca «Cargando…» ni `animate-pulse` a mano | `skeletonSyntax` + `web/eslint/feature-rules.test.mjs` |
 | 11. `components/<área>/`, alias `@/`, sin `../` en producción ni barriles | `structure.test.ts` + `noParentImportsPattern` |
 | Formato Prettier (printWidth 100) | `pnpm format:check` dentro de `check` (012a) |
-| Tablas solo con `DataTable`, confirmaciones solo con `ConfirmDialog` | ESLint de imports que suma la coordinadora |
-| Lecturas con `useQuery`, escrituras con `useMutation`, claves estables y caché coherente | Hooks de la feature + Vitest en `hooks/use-queries.test.ts` y `lib/proposal-cache.test.ts` |
-| Comportamiento y carreras | Pest (api) + Vitest (web), `SerializedSaveQueue` en `lib/save-queue.test.ts`, mutaciones de ítems en `lib/item-mutations.test.ts` y Playwright |
+| Tablas solo con `DataTable`, confirmaciones solo con `ConfirmDialog` | Veto de imports en `web/eslint.config.mjs` (`@/components/ui/table`, `@/components/ui/alert-dialog`) + tests en `web/eslint/design-rules.test.mjs` |
+| `fetch` y `XMLHttpRequest` solo en `features/*/api/` y `src/lib/api-request.ts` | `apiLocal/no-raw-fetch` (`web/eslint/api-rules.mjs`) + `web/eslint/api-rules.test.mjs` |
+| Sin lógica de dominio ni nombres en español en el código | Revisión del PR (no automatizable) |
+| Nada del entorno local de un desarrollador en archivos versionados; índice sin notas locales, enlaces y rutas citadas válidos | `web/src/repo-hygiene.test.ts` |
+| Lecturas con `useQuery`, escrituras con `useMutation`, claves estables y caché coherente | Hooks de la feature + Vitest en `features/proposals/hooks/use-queries.test.ts` y `features/proposals/lib/proposal-cache.test.ts` |
+| Comportamiento y carreras | Pest (api) + Vitest (web), `SerializedSaveQueue` en `features/proposals/lib/save-queue.test.ts`, mutaciones de ítems en `features/proposals/lib/item-mutations.test.ts` y Playwright |
 | Tests con datos sembrados preparan su fixture en el caso; los casos de configuración ausente siguen sin seeder | Pest + TaxRateSeeder explícito en los Feature tests |
 | E2E rutinario escribe capturas en `web/test-results/`; solo `pnpm evidence` actualiza `evidence/` | Playwright, `scripts/evidence.sh` y .gitignore |
 | La versión activa de pnpm debe coincidir con `packageManager` del repo | `scripts/check-pnpm-version.mjs` al inicio de check; Corepack en scripts y pre-push |

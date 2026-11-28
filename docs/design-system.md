@@ -116,15 +116,16 @@ Generado con `corepack pnpm dlx shadcn@4.23.0 add native-select` desde `web/`; n
 | Sin `className` en `<Button>`: usa `variant` y `size` | ESLint de 012a/013a |
 | `className` solo para layout (gap, ancho, margen), nunca para cambiar el aspecto de un componente estándar | Norma 4 abajo |
 | Si falta una variante, se reporta y la decide el CTO; no se inventa una clase ni se edita shadcn | Revisión del PR |
-| Toda tabla usa `DataTable` | ESLint de imports + `structure.test.ts` |
-| Toda confirmación usa `ConfirmDialog` | ESLint de imports |
+| Toda tabla usa `DataTable` | Veto de imports en `web/eslint.config.mjs` + `structure.test.ts` |
+| Toda confirmación usa `ConfirmDialog` | Veto de imports en `web/eslint.config.mjs` |
+| `fetch` y `XMLHttpRequest` solo en `features/*/api/` y `src/lib/api-request.ts` | `apiLocal/no-raw-fetch` (`web/eslint/api-rules.mjs`) + `web/eslint/api-rules.test.mjs` |
 | Enlaces internos con `Link` de `next/link`, nunca `<a>` ni `<Button>` como navegación | Revisión del PR |
 | Formato con Prettier (printWidth 100): `pnpm format` / `pnpm format:check` | `format:check` dentro de `check` |
 | Compuestos propios con test; `features/*/components/` solo pinta | Vitest + ESLint + revisión |
 
 ## Normas
 
-Las seis normas de Carlos, con su candado. Los selectores y la configuración viven en `web/eslint/design-rules.mjs`; `web/eslint.config.mjs` los aplica a `src/**/*.tsx` salvo `src/components/ui/**`. Cada norma tiene un caso malo y uno bueno en `web/eslint/design-rules.test.mjs` (17 tests con `Linter` de ESLint), que corren dentro de `pnpm test` y de `pnpm check`. `pnpm lint` usa `--max-warnings=0`: no hay `eslint-disable`, excepciones ni umbrales relajados.
+Las once normas del proyecto, con su candado. Los selectores y la configuración viven en `web/eslint/design-rules.mjs`; `web/eslint.config.mjs` los aplica a `src/**/*.tsx` salvo `src/components/ui/**`. Cada norma tiene casos malos y buenos en `web/eslint/design-rules.test.mjs` y `web/eslint/feature-rules.test.mjs` (con `Linter` de ESLint), que corren dentro de `pnpm test` y de `pnpm check`. `pnpm lint` usa `--max-warnings=0`: no hay `eslint-disable`, excepciones ni umbrales relajados.
 
 | # | Norma | Candado |
 |---|---|---|
