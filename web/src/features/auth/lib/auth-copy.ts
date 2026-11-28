@@ -10,9 +10,27 @@ export type AuthCopy = {
   alternativePrompt: string;
   alternativeLabel: string;
   alternativeHref: "/login" | "/register";
+  showRegisterFields: boolean;
 };
 
-export const authCopy: Record<AuthMode, AuthCopy> = {
+type AuthFormCopy = Record<AuthMode, AuthCopy> & {
+  fields: {
+    name: string;
+    password: string;
+    passwordConfirmation: string;
+  };
+  tryWithoutAccount: string;
+  genericError: string;
+};
+
+export const authCopy: AuthFormCopy = {
+  fields: {
+    name: "Nombre",
+    password: "Contraseña",
+    passwordConfirmation: "Confirmar contraseña",
+  },
+  tryWithoutAccount: "Probar sin cuenta",
+  genericError: "No se pudo completar la solicitud.",
   login: {
     title: "Iniciar sesión",
     submitLabel: "Entrar",
@@ -21,6 +39,7 @@ export const authCopy: Record<AuthMode, AuthCopy> = {
     alternativePrompt: "¿No tienes cuenta?",
     alternativeLabel: "Regístrate",
     alternativeHref: "/register",
+    showRegisterFields: false,
   },
   register: {
     title: commonCopy.createAccount,
@@ -30,5 +49,6 @@ export const authCopy: Record<AuthMode, AuthCopy> = {
     alternativePrompt: "¿Ya tienes cuenta?",
     alternativeLabel: "Inicia sesión",
     alternativeHref: "/login",
+    showRegisterFields: true,
   },
 };
