@@ -3,6 +3,7 @@
 import { DataTable } from "@/components/data-table";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
+import { itemsCopy } from "@/features/proposals/lib/copy/items";
 import { calculateProposalItemsCost } from "@/features/proposals/lib/items";
 import { formatCurrency } from "@/lib/format";
 import type { ProposalItem } from "@/features/proposals/types";
@@ -31,10 +32,10 @@ export function ProposalItemsTable({
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <Text as="h2" variant="section">
-          Ítems
+          {itemsCopy.heading}
         </Text>
         <Button type="button" variant="outline" onClick={onAdd}>
-          Añadir ítem
+          {itemsCopy.add}
         </Button>
       </div>
       <DataTable
@@ -42,7 +43,7 @@ export function ProposalItemsTable({
         rows={items}
         getRowKey={(item) => item.id}
         footer={{
-          work: "Total de ítems",
+          work: itemsCopy.total,
           cost: <output className="font-semibold tabular-nums">{formatCurrency(total)}</output>,
         }}
       />

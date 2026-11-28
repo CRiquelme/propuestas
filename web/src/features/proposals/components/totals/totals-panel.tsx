@@ -1,6 +1,7 @@
 "use client";
 
 import { Text } from "@/components/text";
+import { totalsCopy } from "@/features/proposals/lib/copy/totals";
 import {
   buildProposalTotalsView,
   changeProposalAmountBasis,
@@ -18,7 +19,7 @@ export function ProposalTotalsPanel({ proposal, rates, onChange }: Props) {
   return (
     <section aria-labelledby="proposal-totals-heading" className="grid gap-4 border-t pt-5">
       <Text as="h2" variant="section" id="proposal-totals-heading">
-        Totales
+        {totalsCopy.heading}
       </Text>
       <ProposalTotalsControls
         proposal={proposal}
