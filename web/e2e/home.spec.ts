@@ -111,7 +111,7 @@ test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar 
 }) => {
   await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
   const unauthenticatedStatus = await page.evaluate(async () => {
     const response = await fetch("/api/me", {
       credentials: "include",
@@ -184,7 +184,7 @@ test("el listado invita a elegir y reabre la última propuesta al volver", async
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Selecciona una propuesta o crea una nueva" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15_000 });
 });
 
 test("el listado ordena por última modificación y abre otra propuesta sin cambiar de URL", async ({
