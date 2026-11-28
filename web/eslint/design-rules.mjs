@@ -1,4 +1,5 @@
 import { noRepeatedMemberAccess } from "./no-repeated-member-access.mjs";
+import { skeletonSyntax } from "./feature-rules.mjs";
 
 const sel = (selector, message) => ({ selector, message });
 
@@ -35,6 +36,7 @@ export const designSyntax = [
     "JSXOpeningElement[name.name=/^(p|h[1-6]|span|dt|dd)$/] > JSXAttribute[name.name='className']",
     "Tipografía con <Text variant as> de @/components/text, no className en p/h*/span/dt/dd.",
   ),
+  ...skeletonSyntax,
 ];
 
 export const local = {
