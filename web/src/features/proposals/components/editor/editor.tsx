@@ -34,15 +34,32 @@ export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalE
   } = useProposalEditor({ initialProposal, source, onDeleted });
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <Text variant="eyebrow">{editorCopy.eyebrow}</Text>
-        <Text as="h2" variant="title">
-          {proposalTitle(proposal.title)}
-        </Text>
-      </header>
-      <Card>
-        <CardContent className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
+      <Card className="shadow-none">
+        <CardContent className="flex flex-col gap-6 pt-6">
+          <header className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-col gap-1">
+              <Text variant="eyebrow">{editorCopy.eyebrow}</Text>
+              <Text as="h2" variant="title">
+                {proposalTitle(proposal.title)}
+              </Text>
+              <Text variant="muted">{editorCopy.pageDescription}</Text>
+            </div>
+            <div className="shrink-0">
+              <ConfirmDialog
+                trigger={
+                  <Button type="button" variant="destructive">
+                    {editorCopy.delete.button}
+                  </Button>
+                }
+                title={editorCopy.delete.title}
+                description={editorCopy.delete.description}
+                confirmLabel={editorCopy.delete.confirm}
+                variant="destructive"
+                onConfirm={deleteProposal}
+              />
+            </div>
+          </header>
           <ProposalHeader
             proposal={proposal}
             expanded={headerExpanded}
@@ -58,20 +75,8 @@ export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalE
             onRemove={removeItem}
           />
           <ProposalTotalsPanel proposal={proposal} rates={taxRates} onChange={updateProposal} />
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 border-t pt-4">
             <SaveStatus state={saveState} error={errorMessage} onRetry={retrySave} />
-            <ConfirmDialog
-              trigger={
-                <Button type="button" variant="destructive">
-                  {editorCopy.delete.button}
-                </Button>
-              }
-              title={editorCopy.delete.title}
-              description={editorCopy.delete.description}
-              confirmLabel={editorCopy.delete.confirm}
-              variant="destructive"
-              onConfirm={deleteProposal}
-            />
           </div>
         </CardContent>
       </Card>

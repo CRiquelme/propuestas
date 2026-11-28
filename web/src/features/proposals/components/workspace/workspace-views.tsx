@@ -1,15 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { StateView, type ViewMap } from "@/components/state-view";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import {
-  ProposalSidebar,
-  ProposalSidebarMobileTrigger,
-} from "@/features/proposals/components/sidebar/sidebar";
 import { WorkspaceContent } from "@/features/proposals/components/workspace/workspace-content";
 import { WorkspaceEmpty } from "@/features/proposals/components/workspace/workspace-empty";
-import { WorkspaceHeader } from "@/features/proposals/components/workspace/workspace-header";
+import { WorkspaceLayout } from "@/features/proposals/components/workspace/workspace-layout";
 import { WorkspaceSkeleton } from "@/features/proposals/components/workspace/workspace-skeleton";
 import type { ProposalEditorProps } from "@/features/proposals/hooks/use-proposal-editor";
 import type {
@@ -35,59 +29,14 @@ type WorkspaceViewProps = {
   onDeleted: () => void;
   onLogout: () => void;
 };
-
 type WorkspaceBodyProps = Omit<WorkspaceViewProps, "view"> & { view: WorkspaceBodyState };
-
-type WorkspaceLayoutProps = Omit<
-  WorkspaceViewProps,
-  "view" | "selected" | "source" | "emptyTitle" | "showCreateError" | "onDeleted"
-> & { children: ReactNode };
-
-function WorkspaceLayout({
-  proposals,
-  currentProposalId,
-  isCreating,
-  showLogout,
-  logoutPending,
-  showLogoutError,
-  onSelect,
-  onCreate,
-  onLogout,
-  children,
-}: WorkspaceLayoutProps) {
-  return (
-    <SidebarProvider className="min-h-screen [--sidebar-width:18rem]">
-      <ProposalSidebar
-        proposals={proposals}
-        currentProposalId={currentProposalId}
-        onSelect={onSelect}
-        onCreate={onCreate}
-        isCreating={isCreating}
-      />
-      <SidebarInset className="mx-auto min-h-screen max-w-5xl flex-col gap-8 px-6 py-12">
-        <div className="md:hidden">
-          <ProposalSidebarMobileTrigger />
-        </div>
-        <WorkspaceHeader
-          showLogout={showLogout}
-          logoutPending={logoutPending}
-          showLogoutError={showLogoutError}
-          onLogout={onLogout}
-        />
-        {children}
-      </SidebarInset>
-    </SidebarProvider>
-  );
-}
 
 function WorkspaceEmptyBody({ emptyTitle, showCreateError }: WorkspaceBodyProps) {
   return <WorkspaceEmpty title={emptyTitle} showCreateError={showCreateError} />;
 }
-
 function WorkspaceReadyBody({ selected, source, onDeleted }: WorkspaceBodyProps) {
   return <WorkspaceContent selected={selected as Proposal} source={source} onDeleted={onDeleted} />;
 }
-
 const workspaceBodyViews: ViewMap<WorkspaceBodyState, WorkspaceBodyProps> = {
   empty: WorkspaceEmptyBody,
   ready: WorkspaceReadyBody,
@@ -100,31 +49,21 @@ function WorkspaceShell({
   emptyTitle,
   showCreateError,
   onDeleted,
-  ...layoutProps
+  ...p
 }: WorkspaceBodyProps) {
   return (
-    <WorkspaceLayout {...layoutProps}>
+    <WorkspaceLayout {...p}>
       <StateView
         state={view}
         views={workspaceBodyViews}
-        props={{
-          view,
-          ...layoutProps,
-          selected,
-          source,
-          emptyTitle,
-          showCreateError,
-          onDeleted,
-        }}
+        props={{ view, ...p, selected, source, emptyTitle, showCreateError, onDeleted }}
       />
     </WorkspaceLayout>
   );
 }
 
-const workspaceViews: ViewMap<WorkspaceViewState, WorkspaceViewProps> = {
+export const workspaceViews: ViewMap<WorkspaceViewState, WorkspaceViewProps> = {
   loading: WorkspaceSkeleton,
   empty: WorkspaceShell,
   ready: WorkspaceShell,
 };
-
-export { workspaceViews };

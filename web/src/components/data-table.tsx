@@ -78,8 +78,8 @@ export function DataTable<Row>(props: DataTableProps<Row>): JSX.Element {
   return (
     <div className="overflow-x-auto rounded-md border">
       <Table>
-        <TableHeader>
-          <TableRow>
+        <TableHeader className="bg-muted/50">
+          <TableRow className="hover:bg-muted/50">
             {columns.map((column) => (
               <TableHead key={column.id} className={cellVariants({ align: column.align })}>
                 {column.header}
@@ -94,8 +94,8 @@ export function DataTable<Row>(props: DataTableProps<Row>): JSX.Element {
           emptyMessage={emptyMessage}
         />
         {footer !== undefined && (
-          <TableFooter>
-            <TableRow>
+          <TableFooter className="bg-muted/30">
+            <TableRow className="hover:bg-muted/30">
               {columns.map((column) => (
                 <TableCell key={column.id} className={cellVariants({ align: column.align })}>
                   {footer[column.id]}

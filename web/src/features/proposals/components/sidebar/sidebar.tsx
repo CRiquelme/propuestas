@@ -1,5 +1,6 @@
 "use client";
 
+import { FileTextIcon, PlusIcon } from "lucide-react";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,20 +41,23 @@ export function ProposalSidebar({
   });
 
   return (
-    <Sidebar collapsible="icon" className="bg-muted/30">
-      <SidebarHeader>
-        <SidebarTrigger aria-label={toggleLabel} />
-        <div className="px-2 group-data-[collapsible=icon]:hidden">
-          <Text variant="strong">{commonCopy.appName}</Text>
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="gap-3 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0 group-data-[collapsible=icon]:hidden">
+            <Text variant="strong">{commonCopy.appName}</Text>
+          </div>
+          <SidebarTrigger aria-label={toggleLabel} />
+        </div>
+        <div className="group-data-[collapsible=icon]:hidden">
+          <Button disabled={isCreating} onClick={handleCreate}>
+            <PlusIcon aria-hidden="true" className="size-4" />
+            {createLabel}
+          </Button>
         </div>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <div className="mb-3 group-data-[collapsible=icon]:hidden">
-            <Button disabled={isCreating} onClick={handleCreate}>
-              {createLabel}
-            </Button>
-          </div>
+        <SidebarGroup className="px-3 py-2">
           <nav aria-label={sidebarCopy.listLabel}>
             <SidebarMenu>
               {proposals.map(({ id, title }) => (
@@ -61,19 +65,23 @@ export function ProposalSidebar({
                   <SidebarMenuButton
                     isActive={id === currentProposalId}
                     tooltip={proposalTitle(title)}
+                    className="gap-2"
                     onClick={() => {
                       handleSelect(id);
                     }}
                   >
-                    <Text as="span">{proposalTitle(title)}</Text>
+                    <FileTextIcon aria-hidden="true" className="size-4 shrink-0" />
+                    <Text as="span" variant="body">
+                      {proposalTitle(title)}
+                    </Text>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </nav>
           {proposals.length === 0 && (
-            <div className="px-2 py-3 group-data-[collapsible=icon]:hidden">
-              <Text variant="muted">{sidebarCopy.empty}</Text>
+            <div className="px-2 py-3 text-sm text-sidebar-muted-foreground group-data-[collapsible=icon]:hidden">
+              <Text as="span">{sidebarCopy.empty}</Text>
             </div>
           )}
         </SidebarGroup>

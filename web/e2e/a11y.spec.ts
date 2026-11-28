@@ -7,8 +7,7 @@ test.setTimeout(90_000);
 
 const proposalsUrl = `${origin("E2E_ORIGIN")}/proposals`;
 const axeTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-// color-contrast: lo valida theme-contrast (016b) y el e2e del botón destructivo; se activa tras el tema
-const deferredRules = ["color-contrast"];
+const deferredRules: string[] = [];
 let accountNumber = 0;
 
 async function createAccount(page: Page): Promise<void> {

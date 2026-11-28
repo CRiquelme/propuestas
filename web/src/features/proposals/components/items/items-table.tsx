@@ -30,7 +30,7 @@ export function ProposalItemsTable({
   const columns = buildItemColumns({ rates, onItemChange, onRateChange, onRemove });
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Text as="h2" variant="section">
           {itemsCopy.heading}
         </Text>
