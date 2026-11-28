@@ -72,6 +72,20 @@ ConfirmDialog({ trigger, title, description, confirmLabel, cancelLabel = "Cancel
 
 El borrado de propuestas ya usa este compuesto en vez de `AlertDialog` a mano.
 
+### StateView (`components/state-view.tsx`)
+
+Compuesto genérico que elige una vista desde un estado, sin `if` ni ternarios en el componente. Contrato:
+
+```ts
+StateView<State, Props>({ state, views: Record<State, ComponentType<Props>>, props: Props }): JSX.Element
+```
+
+`ViewMap<State, Props>` es un `Record<State, ComponentType<Props>>`: para sumar un estado (p. ej. `error`) basta con agregarlo a la unión y al mapa; el `Record` obliga a darle componente. La función pura que resuelve el estado (p. ej. `resolveWorkspaceView`) vive en `lib/` con test; los componentes solo pasan `state`, `views` y `props`.
+
+### Skeleton (`components/ui/skeleton.tsx`)
+
+Generado con shadcn; no se edita. `data-slot="skeleton"`, `animate-pulse` y `bg-muted` viven ahí. Toda carga se pinta con `Skeleton` a través de un componente `*Skeleton` (p. ej. `WorkspaceSkeleton`, `SessionSkeleton`); el `fallback` de `Suspense` es uno de esos componentes, nunca texto «Cargando…». Los textos de acción en curso («Creando…», «Enviando…») sí quedan en el copy.
+
 ### NativeSelect (`components/ui/native-select.tsx`)
 
 Generado con `corepack pnpm dlx shadcn@4.23.0 add native-select` desde `web/`; no se edita a mano. Reemplaza al `<select>`/`<option>` crudo: usa `NativeSelect` con `NativeSelectOption` y asocia la etiqueta con `FormField` y su `id` (`proposal-document-type`, `proposal-amount-basis`, `proposal-tax-year`) para que los e2e sigan usando `getByLabel(...).selectOption(...)`. Su ancho y alto pueden diferir un poco del `<select>` anterior; eso no es un cambio funcional.
@@ -120,6 +134,17 @@ Las seis normas de Carlos, con su candado. Los selectores y la configuración vi
 | 4 | Sin lógica en `className` (ternarios, `+`, template literals, `&&`, condiciones dentro de `cn()`): usa `cva` o un mapa estado→clase | Selectores `JSXAttribute[name.name='className'] > JSXExpressionContainer > :matches(ConditionalExpression, BinaryExpression, TemplateLiteral, LogicalExpression)` y `... CallExpression[callee.name='cn'] > :matches(ConditionalExpression, LogicalExpression)` |
 | 5 | Los componentes de `features/*/components/` solo pintan: complejidad máxima 5 por función; cálculos y decisiones en un hook o en `lib/` con test | `complexity: ["error", 5]` en `src/features/*/components/**/*.tsx` |
 | 6 | Tipografía solo con `<Text variant as>`: sin `className` en `p`, `h1`-`h6`, `span`, `dt` ni `dd`. Los errores son `<Text variant="error">` | Selector `JSXOpeningElement[name.name=/^(p\\|h[1-6]\\|span\\|dt\\|dd)$/] > JSXAttribute[name.name='className']` |
+| 7 | Tipos y helpers: en componentes solo el componente y su `Props` local no exportada; dominio/exportados en `types.ts`, auxiliares en `lib/` con test o hook, constantes y mapas en `lib/` o copy | `typesHelpersSyntax` + `web/eslint/feature-rules.test.mjs` |
+| 8 | Textos visibles desde copy: `src/lib/copy.ts` (`commonCopy`) y `features/<f>/lib/copy/<área>.ts` (auth: `features/auth/lib/auth-copy.ts`); repetido entre archivos → common | `copySyntax` + `web/src/lib/copy.test.ts` |
+| 9 | Solo pinta: sin `if`, ternarios, `||`, `??`, funciones dentro ni handlers con lógica; estado de vista en `lib/` y mapa `Record<Estado, Componente>` con `StateView` | `viewStateSyntax` + `web/eslint/feature-rules.test.mjs` |
+| 10 | Carga con Skeleton: `fallback` de `Suspense` es `*Skeleton`; nada de «Cargando…» ni `animate-pulse` a mano | `skeletonSyntax` + `web/eslint/feature-rules.test.mjs` |
+| 11 | Estructura por áreas y alias: `components/<área>/archivo.tsx`, `@/features/…` entre carpetas, `./` dentro, nunca `../` en producción, sin barriles `index.ts` | `structure.test.ts` extendido + `noParentImportsPattern` + `web/eslint/feature-rules.test.mjs` |
+
+Las normas 7-11 se comprueban con `web/eslint/feature-rules.test.mjs` (11 tests), `web/src/lib/copy.test.ts` (8 tests) y `web/src/structure.test.ts` (10 tests); corren dentro de `pnpm test` y `pnpm check`. `designSyntax` incorpora `skeletonSyntax` y se repite en los bloques de `features/*/components` y `src/app` porque un bloque posterior reemplaza `no-restricted-syntax`; `noParentImportsPattern` se restaura en tests y e2e. `pnpm lint` usa `--max-warnings=0`: sin excepciones ni umbrales relajados.
+
+La norma 3 es más estricta en `features/*/components`: allí no vale ningún ternario, ni siquiera de texto (norma 9). El estado se calcula fuera y el componente solo pinta.
+
+El árbol de una feature es `features/<feature>/components/<área>/archivo.tsx`; en proposals las áreas son `workspace/`, `sidebar/`, `editor/`, `items/`, `totals/` y `trial/`. Si una `components/` tiene subcarpetas, no quedan `.tsx` sueltos en la raíz; sin subcarpetas, máximo 3 sueltos; cada área, máximo 8 archivos que no sean tests; prohibidos `index.ts`/`index.tsx`. Quedan fuera de la norma 7 las excepciones fijas `build*Columns` y los mapas `*Views`. Los compuestos compartidos en `src/components/*.tsx` pueden exportar sus tipos y variantes porque son la API del design system.
 
 ## Cómo testear un compuesto
 
