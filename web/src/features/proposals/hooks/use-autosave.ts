@@ -8,6 +8,7 @@ import {
   INVALID_HOURLY_RATE_MESSAGE,
   isValidHourlyRate,
 } from "@/features/proposals/lib/hourly-rate";
+import { editorCopy } from "@/features/proposals/lib/copy/editor";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
 import { SerializedSaveQueue } from "@/features/proposals/lib/save-queue";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
@@ -32,7 +33,7 @@ export type SaveController = {
 function messageForSaveError(error: unknown): string {
   return error instanceof Error && error.message === TITLE_TOO_LONG_MESSAGE
     ? TITLE_TOO_LONG_MESSAGE
-    : "No se guardaron los cambios. El texto editado sigue aquí; puedes reintentar.";
+    : editorCopy.errors.saveFailed;
 }
 
 export function createSaveController(

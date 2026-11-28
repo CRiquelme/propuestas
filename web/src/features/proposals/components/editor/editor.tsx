@@ -8,6 +8,8 @@ import { ProposalHeader } from "@/features/proposals/components/editor/proposal-
 import { ProposalItemsTable } from "@/features/proposals/components/items/items-table";
 import { SaveStatus } from "@/features/proposals/components/editor/save-status";
 import { ProposalTotalsPanel } from "@/features/proposals/components/totals/totals-panel";
+import { editorCopy } from "@/features/proposals/lib/copy/editor";
+import { proposalTitle } from "@/features/proposals/lib/proposal-title";
 import {
   useProposalEditor,
   type ProposalEditorProps,
@@ -34,9 +36,9 @@ export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalE
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <Text variant="eyebrow">Propuesta</Text>
+        <Text variant="eyebrow">{editorCopy.eyebrow}</Text>
         <Text as="h2" variant="title">
-          {proposal.title || "Nueva propuesta"}
+          {proposalTitle(proposal.title)}
         </Text>
       </header>
       <Card>
@@ -61,12 +63,12 @@ export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalE
             <ConfirmDialog
               trigger={
                 <Button type="button" variant="destructive">
-                  Eliminar propuesta
+                  {editorCopy.delete.button}
                 </Button>
               }
-              title="¿Eliminar esta propuesta?"
-              description="Se eliminarán también sus ítems. Esta acción no se puede deshacer."
-              confirmLabel="Eliminar"
+              title={editorCopy.delete.title}
+              description={editorCopy.delete.description}
+              confirmLabel={editorCopy.delete.confirm}
               variant="destructive"
               onConfirm={deleteProposal}
             />

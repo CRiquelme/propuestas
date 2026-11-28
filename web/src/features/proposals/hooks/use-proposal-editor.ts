@@ -13,6 +13,7 @@ import {
   removeProposalFromList,
   upsertProposalInList,
 } from "@/features/proposals/lib/proposal-cache";
+import { editorCopy } from "@/features/proposals/lib/copy/editor";
 import type { Proposal, ProposalItem } from "@/features/proposals/types";
 
 export type ProposalEditorProps = {
@@ -48,7 +49,7 @@ export function useProposalEditor({ initialProposal, source, onDeleted }: Propos
       onDeleted();
     },
     onError: () => {
-      editor.fail("No se pudo eliminar la propuesta. Inténtalo nuevamente.");
+      editor.fail(editorCopy.errors.deleteFailed);
     },
   });
   const addItemMutation = useMutation({
@@ -69,7 +70,7 @@ export function useProposalEditor({ initialProposal, source, onDeleted }: Propos
       );
       updateProposalCache(editor.getCurrentProposal());
     } catch {
-      editor.fail("No se pudo añadir el ítem. Inténtalo nuevamente.");
+      editor.fail(editorCopy.errors.addItemFailed);
     }
   }
 
@@ -90,7 +91,7 @@ export function useProposalEditor({ initialProposal, source, onDeleted }: Propos
       );
       updateProposalCache(editor.getCurrentProposal());
     } catch {
-      editor.fail("No se pudo quitar el ítem. El contenido sigue disponible para reintentar.");
+      editor.fail(editorCopy.errors.removeItemFailed);
     }
   }
 
