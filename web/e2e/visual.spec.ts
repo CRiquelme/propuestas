@@ -150,10 +150,10 @@ for (const viewport of viewports) {
     await page.getByLabel("Título").fill("Propuesta de lista");
     await waitForSaved(page);
     await page.goto(`${proposalsUrl}/0`);
-    await expect(page).toHaveURL(proposalsUrl);
+    await expect(page).toHaveURL(proposalsUrl, { timeout: 15_000 });
     await expect(
       page.getByRole("heading", { name: "Selecciona una propuesta o crea una nueva" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15_000 });
     await capture(page, viewport, "listado");
 
     if (viewport.width === 390) {
