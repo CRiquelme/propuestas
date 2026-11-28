@@ -36,6 +36,18 @@ export const designSyntax = [
     "JSXOpeningElement[name.name=/^(p|h[1-6]|span|dt|dd)$/] > JSXAttribute[name.name='className']",
     "Tipografía con <Text variant as> de @/components/text, no className en p/h*/span/dt/dd.",
   ),
+  sel(
+    "ExportNamedDeclaration > FunctionDeclaration[id.name=/Defaults$/]",
+    "Nada de funciones *Defaults: pon los defaults en la desestructuración de props.",
+  ),
+  sel(
+    "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator[id.name=/Defaults$/] > ArrowFunctionExpression",
+    "Nada de funciones *Defaults: pon los defaults en la desestructuración de props.",
+  ),
+  sel(
+    "LogicalExpression[operator='??'] > MemberExpression[object.name='defaults']",
+    "Nada de ?? defaults.x: pon el default en la desestructuración.",
+  ),
   ...skeletonSyntax,
 ];
 
