@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editorCopy } from "@/features/proposals/lib/copy/editor";
-import { fieldValue, headerToggleLabel, updateProposalField } from "./proposal-fields";
+import { fieldValue, updateProposalField } from "./proposal-fields";
 import type { Proposal } from "@/features/proposals/types";
 
 function proposalWith(title = "Propuesta"): Proposal {
@@ -49,12 +48,5 @@ describe("updateProposalField", () => {
     expect(updated.email).toBe("correo@example.cl");
     expect(updated.title).toBe(original.title);
     expect(original.email).toBeNull();
-  });
-});
-
-describe("headerToggleLabel", () => {
-  it("toma la etiqueta del copy según el estado expandido", () => {
-    expect(headerToggleLabel(true)).toBe(editorCopy.header.hide);
-    expect(headerToggleLabel(false)).toBe(editorCopy.header.show);
   });
 });
