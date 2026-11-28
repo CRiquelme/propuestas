@@ -12,7 +12,7 @@ Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno 
 6. Nunca escribas secretos en el repo. Van en `api/.env` o `web/.env.local` (ignorados).
 7. Un refactor o tooling sin cambio visual no lleva revisor: basta `pnpm check` con E2E y, si es barata, una comparación de capturas. Un cambio de UI lleva un revisor solo sobre esa pantalla, con tope de 15 minutos. La revisión completa de la app queda para el cierre de cada Paso.
 8. Nunca uses git push --force ni --force-with-lease ni reescribas commits ya publicados sin el OK explícito de Carlos.
-9. Todo coordinador, al cerrar con push validado y local == remoto, limpia worktrees limpios cuyo HEAD sea ancestro de origin/main o de la rama del paso, y borra con `git branch -d` (nunca `-D` ni `--force`) las ramas locales cuyo último commit sea ancestro de origin/main o de la rama del paso, salvo main, la rama actual, las de worktree vivo y las que tengan homónima en origin; si `-d` se niega porque el upstream es otra rama, hace `git branch --unset-upstream <rama>` y repite `-d`; nunca borra ramas remotas.
+9. Todo coordinador, al cerrar con push validado y local == remoto, limpia worktrees limpios cuyo HEAD sea ancestro de origin/main o de la rama del paso, y ejecuta `git worktree prune`; borra con `git branch -d` (nunca `-D` ni `--force`) las ramas locales cuyo último commit sea ancestro de origin/main o de la rama del paso, salvo main, la rama actual, las de worktree vivo y las que tengan homónima en origin y aún no estén integradas en origin/main (ramas de revisión pendientes); si `-d` se niega porque el upstream es otra rama, hace `git branch --unset-upstream <rama>` y repite `-d`; nunca borra ramas remotas.
 
 ## Mapa
 - CONTEXT.md: glosario del dominio
@@ -45,6 +45,7 @@ Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno 
 - Sin lógica de dominio en la UI ni identificadores en español: revisión del PR (no automatizable).
 - Nombres en inglés en el código y textos visibles en español.
 - Sin `useEffect` ni `eslint-disable`.
+- Capturas E2E: esperar a que termine la animación del diálogo con `waitForDialogSettled` (`web/e2e/helpers.ts`) y capturar con `animations: "disabled"`.
 
 ## Reglas y quién las impone
 | Regla | Lo impone |
@@ -82,3 +83,20 @@ Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno 
 | Todo verde antes del PR | `corepack pnpm check` en pre-push; `pnpm check` en CI |
 | Componentes y hooks mantienen una responsabilidad acotada, con lógica pura en `lib/` y sin tocar shadcn a mano | Revisión del PR y skill `revisar` |
 | Orígenes y puertos leídos de `.env`; ningún origen local hardcodeado en código o configuración | `web/src/lib/origins.test.ts` (`corepack pnpm --dir web test`) |
+
+## Skills
+
+| Skill | Cuándo usarla |
+| --- | --- |
+| `agent-browser` | Revisor de navegador local sobre las pantallas que cambian (tope 15 min); nunca en CI ni con credenciales reales. |
+| `web-design-guidelines` | Al revisar una pantalla nueva o cambiada (accesibilidad/UX); no sustituye el design system. |
+| `tdd` | Al agregar lógica de dominio (`lib/`, `api/app/Domain`): escribe primero el test que falla. |
+| `retro` | Al cerrar cada Paso: lo corregido dos veces se convierte en check. |
+| `writing-for-agents` | Al escribir o editar `AGENTS.md`, skills o prompts de tareas. |
+| `vercel-composition-patterns` | Bajo demanda, al refactorizar la API de un componente (props booleanas, componentes compuestos, estado). |
+| `vercel-react-best-practices` | Bajo demanda, al optimizar rendimiento React; este proyecto usa React Query, no SWR, y prohíbe `useEffect`. |
+| `infer-conventions` | Solo si se pide explícitamente: detecta y documenta convenciones reales de Laravel en `api/`. |
+| `laravel-best-practices` | Al escribir o revisar código Laravel en `api/`. |
+| `testing-best-practices` | Al elegir, nombrar o revisar tests Pest en `api/`. |
+
+AGENTS.md y los candados (ESLint, tests) mandan sobre cualquier skill externa.
