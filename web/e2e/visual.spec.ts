@@ -149,10 +149,8 @@ for (const viewport of viewports) {
     await createProposal(page, viewport);
     await page.getByLabel("Título").fill("Propuesta de lista");
     await waitForSaved(page);
-    await page.evaluate(() => {
-      window.localStorage.clear();
-    });
-    await page.reload();
+    await page.goto(`${proposalsUrl}/0`);
+    await expect(page).toHaveURL(proposalsUrl);
     await expect(
       page.getByRole("heading", { name: "Selecciona una propuesta o crea una nueva" }),
     ).toBeVisible();
