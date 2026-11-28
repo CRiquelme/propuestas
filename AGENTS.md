@@ -46,6 +46,8 @@ Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno 
 - Nombres en inglés en el código y textos visibles en español.
 - Sin `useEffect` ni `eslint-disable`.
 - Capturas E2E: esperar a que termine la animación del diálogo con `waitForDialogSettled` (`web/e2e/helpers.ts`) y capturar con `animations: "disabled"`.
+- Evidencia visual: `pnpm --dir web run e2e -g "capturas visuales"` guarda las capturas en `web/test-results/visual/`; `python3 scripts/compare-captures.py antes despues` las compara.
+- Tema: preset shadcn b5utENHtc8 (ver docs/design-system.md → Tema y tokens).
 
 ## Reglas y quién las impone
 | Regla | Lo impone |
@@ -83,6 +85,14 @@ Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno 
 | Todo verde antes del PR | `corepack pnpm check` en pre-push; `pnpm check` en CI |
 | Componentes y hooks mantienen una responsabilidad acotada, con lógica pura en `lib/` y sin tocar shadcn a mano | Revisión del PR y skill `revisar` |
 | Orígenes y puertos leídos de `.env`; ningún origen local hardcodeado en código o configuración | `web/src/lib/origins.test.ts` (`corepack pnpm --dir web test`) |
+| Los pares de tokens del tema deben tener contraste ≥ 4,5:1 (candado `theme-contrast`) | `web/src/lib/theme-contrast.test.ts` |
+| Accesibilidad: `a11y.spec.ts` (axe) falla con cualquier violación wcag2a/aa y 2.1 salvo color-contrast (diferido al tema) | `web/e2e/a11y.spec.ts` dentro de `pnpm e2e` |
+
+Cómo corregir accesibilidad:
+
+- Si axe reporta `image-alt`/`button-name`, agrega `alt` decorativo (`alt=""`) o `aria-label` desde el copy de la feature; no cambies clases ni textos visibles.
+- Para `label`/`form-field-multiple-labels`, une `FormField` con `id`/`htmlFor` del control y evita `aria-label` duplicado.
+- Para `aria-dialog-name` o foco fuera, usa Radix (`ConfirmDialog`/`Sheet`) con título y descripción, y espera `waitForDialogSettled` antes de auditar.
 
 ## Skills
 
