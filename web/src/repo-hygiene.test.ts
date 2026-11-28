@@ -33,10 +33,14 @@ const lock = JSON.parse(readFileSync(join(root, "skills-lock.json"), "utf8")) as
 };
 const skillsDeTerceros = new Set(Object.keys(lock.skills));
 
-function exento(path: string): boolean {
-  if (lockfiles.has(path) || path === "web/src/repo-hygiene.test.ts") return true;
+function esSkillDeTerceros(path: string): boolean {
   const skill = /^\.agents\/skills\/([^/]+)\//.exec(path)?.[1];
   return skill !== undefined && skillsDeTerceros.has(skill);
+}
+
+function exento(path: string): boolean {
+  if (lockfiles.has(path) || path === "web/src/repo-hygiene.test.ts") return true;
+  return esSkillDeTerceros(path);
 }
 
 function findInternalTerms(entradas: Entrada[]): string[] {
@@ -66,16 +70,18 @@ function findForbiddenPaths(paths: string[]): string[] {
 }
 
 function findBrokenLinks(entradas: Entrada[], existe: (path: string) => boolean): string[] {
-  return entradas.flatMap(({ path, text }) =>
-    [...text.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)].flatMap((match) => {
-      const enlace = (match[1] ?? "").replace(/^<|>$/g, "");
-      if (/^(https?:|mailto:|#)/.test(enlace)) return [];
-      const relativo = enlace.split(/[#?]/)[0] ?? "";
-      if (relativo === "") return [];
-      const destino = posix.normalize(posix.join(posix.dirname(path), relativo));
-      return existe(destino) ? [] : [`${path}: ${enlace}`];
-    }),
-  );
+  return entradas
+    .filter(({ path }) => !esSkillDeTerceros(path))
+    .flatMap(({ path, text }) =>
+      [...text.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)].flatMap((match) => {
+        const enlace = (match[1] ?? "").replace(/^<|>$/g, "");
+        if (/^(https?:|mailto:|#)/.test(enlace)) return [];
+        const relativo = enlace.split(/[#?]/)[0] ?? "";
+        if (relativo === "") return [];
+        const destino = posix.normalize(posix.join(posix.dirname(path), relativo));
+        return existe(destino) ? [] : [`${path}: ${enlace}`];
+      }),
+    );
 }
 
 const documentados = new Set(["AGENTS.md", "docs/design-system.md"]);
@@ -181,6 +187,21 @@ describe("enlaces relativos de markdown", () => {
         (path) => path === "docs/prd/otro.md",
       ),
     ).toEqual(["docs/prd/x.md: no.md"]);
+  });
+
+  it("exime los enlaces internos de skills de terceros listadas en skills-lock.json", () => {
+    expect(
+      findBrokenLinks(
+        [
+          {
+            path: ".agents/skills/vercel-react-best-practices/AGENTS.md",
+            text: "[roto](no.md)",
+          },
+          { path: ".agents/skills/local/SKILL.md", text: "[roto](no.md)" },
+        ],
+        () => false,
+      ),
+    ).toEqual([".agents/skills/local/SKILL.md: no.md"]);
   });
 
   it("no encuentra enlaces rotos en los .md versionados", () => {
