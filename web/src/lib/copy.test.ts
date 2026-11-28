@@ -89,6 +89,15 @@ describe("findCopyIssues", () => {
     expect(issues.some((issue) => issue.includes("ya está en"))).toBe(true);
   });
 
+  it("deja pasar un texto compartido desde commonCopy", () => {
+    expect(
+      findCopyIssues({
+        "./copy.ts": { commonCopy: { createAccount: "Crear cuenta" } },
+        "../features/auth/lib/auth-copy.ts": { title: "Crear cuenta" },
+      }),
+    ).toHaveLength(0);
+  });
+
   it("deja pasar un texto repetido dentro de un mismo archivo", () => {
     expect(
       findCopyIssues({
