@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { origin } from "../src/lib/origins";
+import { waitForDialogSettled } from "./helpers";
 
 test.setTimeout(60_000);
 
@@ -146,9 +147,11 @@ test("la franja queda arriba sin tapar la barra móvil", async ({ page }) => {
       await expect(page.getByRole("button", { name: "Abrir propuestas" })).toBeVisible();
       await page.getByRole("button", { name: "Abrir propuestas" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
+      await waitForDialogSettled(page);
     }
     await page.screenshot({
       path: `test-results/trial-${String(viewport.width)}.png`,
+      animations: "disabled",
       fullPage: true,
     });
   }
