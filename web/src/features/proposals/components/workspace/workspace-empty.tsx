@@ -2,6 +2,7 @@
 
 import { Text } from "@/components/text";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { workspaceCopy } from "@/features/proposals/lib/copy/workspace";
 
 type Props = { title: string; showCreateError: boolean };
 
@@ -14,13 +15,11 @@ export function WorkspaceEmpty({ title, showCreateError }: Props) {
             {title}
           </Text>
         </CardTitle>
-        <CardDescription>
-          Agrega un trabajo y estima las horas para calcular su costo.
-        </CardDescription>
+        <CardDescription>{workspaceCopy.emptyDescription}</CardDescription>
       </CardHeader>
       {showCreateError && (
         <CardContent>
-          <Text variant="error">No se pudo crear la propuesta. Inténtalo nuevamente.</Text>
+          <Text variant="error">{workspaceCopy.createError}</Text>
         </CardContent>
       )}
     </Card>
