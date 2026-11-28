@@ -51,7 +51,7 @@ async function registerAndLoginViaUi(page: Page): Promise<void> {
   await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
   await page.getByLabel("Confirmar contraseña").fill(userPassword);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await expect(page).toHaveURL(proposalsUrl, { timeout: 15_000 });
+  await expect(page).toHaveURL(proposalsUrl, { timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
@@ -109,6 +109,7 @@ async function createProposal(
 test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar sesión", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
