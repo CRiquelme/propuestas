@@ -11,9 +11,12 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarTrigger,
-  useSidebar,
 } from "@/components/ui/sidebar";
+import { useProposalSidebar } from "@/features/proposals/hooks/use-proposal-sidebar";
+import { sidebarCopy } from "@/features/proposals/lib/copy/sidebar";
+import { proposalTitle } from "@/features/proposals/lib/proposal-title";
 import type { Proposal } from "@/features/proposals/types";
+import { commonCopy } from "@/lib/copy";
 
 type ProposalSidebarProps = {
   proposals: Proposal[];
@@ -30,51 +33,39 @@ export function ProposalSidebar({
   onCreate,
   isCreating = false,
 }: ProposalSidebarProps) {
-  const { state, isMobile, setOpenMobile } = useSidebar();
-
-  function closeOnMobile(): void {
-    if (isMobile) setOpenMobile(false);
-  }
-
-  function handleCreate(): void {
-    onCreate();
-    closeOnMobile();
-  }
-
-  function handleSelect(proposalId: number): void {
-    onSelect(proposalId);
-    closeOnMobile();
-  }
+  const { toggleLabel, createLabel, handleCreate, handleSelect } = useProposalSidebar({
+    onSelect,
+    onCreate,
+    isCreating,
+  });
 
   return (
     <Sidebar collapsible="icon" className="bg-muted/30">
       <SidebarHeader>
-        <SidebarTrigger
-          aria-label={state === "expanded" ? "Plegar barra lateral" : "Desplegar barra lateral"}
-        />
+        <SidebarTrigger aria-label={toggleLabel} />
         <div className="px-2 group-data-[collapsible=icon]:hidden">
-          <Text variant="strong">Propuestas</Text>
+          <Text variant="strong">{commonCopy.appName}</Text>
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <div className="mb-3 group-data-[collapsible=icon]:hidden">
             <Button disabled={isCreating} onClick={handleCreate}>
-              {isCreating ? "Creando…" : "Nueva propuesta"}
+              {createLabel}
             </Button>
           </div>
-          <nav aria-label="Lista de propuestas">
+          <nav aria-label={sidebarCopy.listLabel}>
             <SidebarMenu>
               {proposals.map(({ id, title }) => (
                 <SidebarMenuItem key={id}>
                   <SidebarMenuButton
                     isActive={id === currentProposalId}
-                    tooltip={title || "Nueva propuesta"}
+                    tooltip={proposalTitle(title)}
                     onClick={() => {
                       handleSelect(id);
                     }}
                   >
-                    <Text as="span">{title || "Nueva propuesta"}</Text>
+                    <Text as="span">{proposalTitle(title)}</Text>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -82,7 +73,7 @@ export function ProposalSidebar({
           </nav>
           {proposals.length === 0 && (
             <div className="px-2 py-3 group-data-[collapsible=icon]:hidden">
-              <Text variant="muted">Todavía no hay propuestas.</Text>
+              <Text variant="muted">{sidebarCopy.empty}</Text>
             </div>
           )}
         </SidebarGroup>
@@ -92,5 +83,5 @@ export function ProposalSidebar({
 }
 
 export function ProposalSidebarMobileTrigger() {
-  return <SidebarTrigger aria-label="Abrir propuestas" className="md:hidden" />;
+  return <SidebarTrigger aria-label={sidebarCopy.openMobile} className="md:hidden" />;
 }

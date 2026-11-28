@@ -4,7 +4,14 @@ import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { editorCopy } from "@/features/proposals/lib/copy/editor";
+import {
+  fieldValue,
+  headerToggleLabel,
+  updateProposalField,
+} from "@/features/proposals/lib/proposal-fields";
 import type { Proposal } from "@/features/proposals/types";
+import { commonCopy } from "@/lib/copy";
 
 type Props = {
   proposal: Proposal;
@@ -13,66 +20,54 @@ type Props = {
   onChange: (proposal: Proposal) => void;
 };
 
-type EditableField = "title" | "applicant" | "email" | "description";
-
-function fieldValue(value: string | null): string {
-  return value ?? "";
-}
-
 export function ProposalHeader({ proposal, expanded, onToggle, onChange }: Props) {
   const { title, applicant, email, description } = proposal;
-
-  function updateField(campo: EditableField) {
-    return (value: string) => {
-      const nextValue = campo === "title" ? value : value || null;
-      onChange({ ...proposal, [campo]: nextValue });
-    };
-  }
+  const toggleLabel = headerToggleLabel(expanded);
 
   return (
     <>
-      <FormField id="proposal-title" label="Título">
+      <FormField id="proposal-title" label={editorCopy.header.title}>
         <Input
           id="proposal-title"
           maxLength={255}
           value={title}
           onChange={(event) => {
-            updateField("title")(event.currentTarget.value);
+            onChange(updateProposalField(proposal, "title", event.currentTarget.value));
           }}
         />
       </FormField>
       <section className="flex flex-col gap-3 border-b pb-4">
         <Button type="button" variant="outline" aria-expanded={expanded} onClick={onToggle}>
-          {expanded ? "Ocultar datos de la propuesta" : "Mostrar datos de la propuesta"}
+          {toggleLabel}
         </Button>
         {expanded && (
           <div className="grid gap-4">
-            <FormField id="applicant" label="Solicitante">
+            <FormField id="applicant" label={editorCopy.header.applicant}>
               <Input
                 id="applicant"
                 value={fieldValue(applicant)}
                 onChange={(event) => {
-                  updateField("applicant")(event.currentTarget.value);
+                  onChange(updateProposalField(proposal, "applicant", event.currentTarget.value));
                 }}
               />
             </FormField>
-            <FormField id="email" label="Correo">
+            <FormField id="email" label={commonCopy.email}>
               <Input
                 id="email"
                 type="email"
                 value={fieldValue(email)}
                 onChange={(event) => {
-                  updateField("email")(event.currentTarget.value);
+                  onChange(updateProposalField(proposal, "email", event.currentTarget.value));
                 }}
               />
             </FormField>
-            <FormField id="description" label="Descripción">
+            <FormField id="description" label={editorCopy.header.description}>
               <Textarea
                 id="description"
-                aria-label="Descripción"
+                aria-label={editorCopy.header.description}
                 value={fieldValue(description)}
                 onChange={(event) => {
-                  updateField("description")(event.currentTarget.value);
+                  onChange(updateProposalField(proposal, "description", event.currentTarget.value));
                 }}
               />
             </FormField>

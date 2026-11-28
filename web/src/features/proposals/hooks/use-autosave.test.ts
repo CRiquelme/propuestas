@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSaveController } from "./use-autosave";
+import { editorCopy } from "@/features/proposals/lib/copy/editor";
 import { INVALID_HOURLY_RATE_MESSAGE } from "@/features/proposals/lib/hourly-rate";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
 import type { Proposal } from "@/features/proposals/types";
@@ -129,9 +130,7 @@ describe("useProposalAutosave con el store", () => {
     await flush();
 
     expect(useEditorStore.getState().saveState).toBe("error");
-    expect(useEditorStore.getState().errorMessage).toBe(
-      "No se guardaron los cambios. El texto editado sigue aquí; puedes reintentar.",
-    );
+    expect(useEditorStore.getState().errorMessage).toBe(editorCopy.errors.saveFailed);
 
     controller.retrySave();
     await flush();
