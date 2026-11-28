@@ -10,6 +10,7 @@ import {
 import { createTrialDataSource } from "@/features/proposals/api/trial-data-source";
 import { usePendingOpenRequest } from "@/features/proposals/hooks/use-pending-open-id";
 import { useProposalsQuery } from "@/features/proposals/hooks/use-queries";
+import { workspaceCopy } from "@/features/proposals/lib/copy/workspace";
 import { loadEditorDraft } from "@/features/proposals/lib/editor-draft";
 import {
   lastOpenedKey,
@@ -18,6 +19,7 @@ import {
 } from "@/features/proposals/lib/last-opened";
 import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
 import { resolveSelectedId } from "@/features/proposals/lib/selection";
+import { resolveWorkspaceView } from "@/features/proposals/lib/workspace-view";
 import { useSelectionStore } from "@/features/proposals/stores/selection-store";
 import type { Proposal } from "@/features/proposals/types";
 
@@ -49,6 +51,8 @@ export function useProposalsWorkspace({ apiBaseUrl, trial = false }: Props) {
     selectedId === null
       ? null
       : (proposalsQuery.data.find((proposal) => proposal.id === selectedId) ?? null);
+  const authLoading = !trial && auth.isLoading;
+  const view = resolveWorkspaceView({ authLoading, hasSelection: selected !== null });
 
   function remember(proposalId: number | null): void {
     if (!trial && userId !== undefined)
@@ -103,14 +107,14 @@ export function useProposalsWorkspace({ apiBaseUrl, trial = false }: Props) {
 
   return {
     source,
-    authLoading: !trial && auth.isLoading,
+    view,
     proposals: proposalsQuery.data,
     currentProposalId: selected?.id ?? null,
     selected,
     emptyTitle:
       proposalsQuery.data.length > 0
-        ? "Selecciona una propuesta o crea una nueva"
-        : "Crea una propuesta",
+        ? workspaceCopy.emptyTitleSelect
+        : workspaceCopy.emptyTitleCreate,
     showCreateError: createMutation.isError && selected === null,
     showLogout: !trial,
     showLogoutError: !trial && logoutMutation.isError,

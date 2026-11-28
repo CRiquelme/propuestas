@@ -2,6 +2,8 @@
 
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
+import { workspaceCopy } from "@/features/proposals/lib/copy/workspace";
+import { commonCopy } from "@/lib/copy";
 
 type Props = {
   showLogout: boolean;
@@ -15,18 +17,18 @@ export function WorkspaceHeader({ showLogout, logoutPending, showLogoutError, on
     <header className="flex flex-col gap-2">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <Text variant="eyebrow">Cotizador por horas</Text>
+          <Text variant="eyebrow">{commonCopy.tagline}</Text>
           <Text as="h1" variant="title">
-            Propuestas
+            {commonCopy.appName}
           </Text>
         </div>
         {showLogout && (
           <Button variant="outline" onClick={onLogout} disabled={logoutPending}>
-            Cerrar sesión
+            {workspaceCopy.logout}
           </Button>
         )}
       </div>
-      {showLogoutError && <Text variant="error">No se pudo cerrar la sesión.</Text>}
+      {showLogoutError && <Text variant="error">{workspaceCopy.logoutError}</Text>}
     </header>
   );
 }

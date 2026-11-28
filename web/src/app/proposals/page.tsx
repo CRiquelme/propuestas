@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { WorkspaceSkeleton } from "@/features/proposals/components/workspace/workspace-skeleton";
 import { ProposalsWorkspace } from "@/features/proposals/components/workspace/proposals-workspace";
 
 export default function ProposalsPage() {
   return (
-    <Suspense fallback={<main className="p-8">Cargando propuestas...</main>}>
+    <Suspense fallback={<WorkspaceSkeleton />}>
       <ProposalsContent />
     </Suspense>
   );
