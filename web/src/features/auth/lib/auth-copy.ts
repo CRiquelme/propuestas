@@ -1,3 +1,5 @@
+import { commonCopy } from "@/lib/copy";
+
 export type AuthMode = "login" | "register";
 
 export type AuthCopy = {
@@ -21,8 +23,8 @@ export const authCopy: Record<AuthMode, AuthCopy> = {
     alternativeHref: "/register",
   },
   register: {
-    title: "Crear cuenta",
-    submitLabel: "Crear cuenta",
+    title: commonCopy.createAccount,
+    submitLabel: commonCopy.createAccount,
     pendingLabel: "Enviando…",
     passwordAutoComplete: "new-password",
     alternativePrompt: "¿Ya tienes cuenta?",
