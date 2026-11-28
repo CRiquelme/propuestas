@@ -1,91 +1,84 @@
 "use client";
 
-import { FileTextIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
+import { Sidebar, SidebarHeader, SidebarTrigger } from "@/components/ui/sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+  ProposalSidebarList,
+  ProposalSidebarLogout,
+} from "@/features/proposals/components/sidebar/sidebar-sections";
 import { useProposalSidebar } from "@/features/proposals/hooks/use-proposal-sidebar";
 import { sidebarCopy } from "@/features/proposals/lib/copy/sidebar";
-import { proposalTitle } from "@/features/proposals/lib/proposal-title";
 import type { Proposal } from "@/features/proposals/types";
 import { commonCopy } from "@/lib/copy";
 
-type ProposalSidebarProps = {
+type Props = {
   proposals: Proposal[];
   currentProposalId: number | null;
+  showLogout: boolean;
+  logoutPending: boolean;
   onSelect: (proposalId: number) => void;
   onCreate: () => void;
+  onLogout: () => void;
   isCreating?: boolean;
 };
 
 export function ProposalSidebar({
   proposals,
   currentProposalId,
+  showLogout,
+  logoutPending,
   onSelect,
   onCreate,
+  onLogout,
   isCreating = false,
-}: ProposalSidebarProps) {
+}: Props) {
   const { toggleLabel, createLabel, handleCreate, handleSelect } = useProposalSidebar({
     onSelect,
     onCreate,
-    isCreating,
   });
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="gap-3 p-4">
+      <SidebarHeader className="gap-3 px-3 py-4 md:px-4 md:pt-10 md:pb-4">
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <Text variant="strong">{commonCopy.appName}</Text>
+          <div className="flex min-h-8 min-w-0 items-center pl-2 group-data-[collapsible=icon]:hidden">
+            <Text as="p" variant="strong">
+              {commonCopy.appName}
+            </Text>
           </div>
-          <SidebarTrigger aria-label={toggleLabel} />
-        </div>
-        <div className="group-data-[collapsible=icon]:hidden">
-          <Button disabled={isCreating} onClick={handleCreate}>
-            <PlusIcon aria-hidden="true" className="size-4" />
-            {createLabel}
-          </Button>
+          <div className="flex items-center gap-1">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <SidebarTrigger aria-label={toggleLabel} className="shrink-0" />
+              </TooltipTrigger>
+              <TooltipContent side="right">{toggleLabel}</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={createLabel}
+                  disabled={isCreating}
+                  onClick={handleCreate}
+                >
+                  <PlusIcon aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">{createLabel}</TooltipContent>
+            </Tooltip>
+          </div>
         </div>
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup className="px-3 py-2">
-          <nav aria-label={sidebarCopy.listLabel}>
-            <SidebarMenu>
-              {proposals.map(({ id, title }) => (
-                <SidebarMenuItem key={id}>
-                  <SidebarMenuButton
-                    isActive={id === currentProposalId}
-                    tooltip={proposalTitle(title)}
-                    className="gap-2"
-                    onClick={() => {
-                      handleSelect(id);
-                    }}
-                  >
-                    <FileTextIcon aria-hidden="true" className="size-4 shrink-0" />
-                    <Text as="span" variant="body">
-                      {proposalTitle(title)}
-                    </Text>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </nav>
-          {proposals.length === 0 && (
-            <div className="px-2 py-3 text-sm text-sidebar-muted-foreground group-data-[collapsible=icon]:hidden">
-              <Text as="span">{sidebarCopy.empty}</Text>
-            </div>
-          )}
-        </SidebarGroup>
-      </SidebarContent>
+      <ProposalSidebarList
+        proposals={proposals}
+        currentProposalId={currentProposalId}
+        onSelect={handleSelect}
+      />
+      {showLogout && <ProposalSidebarLogout logoutPending={logoutPending} onLogout={onLogout} />}
     </Sidebar>
   );
 }

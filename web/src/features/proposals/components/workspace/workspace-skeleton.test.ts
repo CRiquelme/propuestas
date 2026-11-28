@@ -6,7 +6,7 @@ import { SessionSkeleton, WorkspaceSkeleton } from "./workspace-skeleton";
 const letter = /[A-Za-zÁÉÍÓÚÜáéíóúüÑñ]/;
 
 function visibleText(html: string): string {
-  return html.replace(/<[^>]*>/g, "");
+  return html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, "").replace(/<[^>]*>/g, "");
 }
 
 describe("skeletons del workspace", () => {
