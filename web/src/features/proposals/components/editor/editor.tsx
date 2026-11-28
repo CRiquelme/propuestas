@@ -4,10 +4,10 @@ import { Text } from "@/components/text";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ProposalHeader } from "@/features/proposals/components/header";
-import { ProposalItemsTable } from "@/features/proposals/components/items-table";
-import { SaveStatus } from "@/features/proposals/components/save-status";
-import { ProposalTotalsPanel } from "@/features/proposals/components/totals-panel";
+import { ProposalHeader } from "@/features/proposals/components/editor/proposal-header";
+import { ProposalItemsTable } from "@/features/proposals/components/items/items-table";
+import { SaveStatus } from "@/features/proposals/components/editor/save-status";
+import { ProposalTotalsPanel } from "@/features/proposals/components/totals/totals-panel";
 import {
   useProposalEditor,
   type ProposalEditorProps,

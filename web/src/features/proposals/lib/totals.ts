@@ -1,4 +1,8 @@
-import type { ProposalAmountBasis, ProposalDocumentType, TaxRate } from "../types";
+import type {
+  ProposalAmountBasis,
+  ProposalDocumentType,
+  TaxRate,
+} from "@/features/proposals/types";
 
 export type ProposalCalculationInput = {
   documentType: ProposalDocumentType;

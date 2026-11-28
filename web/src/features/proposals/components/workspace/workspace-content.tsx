@@ -1,7 +1,7 @@
 "use client";
 
-import { ProposalEditor } from "@/features/proposals/components/editor";
-import { WorkspaceEmpty } from "@/features/proposals/components/workspace-empty";
+import { ProposalEditor } from "@/features/proposals/components/editor/editor";
+import { WorkspaceEmpty } from "@/features/proposals/components/workspace/workspace-empty";
 import type { ProposalEditorProps } from "@/features/proposals/hooks/use-proposal-editor";
 import type { Proposal } from "@/features/proposals/types";
 

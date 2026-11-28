@@ -4,9 +4,9 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import {
   ProposalSidebar,
   ProposalSidebarMobileTrigger,
-} from "@/features/proposals/components/sidebar";
-import { WorkspaceContent } from "@/features/proposals/components/workspace-content";
-import { WorkspaceHeader } from "@/features/proposals/components/workspace-header";
+} from "@/features/proposals/components/sidebar/sidebar";
+import { WorkspaceContent } from "@/features/proposals/components/workspace/workspace-content";
+import { WorkspaceHeader } from "@/features/proposals/components/workspace/workspace-header";
 import { useProposalsWorkspace } from "@/features/proposals/hooks/use-proposals-workspace";
 
 type Props = { apiBaseUrl: string; trial?: boolean };

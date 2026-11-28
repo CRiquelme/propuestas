@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { ProposalsWorkspace } from "@/features/proposals/components/proposals-workspace";
-import { TrialBanner } from "@/features/proposals/components/trial-banner";
+import { ProposalsWorkspace } from "@/features/proposals/components/workspace/proposals-workspace";
+import { TrialBanner } from "@/features/proposals/components/trial/trial-banner";
 
 export default function TrialPage() {
   return (

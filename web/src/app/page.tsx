@@ -1,4 +1,4 @@
-import { HomeRedirect } from "@/features/proposals/components/home-redirect";
+import { HomeRedirect } from "@/features/proposals/components/workspace/home-redirect";
 
 export default function Home() {
   return <HomeRedirect />;

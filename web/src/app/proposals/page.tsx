@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ProposalsWorkspace } from "@/features/proposals/components/proposals-workspace";
+import { ProposalsWorkspace } from "@/features/proposals/components/workspace/proposals-workspace";
 
 export default function ProposalsPage() {
   return (
