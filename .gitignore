@@ -17,3 +17,12 @@ vendor/
 test-results/
 playwright-report/
 docs/tareas/
+
+AGENTS.local.md
+docs/local/
+docs/reviews/
+docs/retro/
+docs/refactor-2-plan.md
+docs/impeccable-1.md
+docs/mejoras-frontend.md
+docs/roadmap.md

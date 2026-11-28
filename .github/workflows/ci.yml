@@ -7,14 +7,14 @@ on:
 permissions:
   contents: read
 
-# Un solo runner (Nitro): nunca dos corridas a la vez, comparten Docker.
+# Un solo runner self-hosted: nunca dos corridas a la vez, comparten Docker.
 concurrency:
-  group: ci-nitro
+  group: ci-self-hosted
   cancel-in-progress: false
 
 jobs:
   check:
-    # Runner self-hosted en Nitro (WSL). No usa minutos de GitHub.
+    # Runner self-hosted en Linux. No usa minutos de GitHub.
     runs-on: [self-hosted, linux, x64, nitro]
     timeout-minutes: 30
     env:
@@ -26,8 +26,8 @@ jobs:
       - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # setup-php necesita sudo/apt en self-hosted; se usa el PHP 8.4 de herd-lite ya instalado en Nitro.
-      - name: PHP 8.4 de Nitro (herd-lite)
+      # setup-php necesita sudo/apt en self-hosted; se usa el PHP 8.4 de herd-lite ya instalado en el runner.
+      - name: PHP 8.4 del runner self-hosted (herd-lite)
         run: |
           echo "$HOME/.config/herd-lite/bin" >> "$GITHUB_PATH"
           echo "PHP_INI_SCAN_DIR=$HOME/.config/herd-lite/bin" >> "$GITHUB_ENV"

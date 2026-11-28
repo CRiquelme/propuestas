@@ -3,6 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import tseslint from "typescript-eslint";
 import { designRules, designSyntax, featureComponentRules, local } from "./eslint/design-rules.mjs";
+import { apiLocal } from "./eslint/api-rules.mjs";
 import {
   copySyntax,
   noParentImportsPattern,
@@ -149,6 +150,12 @@ export default defineConfig([
         },
       ],
     },
+  },
+  {
+    files: ["src/**/*.{ts,tsx,mts}"],
+    ignores: ["src/components/ui/**", "src/features/*/api/**", "src/lib/api-request.ts"],
+    plugins: { apiLocal },
+    rules: { "apiLocal/no-raw-fetch": "error" },
   },
   globalIgnores([
     ".next/**",
