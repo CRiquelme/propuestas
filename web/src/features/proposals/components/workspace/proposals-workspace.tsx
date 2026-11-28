@@ -30,6 +30,7 @@ export function ProposalsWorkspace({ apiBaseUrl, trial = false }: Props) {
       state={view}
       views={workspaceViews}
       props={{
+        view,
         proposals,
         currentProposalId,
         selected,

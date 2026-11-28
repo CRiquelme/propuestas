@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { ViewMap } from "@/components/state-view";
+import { StateView, type ViewMap } from "@/components/state-view";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import {
   ProposalSidebar,
@@ -16,6 +16,7 @@ import type { WorkspaceViewState } from "@/features/proposals/lib/workspace-view
 import type { Proposal } from "@/features/proposals/types";
 
 type WorkspaceViewProps = {
+  view: WorkspaceViewState;
   proposals: Proposal[];
   currentProposalId: number | null;
   selected: Proposal | null;
@@ -32,18 +33,10 @@ type WorkspaceViewProps = {
   onLogout: () => void;
 };
 
-type WorkspaceLayoutProps = {
-  proposals: Proposal[];
-  currentProposalId: number | null;
-  isCreating: boolean;
-  showLogout: boolean;
-  logoutPending: boolean;
-  showLogoutError: boolean;
-  onSelect: (proposalId: number) => void;
-  onCreate: () => void;
-  onLogout: () => void;
-  children: ReactNode;
-};
+type WorkspaceLayoutProps = Omit<
+  WorkspaceViewProps,
+  "view" | "selected" | "source" | "emptyTitle" | "showCreateError" | "onDeleted"
+> & { children: ReactNode };
 
 function WorkspaceLayout({
   proposals,
@@ -82,26 +75,52 @@ function WorkspaceLayout({
   );
 }
 
-function WorkspaceEmptyView({ emptyTitle, showCreateError, ...layout }: WorkspaceViewProps) {
-  return (
-    <WorkspaceLayout {...layout}>
-      <WorkspaceEmpty title={emptyTitle} showCreateError={showCreateError} />
-    </WorkspaceLayout>
-  );
+function WorkspaceEmptyBody({ emptyTitle, showCreateError }: WorkspaceViewProps) {
+  return <WorkspaceEmpty title={emptyTitle} showCreateError={showCreateError} />;
 }
 
-function WorkspaceReady({ selected, source, onDeleted, ...layout }: WorkspaceViewProps) {
+function WorkspaceReadyBody({ selected, source, onDeleted }: WorkspaceViewProps) {
+  return <WorkspaceContent selected={selected as Proposal} source={source} onDeleted={onDeleted} />;
+}
+
+const workspaceBodyViews: ViewMap<WorkspaceViewState, WorkspaceViewProps> = {
+  loading: WorkspaceEmptyBody,
+  empty: WorkspaceEmptyBody,
+  ready: WorkspaceReadyBody,
+};
+
+function WorkspaceShell({
+  view,
+  selected,
+  source,
+  emptyTitle,
+  showCreateError,
+  onDeleted,
+  ...layoutProps
+}: WorkspaceViewProps) {
   return (
-    <WorkspaceLayout {...layout}>
-      <WorkspaceContent selected={selected as Proposal} source={source} onDeleted={onDeleted} />
+    <WorkspaceLayout {...layoutProps}>
+      <StateView
+        state={view}
+        views={workspaceBodyViews}
+        props={{
+          view,
+          ...layoutProps,
+          selected,
+          source,
+          emptyTitle,
+          showCreateError,
+          onDeleted,
+        }}
+      />
     </WorkspaceLayout>
   );
 }
 
 const workspaceViews: ViewMap<WorkspaceViewState, WorkspaceViewProps> = {
   loading: WorkspaceSkeleton,
-  empty: WorkspaceEmptyView,
-  ready: WorkspaceReady,
+  empty: WorkspaceShell,
+  ready: WorkspaceShell,
 };
 
 export { workspaceViews };
