@@ -189,7 +189,10 @@ for (const viewport of viewports) {
       await waitForDialogSettled(page);
       await capture(page, viewport, "sidebar-abierta");
       await capture(page, viewport, "sidebar-abierta", "oscuro");
-      await page.keyboard.press("Escape");
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Mostrar u ocultar barra lateral" })
+        .click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
     }
 
@@ -245,7 +248,7 @@ for (const viewport of viewports) {
       heldRoutes.push(route);
     });
     await page.goto("/proposals", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("status")).toHaveAttribute("aria-busy", "true");
+    await expect(page.getByRole("status").first()).toHaveAttribute("aria-busy", "true");
     await capture(page, viewport, "cargando");
     await Promise.all(heldRoutes.map(async (route) => route.continue()));
     await page.unroute("**/api/me");
