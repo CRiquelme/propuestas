@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createSaveController } from "./use-autosave";
+import { createSaveController } from "./save-controller";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
 import { INVALID_HOURLY_RATE_MESSAGE } from "@/features/proposals/lib/hourly-rate";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
@@ -49,7 +49,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("useProposalAutosave con el store", () => {
+describe("createSaveController", () => {
   it("dos ediciones seguidas generan un solo guardado con la última", async () => {
     const save = vi.fn((proposal: Proposal) => Promise.resolve(proposal));
     const onSaved = vi.fn();
