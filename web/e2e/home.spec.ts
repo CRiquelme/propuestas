@@ -88,17 +88,42 @@ async function responseTitle(response: PlaywrightResponse): Promise<string> {
   return data.title;
 }
 
+async function expectTitle(page: Page, title: string): Promise<void> {
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+}
+
+async function openTitleEditor(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Editar título" }).click();
+}
+
+async function setTitle(page: Page, title: string): Promise<void> {
+  await openTitleEditor(page);
+  await page.getByLabel("Título").fill(title);
+  await page.getByLabel("Título").press("Tab");
+}
+
+async function openProposalData(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Datos de la propuesta" }).click();
+}
+
+async function closeProposalData(page: Page): Promise<void> {
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cerrar" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
 async function createProposal(
   page: Page,
   title: string,
 ): Promise<{ id: number; response: PlaywrightResponse }> {
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  await expectTitle(page, "Nueva propuesta");
   const titleSave = page.waitForResponse(
     (response) =>
       response.request().method() === "PATCH" && response.url().includes("/api/proposals/"),
   );
-  await page.getByLabel("Título").fill(title);
+  await setTitle(page, title);
   const response = await titleSave;
   expect(response.ok()).toBe(true);
   const id = Number(new URL(response.url()).pathname.split("/").at(-1));
@@ -137,16 +162,16 @@ test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar 
 test("la página única muestra el título y la barra lateral se pliega", async ({ page }) => {
   await page.goto(proposalsUrl);
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
-  const nueva = page.getByRole("button", { name: "Nueva propuesta" });
-  await expect(nueva).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
+  const toggle = page.getByRole("button", { name: "Mostrar u ocultar barra lateral" });
   const barra = page.locator('[data-slot="sidebar"]');
   await expect(barra).toHaveAttribute("data-state", "expanded");
-  await page.getByRole("button", { name: "Plegar barra lateral" }).click();
+  await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
+  await toggle.click();
   await expect(barra).toHaveAttribute("data-state", "collapsed");
-  await expect(nueva).not.toBeInViewport();
-  await page.getByRole("button", { name: "Desplegar barra lateral" }).click();
-  await expect(nueva).toBeVisible();
+  await expect(barra).toHaveAttribute("data-collapsible", "icon");
+  await toggle.click();
+  await expect(barra).toHaveAttribute("data-state", "expanded");
+  await expect(page.getByRole("button", { name: "Nueva propuesta" })).toBeVisible();
 });
 
 test("el doble clic en Nueva propuesta crea una sola propuesta", async ({ page }) => {
@@ -157,7 +182,7 @@ test("el doble clic en Nueva propuesta crea una sola propuesta", async ({ page }
       creates += 1;
   });
   await page.getByRole("button", { name: "Nueva propuesta" }).dblclick();
-  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  await expectTitle(page, "Nueva propuesta");
   await expect.poll(() => creates).toBe(1);
   await expect(
     page
@@ -171,14 +196,14 @@ test("el listado invita a elegir y reabre la última propuesta al volver", async
   await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
   await expect(page).toHaveURL(proposalsUrl);
-  await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible();
+  await expectTitle(page, "Nueva propuesta");
   await expect(
     page
       .getByRole("navigation", { name: "Lista de propuestas" })
       .getByRole("button", { name: "Nueva propuesta" }),
   ).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  await expectTitle(page, "Nueva propuesta");
   await page.evaluate(() => {
     window.localStorage.clear();
   });
@@ -196,7 +221,7 @@ test("el listado ordena por última modificación y abre otra propuesta sin camb
   expect(await responseTitle(first.response)).toBe("Propuesta primera");
   const second = await createProposal(page, "Propuesta segunda");
   expect(await responseTitle(second.response)).toBe("Propuesta segunda");
-  await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
+  await openProposalData(page);
   const applicantSave = page.waitForResponse(
     (response) =>
       response.request().method() === "PATCH" &&
@@ -205,19 +230,20 @@ test("el listado ordena por última modificación y abre otra propuesta sin camb
   await page.getByLabel("Solicitante").fill("Solicitante segunda");
   const applicantSaveResponse = await applicantSave;
   expect(applicantSaveResponse.ok()).toBe(true);
+  await closeProposalData(page);
   const sidebar = page.getByRole("navigation", { name: "Lista de propuestas" });
   const proposalButtons = sidebar.getByRole("button");
   await expect(proposalButtons.nth(0)).toHaveText("Propuesta segunda");
 
   await sidebar.getByRole("button", { name: "Propuesta primera" }).click();
   await expect(page).toHaveURL(proposalsUrl);
-  await expect(page.getByLabel("Título")).toHaveValue("Propuesta primera");
+  await expectTitle(page, "Propuesta primera");
   const firstEditSave = page.waitForResponse(
     (response) =>
       response.request().method() === "PATCH" &&
       response.url().endsWith("/api/proposals/" + String(first.id)),
   );
-  await page.getByLabel("Título").fill("Propuesta primera editada");
+  await setTitle(page, "Propuesta primera editada");
   const firstEditResponse = await firstEditSave;
   expect(firstEditResponse.ok()).toBe(true);
   expect(await responseTitle(firstEditResponse)).toBe("Propuesta primera editada");
@@ -225,15 +251,15 @@ test("el listado ordena por última modificación y abre otra propuesta sin camb
 
   await sidebar.getByRole("button", { name: "Propuesta segunda" }).click();
   await expect(page).toHaveURL(proposalsUrl);
-  await expect(page.getByRole("heading", { name: "Propuesta segunda" })).toBeVisible();
-  await expect(page.getByLabel("Título")).toHaveValue("Propuesta segunda");
-  await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
+  await expectTitle(page, "Propuesta segunda");
+  await openProposalData(page);
   await expect(page.getByLabel("Solicitante")).toHaveValue("Solicitante segunda");
+  await closeProposalData(page);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Propuesta segunda" })).toBeVisible();
-  await expect(page.getByLabel("Título")).toHaveValue("Propuesta segunda");
-  await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
+  await expectTitle(page, "Propuesta segunda");
+  await openProposalData(page);
   await expect(page.getByLabel("Solicitante")).toHaveValue("Solicitante segunda");
+  await closeProposalData(page);
   await expect(page.getByRole("columnheader", { name: "Trabajo" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Horas" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Valor hora" })).toBeVisible();
@@ -251,14 +277,15 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
 }) => {
   await page.goto(proposalsUrl);
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible();
+  await expectTitle(page, "Nueva propuesta");
 
-  await expect(page.getByRole("button", { name: "Mostrar datos de la propuesta" })).toBeVisible();
-  await page.getByLabel("Título").fill("Cotización de identidad");
-  await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
+  await expect(page.getByRole("button", { name: "Datos de la propuesta" })).toBeVisible();
+  await setTitle(page, "Cotización de identidad");
+  await openProposalData(page);
   await page.getByLabel("Solicitante").fill("Ana Pérez");
   await page.getByLabel("Correo").fill("ana@example.cl");
   await page.getByLabel("Descripción", { exact: true }).fill("Diseño de marca");
+  await closeProposalData(page);
 
   await page.getByRole("button", { name: "Añadir ítem" }).click();
   const workInputs = page.getByLabel("Trabajo");
@@ -283,11 +310,12 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
   ).toBeVisible();
   await expect(page.getByText("Guardado")).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Título")).toHaveValue("Cotización de identidad");
-  await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
+  await expectTitle(page, "Cotización de identidad");
+  await openProposalData(page);
   await expect(page.getByLabel("Solicitante")).toHaveValue("Ana Pérez");
   await expect(page.getByLabel("Correo")).toHaveValue("ana@example.cl");
   await expect(page.getByLabel("Descripción", { exact: true })).toHaveValue("Diseño de marca");
+  await closeProposalData(page);
   await expect(page.getByLabel("Trabajo").nth(0)).toHaveValue("Consultoría");
   await expect(page.getByLabel("Trabajo").nth(1)).toHaveValue("Borrador incompleto");
   await expect(
@@ -304,7 +332,7 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
   await page.getByRole("button", { name: "Eliminar propuesta" }).click();
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await page.getByRole("button", { name: "Cancelar" }).click();
-  await expect(page.getByRole("heading", { name: "Cotización de identidad" })).toBeVisible();
+  await expectTitle(page, "Cotización de identidad");
 
   await page.getByRole("button", { name: "Eliminar propuesta" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar" }).click();
@@ -319,7 +347,7 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
 test("muestra error de guardado y conserva el valor escrito", async ({ page }) => {
   await page.goto(proposalsUrl);
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page.getByLabel("Título")).toBeVisible();
+  await expectTitle(page, "Nueva propuesta");
 
   await page.route(/\/api\/proposals\/[0-9]+$/, async (route) => {
     if (route.request().method() === "PATCH") {
@@ -329,6 +357,7 @@ test("muestra error de guardado y conserva el valor escrito", async ({ page }) =
     await route.continue();
   });
 
+  await openTitleEditor(page);
   await page.getByLabel("Título").fill("Valor que debe conservarse");
   await expect(page.locator('div[role="status"]')).toContainText("Error");
   await expect(page.getByLabel("Título")).toHaveValue("Valor que debe conservarse");
@@ -339,6 +368,7 @@ test("limita el título a 255 caracteres y explica el rechazo de un título larg
 }) => {
   await page.goto(proposalsUrl);
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await expectTitle(page, "Nueva propuesta");
   await page.route(/\/api\/proposals\/[0-9]+$/, async (route) => {
     if (route.request().method() === "PATCH") {
       await route.fulfill({
@@ -354,6 +384,7 @@ test("limita el título a 255 caracteres y explica el rechazo de un título larg
     await route.continue();
   });
 
+  await openTitleEditor(page);
   const title = page.getByLabel("Título");
   await title.fill("T".repeat(300));
   await expect(page.locator('p[role="alert"]')).toHaveText("El título admite hasta 255 caracteres");
@@ -364,7 +395,7 @@ test("limita el título a 255 caracteres y explica el rechazo de un título larg
 test("calcula Boleta bruta y Factura neta con tasas 2026", async ({ page }) => {
   await page.goto(proposalsUrl);
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page.getByLabel("Título")).toBeVisible();
+  await expectTitle(page, "Nueva propuesta");
   await page.getByLabel("Trabajo").first().fill("Servicio profesional");
   await page.getByLabel("Horas").first().fill("5");
   await page.getByLabel("Valor hora").first().fill("20000");
@@ -456,7 +487,7 @@ test("la barra lateral móvil se abre, navega y se cierra sin desbordamiento", a
 
   await page.getByRole("button", { name: "Abrir propuestas" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Nueva propuesta" }).click();
   await expect(page).toHaveURL(proposalsUrl);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
@@ -471,7 +502,7 @@ test("la barra lateral móvil se abre, navega y se cierra sin desbordamiento", a
     .getByRole("navigation", { name: "Lista de propuestas" })
     .getByRole("button", { name: "Nueva propuesta" })
     .click();
-  await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible();
+  await expectTitle(page, "Nueva propuesta");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
 });
@@ -484,13 +515,13 @@ test("recuerda la última propuesta del usuario y abre las rutas viejas en el mi
   const second = await createProposal(page, "Propia B");
   const sidebar = page.getByRole("navigation", { name: "Lista de propuestas" });
   await sidebar.getByRole("button", { name: "Propia A" }).click();
-  await expect(page.getByLabel("Título")).toHaveValue("Propia A");
+  await expectTitle(page, "Propia A");
   await page.reload();
-  await expect(page.getByLabel("Título")).toHaveValue("Propia A");
+  await expectTitle(page, "Propia A");
 
   await page.goto(`/proposals/${String(second.id)}`);
   await expect(page).toHaveURL(proposalsUrl);
-  await expect(page.getByLabel("Título")).toHaveValue("Propia B");
+  await expectTitle(page, "Propia B");
   await page.goto(`/proposals/${String(first.id + second.id + 100000)}`);
   await expect(page).toHaveURL(proposalsUrl);
   await expect(
@@ -504,7 +535,7 @@ test("/proposals/0 y /proposals/abc muestran el listado sin reabrir el recuerdo"
 }) => {
   await page.goto(proposalsUrl);
   await createProposal(page, "Ultima abierta");
-  await expect(page.getByLabel("Título")).toHaveValue("Ultima abierta");
+  await expectTitle(page, "Ultima abierta");
 
   for (const invalid of ["0", "abc"]) {
     await page.goto(`/proposals/${invalid}`);
@@ -512,10 +543,11 @@ test("/proposals/0 y /proposals/abc muestran el listado sin reabrir el recuerdo"
     await expect(
       page.getByRole("heading", { name: "Selecciona una propuesta o crea una nueva" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Título")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Ultima abierta" })).toHaveCount(0);
     await expect(page.locator("p[role=alert]")).toHaveCount(0);
   }
 });
+
 test("sin sesión las páginas de propuestas van a iniciar sesión", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto(proposalsUrl);

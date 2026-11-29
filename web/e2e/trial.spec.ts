@@ -22,6 +22,16 @@ function watchRequests(page: Page): RequestLog {
   return log;
 }
 
+async function expectTitle(page: Page, title: string): Promise<void> {
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+}
+
+async function setTitle(page: Page, title: string): Promise<void> {
+  await page.getByRole("button", { name: "Editar título" }).click();
+  await page.getByLabel("Título").fill(title);
+  await page.getByLabel("Título").press("Tab");
+}
+
 async function createAccount(page: Page): Promise<void> {
   await page.goto("/login");
   await page.evaluate(async () => {
@@ -62,7 +72,8 @@ test("el modo prueba se crea y edita sin peticiones y se pierde al recargar", as
   await expect(createAccountLink).toBeVisible();
 
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await page.getByLabel("Título").fill("Prueba sin cuenta");
+  await expectTitle(page, "Nueva propuesta");
+  await setTitle(page, "Prueba sin cuenta");
   await page.getByRole("button", { name: "Añadir ítem" }).click();
   await page.getByLabel("Trabajo").nth(1).fill("Diagnóstico");
   await page.getByLabel("Horas").nth(1).fill("3");
@@ -108,7 +119,7 @@ test("el modo prueba no usa una sesión abierta en el mismo navegador", async ({
   await expect(page).toHaveURL(/\/prueba$/);
   await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  await expectTitle(page, "Nueva propuesta");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
   expect(log.forbidden).toEqual([]);

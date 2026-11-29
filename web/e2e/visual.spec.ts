@@ -60,6 +60,32 @@ async function waitForSaved(page: Page): Promise<void> {
   await expect(page.locator('div[role="status"]')).toContainText("Guardado", { timeout: 15_000 });
 }
 
+async function expectTitle(page: Page, title: string): Promise<void> {
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+}
+
+async function openTitleEditor(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Editar título" }).click();
+}
+
+async function setTitle(page: Page, title: string): Promise<void> {
+  await openTitleEditor(page);
+  await page.getByLabel("Título").fill(title);
+  await page.getByLabel("Título").press("Tab");
+}
+
+async function openProposalData(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Datos de la propuesta" }).click();
+  await waitForDialogSettled(page);
+}
+
+async function closeProposalData(page: Page): Promise<void> {
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cerrar" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
 async function createProposal(page: Page, viewport: Viewport): Promise<void> {
   if (viewport.width === 390) {
     await page.getByRole("button", { name: "Abrir propuestas" }).click();
@@ -70,12 +96,12 @@ async function createProposal(page: Page, viewport: Viewport): Promise<void> {
   } else {
     await page.getByRole("button", { name: "Nueva propuesta" }).click();
   }
-  await expect(page.getByLabel("Título")).toHaveValue("Nueva propuesta");
+  await expectTitle(page, "Nueva propuesta");
 }
 
 async function fillTrial(page: Page, viewport: Viewport): Promise<void> {
   await createProposal(page, viewport);
-  await page.getByLabel("Título").fill("Prueba de capturas");
+  await setTitle(page, "Prueba de capturas");
   for (const [index, item] of trialItems.entries()) {
     if (index > 0) await page.getByRole("button", { name: "Añadir ítem" }).click();
     await page.getByLabel("Trabajo").nth(index).fill(item.work);
@@ -89,11 +115,12 @@ async function fillTrial(page: Page, viewport: Viewport): Promise<void> {
 
 async function fillEditor(page: Page, viewport: Viewport): Promise<void> {
   await createProposal(page, viewport);
-  await page.getByLabel("Título").fill(editorData.title);
-  await page.getByRole("button", { name: "Mostrar datos de la propuesta" }).click();
+  await setTitle(page, editorData.title);
+  await openProposalData(page);
   await page.getByLabel("Solicitante").fill(editorData.applicant);
   await page.getByLabel("Correo").fill(editorData.email);
   await page.getByLabel("Descripción", { exact: true }).fill(editorData.description);
+  await closeProposalData(page);
   for (const [index, item] of editorData.items.entries()) {
     if (index > 0) await page.getByRole("button", { name: "Añadir ítem" }).click();
     await page.getByLabel("Trabajo").nth(index).fill(item.work);
@@ -104,7 +131,7 @@ async function fillEditor(page: Page, viewport: Viewport): Promise<void> {
   await page.getByLabel("Base del monto").selectOption("net");
   await page.getByLabel("Año de tasas").selectOption("2026");
   await expect(page.getByLabel("Trabajo")).toHaveCount(editorData.items.length);
-  await expect(page.getByRole("heading", { name: editorData.title })).toBeVisible();
+  await expectTitle(page, editorData.title);
   await expect(page.getByRole("table").getByText("$235.000", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Totales" })).toBeVisible();
   await waitForSaved(page);
@@ -147,7 +174,7 @@ for (const viewport of viewports) {
       timeout: 15_000,
     });
     await createProposal(page, viewport);
-    await page.getByLabel("Título").fill("Propuesta de lista");
+    await setTitle(page, "Propuesta de lista");
     await waitForSaved(page);
     await page.goto(`${proposalsUrl}/0`);
     await expect(page).toHaveURL(proposalsUrl, { timeout: 15_000 });
@@ -161,6 +188,7 @@ for (const viewport of viewports) {
       await expect(page.getByRole("dialog")).toBeVisible();
       await waitForDialogSettled(page);
       await capture(page, viewport, "sidebar-abierta");
+      await capture(page, viewport, "sidebar-abierta", "oscuro");
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toHaveCount(0);
     }
@@ -174,6 +202,7 @@ for (const viewport of viewports) {
       timeout: 15_000,
     });
     await fillEditor(page, viewport);
+    await openProposalData(page);
     await capture(page, viewport, "editor", "claro", {
       fullPage: true,
       mask: saveStatusMask(page),
@@ -182,6 +211,7 @@ for (const viewport of viewports) {
       fullPage: true,
       mask: saveStatusMask(page),
     });
+    await closeProposalData(page);
 
     await page.getByRole("button", { name: "Eliminar propuesta" }).click();
     await expect(page.getByRole("alertdialog")).toBeVisible();
@@ -203,6 +233,7 @@ for (const viewport of viewports) {
       }
       await route.continue();
     });
+    await openTitleEditor(page);
     await page.getByLabel("Título").fill("Error de guardado");
     await expect(page.locator('div[role="status"]')).toContainText("Error", { timeout: 15_000 });
     await expect(page.getByText(saveErrorMessage)).toBeVisible();

@@ -129,7 +129,9 @@ test("accesibilidad: modo prueba, listado, propuesta con ítems y borrado", asyn
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
   await audit(page, "listado");
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
-  await expect(page.getByLabel("Título")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible({
+    timeout: 15_000,
+  });
   await page.getByLabel("Trabajo").first().fill("Diagnóstico");
   await page.getByLabel("Horas").first().fill("2");
   await page.getByLabel("Valor hora").first().fill("25000");
