@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { commonCopy } from "@/lib/copy";
 
 export type ConfirmDialogProps = {
   trigger: ReactNode;
@@ -23,21 +24,15 @@ export type ConfirmDialogProps = {
   onConfirm: () => void;
 };
 
-export function confirmDialogDefaults() {
-  return { cancelLabel: "Cancelar", variant: "default" } as const;
-}
-
 export function ConfirmDialog({
   trigger,
   title,
   description,
   confirmLabel,
-  cancelLabel,
-  variant,
+  cancelLabel = commonCopy.cancel,
+  variant = "default",
   onConfirm,
 }: ConfirmDialogProps) {
-  const defaults = confirmDialogDefaults();
-
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
@@ -47,8 +42,8 @@ export function ConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{cancelLabel ?? defaults.cancelLabel}</AlertDialogCancel>
-          <AlertDialogAction variant={variant ?? defaults.variant} onClick={onConfirm}>
+          <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogAction variant={variant} onClick={onConfirm}>
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
