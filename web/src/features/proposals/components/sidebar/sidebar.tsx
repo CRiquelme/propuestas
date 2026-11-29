@@ -45,9 +45,7 @@ export function ProposalSidebar({
       <SidebarHeader className="gap-3 px-3 py-4 md:px-4 md:pt-10 md:pb-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-h-8 min-w-0 items-center pl-2 group-data-[collapsible=icon]:hidden">
-            <Text as="p" variant="strong">
-              {commonCopy.appName}
-            </Text>
+            <ProposalSidebarTitle />
           </div>
           <div className="flex items-center gap-1">
             <Tooltip>
@@ -80,6 +78,14 @@ export function ProposalSidebar({
       />
       {showLogout && <ProposalSidebarLogout logoutPending={logoutPending} onLogout={onLogout} />}
     </Sidebar>
+  );
+}
+
+export function ProposalSidebarTitle() {
+  return (
+    <Text as="p" variant="section">
+      {commonCopy.appName}
+    </Text>
   );
 }
 

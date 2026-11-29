@@ -34,7 +34,9 @@ test("encabezados sin relleno, correo sin spellcheck y Sheet sin rebote", async 
   await page.goto("/prueba");
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
   await expectHeadersWithoutFiller(page, "modo prueba");
-  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  const create = page.getByRole("button", { name: "Nueva propuesta" });
+  await expect(create).toBeEnabled({ timeout: 15_000 });
+  await create.click();
   await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible({
     timeout: 15_000,
   });

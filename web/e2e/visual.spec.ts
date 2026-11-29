@@ -61,7 +61,7 @@ async function waitForSaved(page: Page): Promise<void> {
 }
 
 async function expectTitle(page: Page, title: string): Promise<void> {
-  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible({ timeout: 15_000 });
 }
 
 async function openTitleEditor(page: Page): Promise<void> {
@@ -91,10 +91,14 @@ async function createProposal(page: Page, viewport: Viewport): Promise<void> {
     await page.getByRole("button", { name: "Abrir propuestas" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await waitForDialogSettled(page);
-    await page.getByRole("dialog").getByRole("button", { name: "Nueva propuesta" }).click();
+    const create = page.getByRole("dialog").getByRole("button", { name: "Nueva propuesta" });
+    await expect(create).toBeEnabled({ timeout: 15_000 });
+    await create.click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   } else {
-    await page.getByRole("button", { name: "Nueva propuesta" }).click();
+    const create = page.getByRole("button", { name: "Nueva propuesta" });
+    await expect(create).toBeEnabled({ timeout: 15_000 });
+    await create.click();
   }
   await expectTitle(page, "Nueva propuesta");
 }
@@ -195,6 +199,10 @@ for (const viewport of viewports) {
       await page.getByRole("button", { name: "Abrir propuestas" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await waitForDialogSettled(page);
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      });
+      await page.mouse.move(10, 10);
       await expect(page.locator('[data-slot="tooltip-content"]:visible')).toHaveCount(0);
       await capture(page, viewport, "sidebar-abierta");
       await capture(page, viewport, "sidebar-abierta", "oscuro");

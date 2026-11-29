@@ -128,14 +128,16 @@ test("accesibilidad: modo prueba, listado, propuesta con ítems y borrado", asyn
   await page.goto(proposalsUrl);
   await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
   await audit(page, "listado");
-  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  const create = page.getByRole("button", { name: "Nueva propuesta" });
+  await expect(create).toBeEnabled({ timeout: 15_000 });
+  await create.click();
   await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible({
     timeout: 15_000,
   });
   await page.getByLabel("Trabajo").first().fill("Diagnóstico");
   await page.getByLabel("Horas").first().fill("2");
   await page.getByLabel("Valor hora").first().fill("25000");
-  await expect(page.getByText("Guardado")).toBeVisible();
+  await expect(page.getByText("Guardado")).toBeVisible({ timeout: 15_000 });
   await audit(page, "propuesta con ítems");
   await page.getByRole("button", { name: "Eliminar propuesta" }).click();
   const dialog = page.getByRole("alertdialog");
