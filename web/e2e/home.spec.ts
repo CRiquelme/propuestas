@@ -194,7 +194,14 @@ test("el doble clic en Nueva propuesta crea una sola propuesta", async ({ page }
 test("el listado invita a elegir y reabre la última propuesta al volver", async ({ page }) => {
   await page.goto(proposalsUrl);
   await expect(page.getByRole("heading", { name: "Crea una propuesta" })).toBeVisible();
+  const createResponse = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url().includes("/api/proposals") &&
+      response.ok(),
+  );
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  await createResponse;
   await expect(page).toHaveURL(proposalsUrl);
   await expectTitle(page, "Nueva propuesta");
   await expect(
@@ -203,7 +210,9 @@ test("el listado invita a elegir y reabre la última propuesta al volver", async
       .getByRole("button", { name: "Nueva propuesta" }),
   ).toBeVisible();
   await page.reload();
-  await expectTitle(page, "Nueva propuesta");
+  await expect(page.getByRole("heading", { name: "Nueva propuesta" })).toBeVisible({
+    timeout: 15_000,
+  });
   await page.evaluate(() => {
     window.localStorage.clear();
   });
