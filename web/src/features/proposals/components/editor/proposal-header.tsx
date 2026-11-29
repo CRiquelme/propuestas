@@ -7,15 +7,9 @@ import { ProposalTitle } from "@/features/proposals/components/editor/proposal-t
 import { useProposalHeader } from "@/features/proposals/hooks/use-proposal-header";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
 import { updateProposalField } from "@/features/proposals/lib/proposal-fields";
-import type { Proposal } from "@/features/proposals/types";
+import type { ProposalHeaderProps } from "@/features/proposals/types";
 
-type Props = {
-  proposal: Proposal;
-  onChange: (proposal: Proposal) => void;
-  onDelete: () => void;
-};
-
-export function ProposalHeader({ proposal, onChange, onDelete }: Props) {
+export function ProposalHeader({ proposal, onChange, onDelete }: ProposalHeaderProps) {
   const { editingTitle, dataOpen, startTitleEdit, finishTitleEdit, setDataOpen } =
     useProposalHeader();
   const { title } = proposal;

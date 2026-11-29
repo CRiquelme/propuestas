@@ -1,27 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import {
-  ProposalSidebar,
-  ProposalSidebarMobileTrigger,
-} from "@/features/proposals/components/sidebar/sidebar";
+import { ProposalSidebar } from "@/features/proposals/components/sidebar/sidebar";
+import { ProposalSidebarMobileTrigger } from "@/features/proposals/components/sidebar/proposal-sidebar-mobile-trigger";
 import { WorkspaceHeader } from "@/features/proposals/components/workspace/workspace-header";
-import type { Proposal } from "@/features/proposals/types";
-
-type Props = {
-  proposals: Proposal[];
-  currentProposalId: number | null;
-  isCreating: boolean;
-  showLogout: boolean;
-  logoutPending: boolean;
-  showLogoutError: boolean;
-  onSelect: (proposalId: number) => void;
-  onCreate: () => void;
-  onLogout: () => void;
-  children: ReactNode;
-};
+import type { WorkspaceLayoutProps } from "@/features/proposals/types";
 
 export function WorkspaceLayout({
   children,
@@ -34,7 +18,7 @@ export function WorkspaceLayout({
   onSelect,
   onCreate,
   onLogout,
-}: Props) {
+}: WorkspaceLayoutProps) {
   return (
     <SidebarProvider className="h-svh min-h-svh overflow-hidden [--sidebar-width:18rem]">
       <ProposalSidebar
