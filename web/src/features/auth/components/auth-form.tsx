@@ -44,52 +44,67 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     alternativeHref,
     showRegisterFields,
   } = authCopy[mode];
-  const { email, tagline } = commonCopy;
+  const { email } = commonCopy;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-6 py-12">
-      <header>
-        <div className="space-y-2">
-          <Text variant="eyebrow">{tagline}</Text>
+    <main
+      id="contenido-principal"
+      tabIndex={-1}
+      className="flex min-h-screen items-center justify-center bg-muted/20 px-4 py-10 md:px-6"
+    >
+      <div className="w-full max-w-md rounded-xl border bg-card p-6 shadow-none md:p-8">
+        <header className="mb-6 flex flex-col gap-1">
           <Text variant="title" as="h1">
             {title}
           </Text>
+        </header>
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+          {showRegisterFields && <NameField label={name} />}
+          <FormField id="email" label={email}>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              spellCheck={false}
+              required
+            />
+          </FormField>
+          <FormField id="password" label={password}>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete={passwordAutoComplete}
+              minLength={8}
+              required
+            />
+          </FormField>
+          {showRegisterFields && <PasswordConfirmationField label={passwordConfirmation} />}
+          {error && <Text variant="error">{error}</Text>}
+          <Button type="submit" disabled={pending}>
+            {submitLabel}
+          </Button>
+        </form>
+        <div className="mt-6 flex flex-col gap-2 border-t pt-4">
+          <Text variant="muted" as="p">
+            {alternativePrompt + " "}
+            <Link
+              className="font-medium text-foreground underline underline-offset-4"
+              href={alternativeHref}
+            >
+              {alternativeLabel}
+            </Link>
+          </Text>
+          <Text variant="muted" as="p">
+            <Link
+              className="font-medium text-foreground underline underline-offset-4"
+              href="/prueba"
+            >
+              {tryWithoutAccount}
+            </Link>
+          </Text>
         </div>
-      </header>
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-        {showRegisterFields && <NameField label={name} />}
-        <FormField id="email" label={email}>
-          <Input id="email" name="email" type="email" autoComplete="email" required />
-        </FormField>
-        <FormField id="password" label={password}>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={passwordAutoComplete}
-            minLength={8}
-            required
-          />
-        </FormField>
-        {showRegisterFields && <PasswordConfirmationField label={passwordConfirmation} />}
-        {error && <Text variant="error">{error}</Text>}
-        <Button type="submit" disabled={pending}>
-          {submitLabel}
-        </Button>
-      </form>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Text variant="muted" as="span">
-          {alternativePrompt + " "}
-          <Link className="underline" href={alternativeHref}>
-            {alternativeLabel}
-          </Link>
-        </Text>
-        <span>·</span>
-        <Text variant="muted" as="span">
-          <Link className="font-medium underline" href="/prueba">
-            {tryWithoutAccount}
-          </Link>
-        </Text>
       </div>
     </main>
   );

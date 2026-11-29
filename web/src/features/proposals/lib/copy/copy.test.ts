@@ -9,9 +9,8 @@ import { workspaceCopy } from "./workspace";
 describe("copy de propuestas", () => {
   it("define los textos del workspace", () => {
     expect(workspaceCopy).toEqual({
-      logout: "Cerrar sesión",
       logoutError: "No se pudo cerrar la sesión.",
-      emptyDescription: "Agrega un trabajo y estima las horas para calcular su costo.",
+      emptyDescription: "Crea una propuesta desde la barra lateral para comenzar a cotizar.",
       createError: "No se pudo crear la propuesta. Inténtalo nuevamente.",
       emptyTitleSelect: "Selecciona una propuesta o crea una nueva",
       emptyTitleCreate: "Crea una propuesta",
@@ -19,16 +18,17 @@ describe("copy de propuestas", () => {
   });
 
   it("define los textos de la barra lateral", () => {
-    expect(sidebarCopy.toggle.expanded).toBe("Plegar barra lateral");
-    expect(sidebarCopy.toggle.collapsed).toBe("Desplegar barra lateral");
-    expect(sidebarCopy.creating).toBe("Creando…");
-    expect(sidebarCopy.listLabel).toBe("Lista de propuestas");
-    expect(sidebarCopy.empty).toBe("Todavía no hay propuestas.");
-    expect(sidebarCopy.openMobile).toBe("Abrir propuestas");
+    expect(sidebarCopy).toEqual({
+      toggle: "Mostrar u ocultar barra lateral",
+      create: "Nueva propuesta",
+      listLabel: "Lista de propuestas",
+      empty: "Todavía no hay propuestas.",
+      openMobile: "Abrir propuestas",
+      logout: "Cerrar sesión",
+    });
   });
 
   it("define los textos del editor y sus errores", () => {
-    expect(editorCopy.eyebrow).toBe("Propuesta");
     expect(editorCopy.delete).toEqual({
       button: "Eliminar propuesta",
       title: "¿Eliminar esta propuesta?",
@@ -37,10 +37,11 @@ describe("copy de propuestas", () => {
     });
     expect(editorCopy.header).toEqual({
       title: "Título",
+      editTitle: "Editar título",
+      data: "Datos de la propuesta",
+      dataDescription: "Datos del solicitante y descripción de la propuesta.",
       applicant: "Solicitante",
       description: "Descripción",
-      show: "Mostrar datos de la propuesta",
-      hide: "Ocultar datos de la propuesta",
     });
     expect(editorCopy.save).toEqual({
       saved: "Guardado",

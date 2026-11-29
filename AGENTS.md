@@ -45,7 +45,12 @@ Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno 
 - Sin lógica de dominio en la UI ni identificadores en español: revisión del PR (no automatizable).
 - Nombres en inglés en el código y textos visibles en español.
 - Sin `useEffect` ni `eslint-disable`.
+- Títulos sin eyebrow ni subtítulo de relleno: solo el título en los encabezados de página; lo impone el selector ESLint de `Text variant="eyebrow"` y el e2e `encabezados.spec.ts`.
+- Estados vacíos y de error sin Card ni borde: se renderizan directo en el área de contenido; lo impone `web/src/features/proposals/components/workspace/workspace-empty.test.ts`.
+- Jerarquía del sidebar: el título usa variante de `Text` con fuente de títulos, por encima de los ítems de cuerpo; lo impone `web/src/features/proposals/components/sidebar/sidebar.test.ts`.
 - Capturas E2E: esperar a que termine la animación del diálogo con `waitForDialogSettled` (`web/e2e/helpers.ts`) y capturar con `animations: "disabled"`.
+- Evidencia visual: `pnpm --dir web run e2e -g "capturas visuales"` guarda las capturas en `web/test-results/visual/`; `python3 scripts/compare-captures.py antes despues` las compara.
+- Tema: preset shadcn b5utENHtc8 (ver docs/design-system.md → Tema y tokens).
 
 ## Reglas y quién las impone
 | Regla | Lo impone |
@@ -59,6 +64,7 @@ Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno 
 | Sin `eslint-disable` | ESLint `noInlineConfig` + `--max-warnings=0` |
 | Sin `<button>` crudo ni `className` en `<Button>`: usa variantes y tamaños | ESLint de 012a/013a |
 | 1. Destructuración de hooks y props; máx. 3 lecturas `obj.x` por scope | `react/destructuring-assignment` + selector de hooks + `local/no-repeated-member-access` (tests: `web/eslint/design-rules.test.mjs`) |
+| Defaults en props: nada de `*Defaults` ni `?? defaults.x`; usa defaults en la desestructuración | Selectores `no-restricted-syntax` en `web/eslint/design-rules.mjs` + tests en `web/eslint/design-rules.test.mjs` |
 | 2. Nada de html crudo si hay shadcn (`select`, `option`, `label`, `input`, `textarea`, `button`) | Selector de esos elementos en `design-rules.mjs` (tests: `design-rules.test.mjs`) |
 | 3. Sin ternarios que pinten JSX ni anidados | Selector de ternario JSX + `no-nested-ternary` (tests: `design-rules.test.mjs`) |
 | 4. Sin lógica en `className` ni dentro de `cn()` | Selectores de lógica en `className` y en `cn()` (tests: `design-rules.test.mjs`) |
@@ -83,6 +89,14 @@ Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno 
 | Todo verde antes del PR | `corepack pnpm check` en pre-push; `pnpm check` en CI |
 | Componentes y hooks mantienen una responsabilidad acotada, con lógica pura en `lib/` y sin tocar shadcn a mano | Revisión del PR y skill `revisar` |
 | Orígenes y puertos leídos de `.env`; ningún origen local hardcodeado en código o configuración | `web/src/lib/origins.test.ts` (`corepack pnpm --dir web test`) |
+| Los pares de tokens del tema deben tener contraste ≥ 4,5:1 (candado `theme-contrast`) | `web/src/lib/theme-contrast.test.ts` |
+| Accesibilidad: `a11y.spec.ts` (axe) falla con cualquier violación wcag2a/aa y 2.1 salvo color-contrast (diferido al tema) | `web/e2e/a11y.spec.ts` dentro de `pnpm e2e` |
+
+Cómo corregir accesibilidad:
+
+- Si axe reporta `image-alt`/`button-name`, agrega `alt` decorativo (`alt=""`) o `aria-label` desde el copy de la feature; no cambies clases ni textos visibles.
+- Para `label`/`form-field-multiple-labels`, une `FormField` con `id`/`htmlFor` del control y evita `aria-label` duplicado.
+- Para `aria-dialog-name` o foco fuera, usa Radix (`ConfirmDialog`/`Sheet`) con título y descripción, y espera `waitForDialogSettled` antes de auditar.
 
 ## Skills
 

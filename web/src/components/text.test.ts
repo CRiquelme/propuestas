@@ -6,9 +6,9 @@ import { Text, type TextElement, type TextProps, type TextVariant } from "./text
 const variants: Array<[TextVariant, string]> = [
   ["body", ""],
   ["eyebrow", "text-sm font-medium text-muted-foreground"],
-  ["title", "text-3xl font-semibold tracking-tight"],
-  ["heading", "text-xl font-semibold"],
-  ["section", "text-lg font-semibold"],
+  ["title", "font-heading text-2xl font-semibold tracking-tight"],
+  ["heading", "font-heading text-xl font-semibold"],
+  ["section", "font-heading text-lg font-semibold"],
   ["strong", "text-sm font-semibold"],
   ["muted", "text-sm text-muted-foreground"],
   ["value", "font-semibold"],
@@ -30,6 +30,13 @@ describe("Text", () => {
     });
   });
 
+  it("usa la fuente de títulos solo en title, heading y section", () => {
+    const titulos: TextVariant[] = ["title", "heading", "section"];
+    variants.forEach(([variant]) => {
+      expect(render(variant).includes("font-heading")).toBe(titulos.includes(variant));
+    });
+  });
+
   it("cambia la etiqueta con as y conserva el id", () => {
     elements.forEach((as) => {
       const html = render("body", as, "etiqueta");
@@ -38,12 +45,14 @@ describe("Text", () => {
     });
   });
 
-  it("pone role=alert solo en la variante error", () => {
+  it("pone role=alert y aria-live=polite solo en la variante error", () => {
+    expect(render("error")).toContain("aria-live=" + quote + "polite" + quote);
     expect(render("error")).toContain("role=" + quote + "alert" + quote);
     variants
       .filter(([variant]) => variant !== "error")
       .forEach(([variant]) => {
         expect(render(variant)).not.toContain("role=" + quote + "alert" + quote);
+        expect(render(variant)).not.toContain("aria-live=");
       });
   });
 });

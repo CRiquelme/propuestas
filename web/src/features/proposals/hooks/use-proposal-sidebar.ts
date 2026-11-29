@@ -2,16 +2,14 @@
 
 import { useSidebar } from "@/components/ui/sidebar";
 import { sidebarCopy } from "@/features/proposals/lib/copy/sidebar";
-import { commonCopy } from "@/lib/copy";
 
 type Params = {
   onSelect: (proposalId: number) => void;
   onCreate: () => void;
-  isCreating?: boolean;
 };
 
-export function useProposalSidebar({ onSelect, onCreate, isCreating = false }: Params) {
-  const { state, isMobile, setOpenMobile } = useSidebar();
+export function useProposalSidebar({ onSelect, onCreate }: Params) {
+  const { isMobile, setOpenMobile } = useSidebar();
 
   function closeOnMobile(): void {
     if (isMobile) setOpenMobile(false);
@@ -28,9 +26,8 @@ export function useProposalSidebar({ onSelect, onCreate, isCreating = false }: P
   }
 
   return {
-    state,
-    toggleLabel: sidebarCopy.toggle[state],
-    createLabel: isCreating ? sidebarCopy.creating : commonCopy.newProposal,
+    toggleLabel: sidebarCopy.toggle,
+    createLabel: sidebarCopy.create,
     handleCreate,
     handleSelect,
   };

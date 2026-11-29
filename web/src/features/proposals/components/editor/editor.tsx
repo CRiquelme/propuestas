@@ -1,15 +1,10 @@
 "use client";
 
-import { Text } from "@/components/text";
-import { ConfirmDialog } from "@/components/confirm-dialog";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProposalHeader } from "@/features/proposals/components/editor/proposal-header";
 import { ProposalItemsTable } from "@/features/proposals/components/items/items-table";
 import { SaveStatus } from "@/features/proposals/components/editor/save-status";
 import { ProposalTotalsPanel } from "@/features/proposals/components/totals/totals-panel";
-import { editorCopy } from "@/features/proposals/lib/copy/editor";
-import { proposalTitle } from "@/features/proposals/lib/proposal-title";
 import {
   useProposalEditor,
   type ProposalEditorProps,
@@ -22,8 +17,6 @@ export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalE
     saveState,
     errorMessage,
     taxRates,
-    headerExpanded,
-    toggleHeader,
     updateProposal,
     updateItem,
     updateHourlyRate,
@@ -34,21 +27,10 @@ export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalE
   } = useProposalEditor({ initialProposal, source, onDeleted });
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <Text variant="eyebrow">{editorCopy.eyebrow}</Text>
-        <Text as="h2" variant="title">
-          {proposalTitle(proposal.title)}
-        </Text>
-      </header>
-      <Card>
-        <CardContent className="flex flex-col gap-6">
-          <ProposalHeader
-            proposal={proposal}
-            expanded={headerExpanded}
-            onToggle={toggleHeader}
-            onChange={updateProposal}
-          />
+    <div className="flex flex-col gap-6">
+      <Card className="shadow-none">
+        <CardContent className="flex flex-col gap-6 pt-6">
+          <ProposalHeader proposal={proposal} onChange={updateProposal} onDelete={deleteProposal} />
           <ProposalItemsTable
             items={proposal.items}
             rates={rateDrafts}
@@ -58,20 +40,8 @@ export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalE
             onRemove={removeItem}
           />
           <ProposalTotalsPanel proposal={proposal} rates={taxRates} onChange={updateProposal} />
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 border-t pt-4">
             <SaveStatus state={saveState} error={errorMessage} onRetry={retrySave} />
-            <ConfirmDialog
-              trigger={
-                <Button type="button" variant="destructive">
-                  {editorCopy.delete.button}
-                </Button>
-              }
-              title={editorCopy.delete.title}
-              description={editorCopy.delete.description}
-              confirmLabel={editorCopy.delete.confirm}
-              variant="destructive"
-              onConfirm={deleteProposal}
-            />
           </div>
         </CardContent>
       </Card>

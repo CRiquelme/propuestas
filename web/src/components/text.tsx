@@ -8,9 +8,9 @@ export const textVariants = cva("", {
     variant: {
       body: "",
       eyebrow: "text-sm font-medium text-muted-foreground",
-      title: "text-3xl font-semibold tracking-tight",
-      heading: "text-xl font-semibold",
-      section: "text-lg font-semibold",
+      title: "font-heading text-2xl font-semibold tracking-tight",
+      heading: "font-heading text-xl font-semibold",
+      section: "font-heading text-lg font-semibold",
       strong: "text-sm font-semibold",
       muted: "text-sm text-muted-foreground",
       value: "font-semibold",
@@ -32,8 +32,9 @@ export type TextProps = {
 
 export function Text({ as: Tag = "p", variant = "body", id, children }: TextProps): JSX.Element {
   const role = variant === "error" ? "alert" : undefined;
+  const ariaLive = variant === "error" ? "polite" : undefined;
   return (
-    <Tag id={id} role={role} className={textVariants({ variant })}>
+    <Tag id={id} role={role} aria-live={ariaLive} className={textVariants({ variant })}>
       {children}
     </Tag>
   );

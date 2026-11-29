@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { editorCopy } from "../features/proposals/lib/copy/editor";
+import { workspaceCopy } from "../features/proposals/lib/copy/workspace";
+import { commonCopy } from "./copy";
 
 type CopyFiles = Record<string, unknown>;
 
@@ -73,6 +76,13 @@ const realFiles: CopyFiles = Object.fromEntries(
 );
 
 describe("copy real de la aplicación", () => {
+  it("no define eyebrow ni subtítulos de relleno", () => {
+    expect(commonCopy).not.toHaveProperty("tagline");
+    expect(workspaceCopy).not.toHaveProperty("pageDescription");
+    expect(editorCopy).not.toHaveProperty("eyebrow");
+    expect(editorCopy).not.toHaveProperty("pageDescription");
+  });
+
   it("no repite textos entre archivos ni usa «Cargando»", () => {
     expect(Object.keys(realFiles).length).toBeGreaterThanOrEqual(8);
     expect(Object.keys(realFiles).some((path) => path.includes(".test."))).toBe(false);

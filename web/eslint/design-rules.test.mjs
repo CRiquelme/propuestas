@@ -169,6 +169,15 @@ describe("norma 6: tipografía solo con Text", () => {
   });
 });
 
+describe("títulos sin eyebrow ni subtítulo de relleno", () => {
+  it("marca Text variant=eyebrow y deja pasar el título sin relleno", () => {
+    expect(messages('<header><Text variant="eyebrow">Cotizador</Text></header>')).toContain(
+      "Títulos sin eyebrow ni subtítulo de relleno: deja solo el título.",
+    );
+    expect(lint('<header><Text as="h1" variant="title">Propuestas</Text></header>')).toEqual([]);
+  });
+});
+
 describe("Button: sin html crudo ni className", () => {
   it("marca button y Button con className", () => {
     expect(messages("<button />")).toContain(
@@ -181,5 +190,29 @@ describe("Button: sin html crudo ni className", () => {
 
   it("deja pasar Button con variant y size", () => {
     expect(lint('<Button variant="default" size="sm" />')).toEqual([]);
+  });
+});
+
+describe("defaults en desestructuración", () => {
+  const funcion = `export function confirmDialogDefaults() { return { cancelLabel: "Cancelar" }; }`;
+  const fallback = `const label = props.cancelLabel ?? defaults.cancelLabel;`;
+  const destructurado = `function Dialog({ cancelLabel = "Cancelar", variant = "default" }) { return <div>{cancelLabel}</div>; }`;
+
+  it("marca funciones *Defaults exportadas", () => {
+    expect(ids(funcion)).toContain("no-restricted-syntax");
+    expect(messages(funcion)).toContain(
+      "Nada de funciones *Defaults: pon los defaults en la desestructuración de props.",
+    );
+  });
+
+  it("marca ?? defaults.x", () => {
+    expect(ids(fallback)).toContain("no-restricted-syntax");
+    expect(messages(fallback)).toContain(
+      "Nada de ?? defaults.x: pon el default en la desestructuración.",
+    );
+  });
+
+  it("deja pasar un default en la desestructuración", () => {
+    expect(lint(destructurado)).toEqual([]);
   });
 });

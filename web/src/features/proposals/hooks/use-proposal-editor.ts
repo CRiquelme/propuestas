@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import type { ProposalDataSource } from "@/features/proposals/api/data-source";
 import { useProposalAutosave } from "@/features/proposals/hooks/use-autosave";
 import { useProposalQuery } from "@/features/proposals/hooks/use-queries";
@@ -30,7 +29,6 @@ export function useProposalEditor({ initialProposal, source, onDeleted }: Propos
     queryFn: () => source.taxRates(),
     staleTime: 60_000,
   });
-  const [headerExpanded, setHeaderExpanded] = useState(false);
   const editor = useProposalAutosave(proposalQuery.data, source);
 
   function updateProposalCache(updated: Proposal): void {
@@ -101,10 +99,6 @@ export function useProposalEditor({ initialProposal, source, onDeleted }: Propos
     saveState: editor.saveState,
     errorMessage: editor.errorMessage,
     taxRates: taxRatesQuery.data ?? [],
-    headerExpanded,
-    toggleHeader: () => {
-      setHeaderExpanded(!headerExpanded);
-    },
     updateProposal: editor.updateProposal,
     updateItem: editor.updateItem,
     updateHourlyRate: editor.updateHourlyRate,
