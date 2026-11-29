@@ -3,10 +3,9 @@
 import { StateView } from "@/components/state-view";
 import { workspaceViews } from "@/features/proposals/components/workspace/workspace-views";
 import { useProposalsWorkspace } from "@/features/proposals/hooks/use-proposals-workspace";
+import type { ProposalsWorkspaceProps } from "@/features/proposals/types";
 
-type Props = { apiBaseUrl: string; trial?: boolean };
-
-export function ProposalsWorkspace({ apiBaseUrl, trial = false }: Props) {
+export function ProposalsWorkspace({ apiBaseUrl, trial = false }: ProposalsWorkspaceProps) {
   const {
     view,
     proposals,

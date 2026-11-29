@@ -3,7 +3,8 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Proposal } from "@/features/proposals/types";
-import { ProposalDataFields, ProposalDataSheet } from "./proposal-data-sheet";
+import { ProposalDataFields } from "./proposal-data-fields";
+import { ProposalDataSheet } from "./proposal-data-sheet";
 
 function proposal(): Proposal {
   return {

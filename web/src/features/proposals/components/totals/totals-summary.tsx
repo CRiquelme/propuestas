@@ -1,9 +1,7 @@
 import { Text } from "@/components/text";
-import type { TotalsRow } from "@/features/proposals/lib/totals-view";
+import type { TotalsSummaryProps } from "@/features/proposals/types";
 
-type Props = { rows: TotalsRow[] };
-
-export function TotalsSummary({ rows }: Props) {
+export function TotalsSummary({ rows }: TotalsSummaryProps) {
   return (
     <dl className="grid gap-3 sm:grid-cols-3">
       {rows.map(({ label, value }) => (

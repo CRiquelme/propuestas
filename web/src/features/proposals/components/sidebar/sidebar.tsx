@@ -1,29 +1,14 @@
 "use client";
 
 import { PlusIcon } from "lucide-react";
-import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarHeader, SidebarTrigger } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import {
-  ProposalSidebarList,
-  ProposalSidebarLogout,
-} from "@/features/proposals/components/sidebar/sidebar-sections";
+import { ProposalSidebarList } from "@/features/proposals/components/sidebar/sidebar-sections";
+import { ProposalSidebarLogout } from "@/features/proposals/components/sidebar/proposal-sidebar-logout";
+import { ProposalSidebarTitle } from "@/features/proposals/components/sidebar/proposal-sidebar-title";
 import { useProposalSidebar } from "@/features/proposals/hooks/use-proposal-sidebar";
-import { sidebarCopy } from "@/features/proposals/lib/copy/sidebar";
-import type { Proposal } from "@/features/proposals/types";
-import { commonCopy } from "@/lib/copy";
-
-type Props = {
-  proposals: Proposal[];
-  currentProposalId: number | null;
-  showLogout: boolean;
-  logoutPending: boolean;
-  onSelect: (proposalId: number) => void;
-  onCreate: () => void;
-  onLogout: () => void;
-  isCreating?: boolean;
-};
+import type { ProposalSidebarProps } from "@/features/proposals/types";
 
 export function ProposalSidebar({
   proposals,
@@ -34,7 +19,7 @@ export function ProposalSidebar({
   onCreate,
   onLogout,
   isCreating = false,
-}: Props) {
+}: ProposalSidebarProps) {
   const { toggleLabel, createLabel, handleCreate, handleSelect } = useProposalSidebar({
     onSelect,
     onCreate,
@@ -79,16 +64,4 @@ export function ProposalSidebar({
       {showLogout && <ProposalSidebarLogout logoutPending={logoutPending} onLogout={onLogout} />}
     </Sidebar>
   );
-}
-
-export function ProposalSidebarTitle() {
-  return (
-    <Text as="p" variant="section">
-      {commonCopy.appName}
-    </Text>
-  );
-}
-
-export function ProposalSidebarMobileTrigger() {
-  return <SidebarTrigger aria-label={sidebarCopy.openMobile} className="md:hidden" />;
 }

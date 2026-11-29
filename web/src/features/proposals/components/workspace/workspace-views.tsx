@@ -5,31 +5,11 @@ import { WorkspaceContent } from "@/features/proposals/components/workspace/work
 import { WorkspaceEmpty } from "@/features/proposals/components/workspace/workspace-empty";
 import { WorkspaceLayout } from "@/features/proposals/components/workspace/workspace-layout";
 import { WorkspaceSkeleton } from "@/features/proposals/components/workspace/workspace-skeleton";
-import type { ProposalEditorProps } from "@/features/proposals/hooks/use-proposal-editor";
 import type {
   WorkspaceBodyState,
   WorkspaceViewState,
 } from "@/features/proposals/lib/workspace-view";
-import type { Proposal } from "@/features/proposals/types";
-
-type WorkspaceViewProps = {
-  view: WorkspaceViewState;
-  proposals: Proposal[];
-  currentProposalId: number | null;
-  selected: Proposal | null;
-  source: ProposalEditorProps["source"];
-  isCreating: boolean;
-  showLogout: boolean;
-  logoutPending: boolean;
-  showLogoutError: boolean;
-  emptyTitle: string;
-  showCreateError: boolean;
-  onSelect: (proposalId: number) => void;
-  onCreate: () => void;
-  onDeleted: () => void;
-  onLogout: () => void;
-};
-type WorkspaceBodyProps = Omit<WorkspaceViewProps, "view"> & { view: WorkspaceBodyState };
+import type { Proposal, WorkspaceBodyProps, WorkspaceViewProps } from "@/features/proposals/types";
 
 function WorkspaceEmptyBody({ emptyTitle, showCreateError }: WorkspaceBodyProps) {
   return <WorkspaceEmpty title={emptyTitle} showCreateError={showCreateError} />;

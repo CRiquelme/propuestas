@@ -9,20 +9,7 @@ import {
   parseDocumentType,
   parseTaxYear,
 } from "@/features/proposals/lib/totals-options";
-import type {
-  Proposal,
-  ProposalAmountBasis,
-  ProposalDocumentType,
-  TaxRate,
-} from "@/features/proposals/types";
-
-type Props = {
-  proposal: Proposal;
-  rates: TaxRate[];
-  onAmountBasisChange: (amountBasis: ProposalAmountBasis) => void;
-  onDocumentTypeChange: (documentType: ProposalDocumentType) => void;
-  onYearChange: (year: number) => void;
-};
+import type { ProposalTotalsControlsProps } from "@/features/proposals/types";
 
 export function ProposalTotalsControls({
   proposal,
@@ -30,7 +17,7 @@ export function ProposalTotalsControls({
   onAmountBasisChange,
   onDocumentTypeChange,
   onYearChange,
-}: Props) {
+}: ProposalTotalsControlsProps) {
   const { document_type, amount_basis, tax_year } = proposal;
   return (
     <div className="grid gap-4 sm:grid-cols-3">

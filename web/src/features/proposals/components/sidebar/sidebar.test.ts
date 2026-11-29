@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ProposalSidebarTitle } from "./sidebar";
+import { ProposalSidebarTitle } from "./proposal-sidebar-title";
 
 describe("ProposalSidebarTitle", () => {
   it("usa una variante de título del design system", () => {
