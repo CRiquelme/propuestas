@@ -1,4 +1,3 @@
-import { editorCopy } from "@/features/proposals/lib/copy/editor";
 import type { EditableField, Proposal } from "@/features/proposals/types";
 
 export function fieldValue(value: string | null): string {
@@ -12,8 +11,4 @@ export function updateProposalField(
 ): Proposal {
   const nextValue = field === "title" ? value : value || null;
   return { ...proposal, [field]: nextValue };
-}
-
-export function headerToggleLabel(expanded: boolean): string {
-  return expanded ? editorCopy.header.hide : editorCopy.header.show;
 }

@@ -9,10 +9,11 @@ export const editorCopy = {
   },
   header: {
     title: "Título",
+    editTitle: "Editar título",
+    data: "Datos de la propuesta",
+    dataDescription: "Datos del solicitante y descripción de la propuesta.",
     applicant: "Solicitante",
     description: "Descripción",
-    show: "Mostrar datos de la propuesta",
-    hide: "Ocultar datos de la propuesta",
   },
   save: { saved: "Guardado", saving: "Guardando", error: "Error", retry: "Reintentar" },
   errors: {

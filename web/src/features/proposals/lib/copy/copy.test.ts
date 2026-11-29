@@ -42,10 +42,11 @@ describe("copy de propuestas", () => {
     });
     expect(editorCopy.header).toEqual({
       title: "Título",
+      editTitle: "Editar título",
+      data: "Datos de la propuesta",
+      dataDescription: "Datos del solicitante y descripción de la propuesta.",
       applicant: "Solicitante",
       description: "Descripción",
-      show: "Mostrar datos de la propuesta",
-      hide: "Ocultar datos de la propuesta",
     });
     expect(editorCopy.save).toEqual({
       saved: "Guardado",
