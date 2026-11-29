@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import {
   ProposalSidebar,
@@ -35,27 +36,31 @@ export function WorkspaceLayout({
   onLogout,
 }: Props) {
   return (
-    <SidebarProvider className="min-h-screen [--sidebar-width:18rem]">
+    <SidebarProvider className="h-svh min-h-svh overflow-hidden [--sidebar-width:18rem]">
       <ProposalSidebar
         proposals={proposals}
         currentProposalId={currentProposalId}
+        showLogout={showLogout}
+        logoutPending={logoutPending}
         onSelect={onSelect}
         onCreate={onCreate}
+        onLogout={onLogout}
         isCreating={isCreating}
       />
-      <SidebarInset id="contenido-principal" tabIndex={-1} className="min-h-screen bg-background">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
-          <div className="md:hidden">
-            <ProposalSidebarMobileTrigger />
+      <SidebarInset
+        id="contenido-principal"
+        tabIndex={-1}
+        className="min-h-0 overflow-hidden bg-background"
+      >
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
+            <div className="md:hidden">
+              <ProposalSidebarMobileTrigger />
+            </div>
+            <WorkspaceHeader showLogoutError={showLogoutError} />
+            {children}
           </div>
-          <WorkspaceHeader
-            showLogout={showLogout}
-            logoutPending={logoutPending}
-            showLogoutError={showLogoutError}
-            onLogout={onLogout}
-          />
-          {children}
-        </div>
+        </ScrollArea>
       </SidebarInset>
     </SidebarProvider>
   );
