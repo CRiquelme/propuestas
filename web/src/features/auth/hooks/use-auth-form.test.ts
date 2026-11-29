@@ -102,6 +102,31 @@ describe("useAuthForm", () => {
     expect(mocks.login).not.toHaveBeenCalled();
   });
 
+  it("rechaza con Zod una contraseña corta antes de pedir login", async () => {
+    useAuthForm("login");
+
+    await expect(
+      options().mutationFn(form({ email: user.email, password: "corta" })),
+    ).rejects.toThrow("La contraseña debe tener al menos 8 caracteres.");
+    expect(mocks.login).not.toHaveBeenCalled();
+  });
+
+  it("rechaza con Zod una confirmación distinta antes de registrar", async () => {
+    useAuthForm("register");
+
+    await expect(
+      options().mutationFn(
+        form({
+          name: "Ana",
+          email: user.email,
+          password: "clave1234",
+          password_confirmation: "otra-clave",
+        }),
+      ),
+    ).rejects.toThrow("Las contraseñas no coinciden.");
+    expect(mocks.register).not.toHaveBeenCalled();
+  });
+
   it("expone el mensaje de error y el estado pendiente", () => {
     mocks.state.error = new Error("Credenciales inválidas");
     mocks.state.pending = true;

@@ -1,6 +1,9 @@
+import { z } from "zod";
+
 export type ErrorMessageFor = (status: number, payload: unknown) => string | undefined;
 
 export const TITLE_TOO_LONG_MESSAGE = "El título admite hasta 255 caracteres";
+const UNEXPECTED_RESPONSE_MESSAGE = "Respuesta inesperada del servidor.";
 
 function hasTitleLengthError(payload: unknown): boolean {
   if (typeof payload !== "object" || payload === null || !("errors" in payload)) return false;
@@ -29,6 +32,14 @@ function hasErrors(payload: unknown): boolean {
   return typeof payload === "object" && payload !== null && "errors" in payload;
 }
 
+export function apiResponseSchema<Schema extends z.ZodType>(schema: Schema) {
+  return z.object({ data: schema });
+}
+
+export function firstZodMessage(error: z.ZodError): string {
+  return error.issues[0]?.message ?? "Revisa los datos ingresados.";
+}
+
 export function csrfHeaderValue(): string | undefined {
   if (typeof document === "undefined") return undefined;
   const cookie = document.cookie.split("; ").find((entry) => entry.startsWith("XSRF-TOKEN="));
@@ -49,21 +60,24 @@ export function jsonInit(method: string, body?: unknown): RequestInit {
   };
 }
 
-export async function request<T>(
+export async function request<Schema extends z.ZodType>(
   url: string,
   init: RequestInit,
+  schema: Schema,
   messageFor?: ErrorMessageFor,
-): Promise<T> {
+): Promise<z.output<Schema>> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   const response = await fetch(url, { credentials: "include", ...init, headers });
+  const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const payload: unknown = await response.json().catch(() => null);
     const mapped = messageFor?.(response.status, payload);
     if (mapped !== undefined) throw new Error(mapped);
     if (hasMessage(payload)) throw new Error(payload.message);
     if (hasErrors(payload)) throw new Error("Revisa los datos ingresados.");
     throw new Error("No se pudo completar la solicitud.");
   }
-  return (await response.json()) as T;
+  const parsed = schema.safeParse(payload);
+  if (!parsed.success) throw new Error(UNEXPECTED_RESPONSE_MESSAGE);
+  return parsed.data;
 }

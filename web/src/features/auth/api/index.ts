@@ -1,6 +1,7 @@
-import { csrfHeaderValue, request, titleTooLongError } from "@/lib/api-request";
+import { apiResponseSchema, csrfHeaderValue, request, titleTooLongError } from "@/lib/api-request";
+import { authUserSchema, type AuthUser } from "@/features/auth/api/schemas/auth";
 
-export type AuthUser = { id: number; name: string; email: string };
+export type { AuthUser } from "@/features/auth/api/schemas/auth";
 
 async function csrfCookie(apiBaseUrl: string): Promise<void> {
   const response = await fetch(apiBaseUrl + "/sanctum/csrf-cookie", { credentials: "include" });
@@ -17,9 +18,10 @@ function authHeaders(withContentType: boolean): Record<string, string> {
 
 export async function getCurrentUser(apiBaseUrl: string): Promise<AuthUser> {
   return (
-    await request<{ data: AuthUser }>(
+    await request(
       apiBaseUrl + "/api/me",
       { cache: "no-store" },
+      apiResponseSchema(authUserSchema),
       titleTooLongError,
     )
   ).data;
@@ -32,7 +34,7 @@ export async function login(
 ): Promise<AuthUser> {
   await csrfCookie(apiBaseUrl);
   return (
-    await request<{ data: AuthUser }>(
+    await request(
       apiBaseUrl + "/api/login",
       {
         method: "POST",
@@ -40,6 +42,7 @@ export async function login(
         headers: authHeaders(true),
         body: JSON.stringify({ email, password }),
       },
+      apiResponseSchema(authUserSchema),
       titleTooLongError,
     )
   ).data;
@@ -54,7 +57,7 @@ export async function register(
 ): Promise<AuthUser> {
   await csrfCookie(apiBaseUrl);
   return (
-    await request<{ data: AuthUser }>(
+    await request(
       apiBaseUrl + "/api/register",
       {
         method: "POST",
@@ -67,6 +70,7 @@ export async function register(
           password_confirmation: passwordConfirmation,
         }),
       },
+      apiResponseSchema(authUserSchema),
       titleTooLongError,
     )
   ).data;
