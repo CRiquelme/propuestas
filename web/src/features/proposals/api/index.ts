@@ -1,40 +1,60 @@
-import { jsonInit, request, titleTooLongError } from "@/lib/api-request";
-import type { ApiResponse, Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
+import { z } from "zod";
+import { apiResponseSchema, jsonInit, request, titleTooLongError } from "@/lib/api-request";
+import {
+  proposalItemSchema,
+  proposalListSchema,
+  proposalSchema,
+  taxRateListSchema,
+} from "@/features/proposals/api/schemas/proposals";
+import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
 
 export { TITLE_TOO_LONG_MESSAGE } from "@/lib/api-request";
 
-function proposalRequest<T>(url: string, init: RequestInit): Promise<T> {
-  return request<T>(url, init, titleTooLongError);
+function validatedRequest<Schema extends z.ZodType>(
+  url: string,
+  init: RequestInit,
+  schema: Schema,
+): Promise<z.output<Schema>> {
+  return request(url, init, schema, titleTooLongError);
 }
 
 export async function createProposal(apiBaseUrl: string): Promise<Proposal> {
   return (
-    await proposalRequest<ApiResponse<Proposal>>(apiBaseUrl + "/api/proposals", jsonInit("POST"))
+    await validatedRequest(
+      apiBaseUrl + "/api/proposals",
+      jsonInit("POST"),
+      apiResponseSchema(proposalSchema),
+    )
   ).data;
 }
 
 export async function getProposal(apiBaseUrl: string, proposalId: string): Promise<Proposal> {
   return (
-    await proposalRequest<ApiResponse<Proposal>>(
+    await validatedRequest(
       apiBaseUrl + "/api/proposals/" + encodeURIComponent(proposalId),
       { cache: "no-store" },
+      apiResponseSchema(proposalSchema),
     )
   ).data;
 }
 
 export async function getProposals(apiBaseUrl: string): Promise<Proposal[]> {
   return (
-    await proposalRequest<ApiResponse<Proposal[]>>(apiBaseUrl + "/api/proposals", {
-      cache: "no-store",
-    })
+    await validatedRequest(
+      apiBaseUrl + "/api/proposals",
+      { cache: "no-store" },
+      apiResponseSchema(proposalListSchema),
+    )
   ).data;
 }
 
 export async function getTaxRates(apiBaseUrl: string): Promise<TaxRate[]> {
   return (
-    await proposalRequest<ApiResponse<TaxRate[]>>(apiBaseUrl + "/api/tax-rates", {
-      cache: "no-store",
-    })
+    await validatedRequest(
+      apiBaseUrl + "/api/tax-rates",
+      { cache: "no-store" },
+      apiResponseSchema(taxRateListSchema),
+    )
   ).data;
 }
 
@@ -55,9 +75,10 @@ export async function updateProposal(apiBaseUrl: string, proposal: Proposal): Pr
     })),
   };
   return (
-    await proposalRequest<ApiResponse<Proposal>>(
+    await validatedRequest(
       apiBaseUrl + "/api/proposals/" + String(proposal.id),
       jsonInit("PATCH", data),
+      apiResponseSchema(proposalSchema),
     )
   ).data;
 }
@@ -67,13 +88,14 @@ export async function addProposalItem(
   proposal: Proposal,
 ): Promise<ProposalItem> {
   return (
-    await proposalRequest<ApiResponse<ProposalItem>>(
+    await validatedRequest(
       apiBaseUrl + "/api/proposals/" + String(proposal.id) + "/items",
       jsonInit("POST", {
         work: null,
         hours: null,
         hourly_rate: proposal.hourly_rate,
       }),
+      apiResponseSchema(proposalItemSchema),
     )
   ).data;
 }
