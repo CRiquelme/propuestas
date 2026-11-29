@@ -61,6 +61,7 @@ Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno 
 | Sin `eslint-disable` | ESLint `noInlineConfig` + `--max-warnings=0` |
 | Sin `<button>` crudo ni `className` en `<Button>`: usa variantes y tamaños | ESLint de 012a/013a |
 | 1. Destructuración de hooks y props; máx. 3 lecturas `obj.x` por scope | `react/destructuring-assignment` + selector de hooks + `local/no-repeated-member-access` (tests: `web/eslint/design-rules.test.mjs`) |
+| Defaults en props: nada de `*Defaults` ni `?? defaults.x`; usa defaults en la desestructuración | Selectores `no-restricted-syntax` en `web/eslint/design-rules.mjs` + tests en `web/eslint/design-rules.test.mjs` |
 | 2. Nada de html crudo si hay shadcn (`select`, `option`, `label`, `input`, `textarea`, `button`) | Selector de esos elementos en `design-rules.mjs` (tests: `design-rules.test.mjs`) |
 | 3. Sin ternarios que pinten JSX ni anidados | Selector de ternario JSX + `no-nested-ternary` (tests: `design-rules.test.mjs`) |
 | 4. Sin lógica en `className` ni dentro de `cn()` | Selectores de lógica en `className` y en `cn()` (tests: `design-rules.test.mjs`) |
