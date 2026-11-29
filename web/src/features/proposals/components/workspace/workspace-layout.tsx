@@ -53,7 +53,7 @@ export function WorkspaceLayout({
         className="min-h-0 overflow-hidden bg-background"
       >
         <ScrollArea className="min-h-0 flex-1">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-11">
             <div className="md:hidden">
               <ProposalSidebarMobileTrigger />
             </div>

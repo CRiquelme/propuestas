@@ -169,6 +169,15 @@ describe("norma 6: tipografía solo con Text", () => {
   });
 });
 
+describe("títulos sin eyebrow ni subtítulo de relleno", () => {
+  it("marca Text variant=eyebrow y deja pasar el título sin relleno", () => {
+    expect(messages('<header><Text variant="eyebrow">Cotizador</Text></header>')).toContain(
+      "Títulos sin eyebrow ni subtítulo de relleno: deja solo el título.",
+    );
+    expect(lint('<header><Text as="h1" variant="title">Propuestas</Text></header>')).toEqual([]);
+  });
+});
+
 describe("Button: sin html crudo ni className", () => {
   it("marca button y Button con className", () => {
     expect(messages("<button />")).toContain(

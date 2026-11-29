@@ -45,12 +45,14 @@ describe("Text", () => {
     });
   });
 
-  it("pone role=alert solo en la variante error", () => {
+  it("pone role=alert y aria-live=polite solo en la variante error", () => {
+    expect(render("error")).toContain("aria-live=" + quote + "polite" + quote);
     expect(render("error")).toContain("role=" + quote + "alert" + quote);
     variants
       .filter(([variant]) => variant !== "error")
       .forEach(([variant]) => {
         expect(render(variant)).not.toContain("role=" + quote + "alert" + quote);
+        expect(render(variant)).not.toContain("aria-live=");
       });
   });
 });

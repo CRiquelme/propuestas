@@ -1,7 +1,6 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { ProposalDataSheet } from "@/features/proposals/components/editor/proposal-data-sheet";
 import { ProposalTitle } from "@/features/proposals/components/editor/proposal-title";
@@ -24,7 +23,6 @@ export function ProposalHeader({ proposal, onChange, onDelete }: Props) {
   return (
     <header className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
-        <Text variant="eyebrow">{editorCopy.eyebrow}</Text>
         <ProposalTitle
           title={title}
           editing={editingTitle}
@@ -34,7 +32,6 @@ export function ProposalHeader({ proposal, onChange, onDelete }: Props) {
           onStartEdit={startTitleEdit}
           onFinishEdit={finishTitleEdit}
         />
-        <Text variant="muted">{editorCopy.pageDescription}</Text>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <ProposalDataSheet

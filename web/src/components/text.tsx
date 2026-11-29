@@ -32,8 +32,9 @@ export type TextProps = {
 
 export function Text({ as: Tag = "p", variant = "body", id, children }: TextProps): JSX.Element {
   const role = variant === "error" ? "alert" : undefined;
+  const ariaLive = variant === "error" ? "polite" : undefined;
   return (
-    <Tag id={id} role={role} className={textVariants({ variant })}>
+    <Tag id={id} role={role} aria-live={ariaLive} className={textVariants({ variant })}>
       {children}
     </Tag>
   );

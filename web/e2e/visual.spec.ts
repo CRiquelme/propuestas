@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { origin } from "../src/lib/origins";
 import {
   captureScreen,
@@ -146,9 +146,17 @@ async function capture(
   viewport: Viewport,
   screen: string,
   theme: CaptureTheme = "claro",
-  options: { fullPage?: boolean; mask?: ReturnType<typeof saveStatusMask> } = {},
+  options: {
+    fullPage?: boolean;
+    mask?: ReturnType<typeof saveStatusMask>;
+    target?: Locator;
+  } = {},
 ): Promise<void> {
   await captureScreen(page, screen, viewport.width, theme, options);
+}
+
+function editorContent(page: Page): Locator {
+  return page.locator('#contenido-principal [data-slot="scroll-area-viewport"] > div').first();
 }
 
 for (const viewport of viewports) {
@@ -187,6 +195,7 @@ for (const viewport of viewports) {
       await page.getByRole("button", { name: "Abrir propuestas" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await waitForDialogSettled(page);
+      await expect(page.locator('[data-slot="tooltip-content"]:visible')).toHaveCount(0);
       await capture(page, viewport, "sidebar-abierta");
       await capture(page, viewport, "sidebar-abierta", "oscuro");
       await page
@@ -205,13 +214,21 @@ for (const viewport of viewports) {
       timeout: 15_000,
     });
     await fillEditor(page, viewport);
-    await openProposalData(page);
     await capture(page, viewport, "editor", "claro", {
-      fullPage: true,
+      target: editorContent(page),
       mask: saveStatusMask(page),
     });
     await capture(page, viewport, "editor", "oscuro", {
-      fullPage: true,
+      target: editorContent(page),
+      mask: saveStatusMask(page),
+    });
+    await openProposalData(page);
+    await capture(page, viewport, "editor-datos", "claro", {
+      target: editorContent(page),
+      mask: saveStatusMask(page),
+    });
+    await capture(page, viewport, "editor-datos", "oscuro", {
+      target: editorContent(page),
       mask: saveStatusMask(page),
     });
     await closeProposalData(page);

@@ -37,6 +37,10 @@ export const designSyntax = [
     "Tipografía con <Text variant as> de @/components/text, no className en p/h*/span/dt/dd.",
   ),
   sel(
+    "JSXOpeningElement[name.name='Text'] > JSXAttribute[name.name='variant'][value.value='eyebrow']",
+    "Títulos sin eyebrow ni subtítulo de relleno: deja solo el título.",
+  ),
+  sel(
     "ExportNamedDeclaration > FunctionDeclaration[id.name=/Defaults$/]",
     "Nada de funciones *Defaults: pon los defaults en la desestructuración de props.",
   ),
