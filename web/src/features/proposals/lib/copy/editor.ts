@@ -1,5 +1,6 @@
 export const editorCopy = {
   eyebrow: "Propuesta",
+  pageDescription: "Completa los datos, ajusta los ítems y revisa los totales.",
   delete: {
     button: "Eliminar propuesta",
     title: "¿Eliminar esta propuesta?",

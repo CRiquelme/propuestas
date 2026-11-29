@@ -4,4 +4,5 @@ export const commonCopy = {
   email: "Correo",
   createAccount: "Crear cuenta",
   newProposal: "Nueva propuesta",
+  skipToContent: "Saltar al contenido",
 } as const;

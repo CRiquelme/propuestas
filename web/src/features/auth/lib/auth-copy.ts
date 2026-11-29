@@ -19,6 +19,7 @@ type AuthFormCopy = Record<AuthMode, AuthCopy> & {
     password: string;
     passwordConfirmation: string;
   };
+  formDescription: string;
   tryWithoutAccount: string;
   genericError: string;
 };
@@ -29,6 +30,7 @@ export const authCopy: AuthFormCopy = {
     password: "Contraseña",
     passwordConfirmation: "Confirmar contraseña",
   },
+  formDescription: "Ingresa tus datos para continuar.",
   tryWithoutAccount: "Probar sin cuenta",
   genericError: "No se pudo completar la solicitud.",
   login: {

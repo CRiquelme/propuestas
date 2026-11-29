@@ -45,6 +45,11 @@ function pairs(theme: Theme, tokens: Tokens): Array<[string, string, string]> {
     ["destructive", token(tokens, "destructive"), fondoDestructivo],
     ["warning-foreground/warning", token(tokens, "warning-foreground"), token(tokens, "warning")],
     ["sidebar-foreground/sidebar", token(tokens, "sidebar-foreground"), token(tokens, "sidebar")],
+    [
+      "sidebar-muted-foreground/sidebar",
+      token(tokens, "sidebar-muted-foreground"),
+      token(tokens, "sidebar"),
+    ],
   ];
 }
 
