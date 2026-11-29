@@ -70,6 +70,24 @@
       "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
       "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
       "installMode": "copy"
+    },
+    "anti-slop": {
+      "sourceType": "local"
+    },
+    "infer-conventions": {
+      "sourceType": "local"
+    },
+    "laravel-best-practices": {
+      "sourceType": "local"
+    },
+    "revisar": {
+      "sourceType": "local"
+    },
+    "testing-best-practices": {
+      "sourceType": "local"
+    },
+    "verificar": {
+      "sourceType": "local"
     }
   }
 }
