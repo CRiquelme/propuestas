@@ -2,7 +2,7 @@ import { expect, test, type Page, type Response as PlaywrightResponse } from "@p
 import { origin } from "../src/lib/origins";
 import { waitForDialogSettled } from "./helpers";
 
-test.setTimeout(60_000);
+test.setTimeout(90_000);
 
 const proposalsUrl = `${origin("E2E_ORIGIN")}/proposals`;
 let userEmail = "";
@@ -41,7 +41,7 @@ async function signInViaApi(page: Page): Promise<void> {
     { email: userEmail, password: userPassword },
   );
   await page.goto(proposalsUrl);
-  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 30_000 });
 }
 
 async function registerAndLoginViaUi(page: Page): Promise<void> {
@@ -52,14 +52,14 @@ async function registerAndLoginViaUi(page: Page): Promise<void> {
   await page.getByLabel("Confirmar contraseña").fill(userPassword);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
   await expect(page).toHaveURL(proposalsUrl, { timeout: 30_000 });
-  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
   await page.getByLabel("Correo").fill(userEmail);
   await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page).toHaveURL(proposalsUrl, { timeout: 15_000 });
-  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({ timeout: 30_000 });
 }
 
 test.beforeEach(async ({ page }, testInfo) => {

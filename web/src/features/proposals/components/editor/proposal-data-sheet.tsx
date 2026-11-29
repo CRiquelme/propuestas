@@ -48,6 +48,7 @@ export function ProposalDataFields({ proposal, onChange }: DataFieldsProps) {
           <Input
             id="email"
             type="email"
+            spellCheck={false}
             value={fieldValue(email)}
             onChange={(event) => {
               onChange(updateProposalField(proposal, "email", event.currentTarget.value));
@@ -88,7 +89,7 @@ export function ProposalDataSheet({ proposal, open, onChange, onOpenChange }: Pr
         <TooltipContent>{editorCopy.header.data}</TooltipContent>
       </Tooltip>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent className="overflow-auto xl:max-w-lg">
+        <SheetContent className="overscroll-contain overflow-auto xl:max-w-lg">
           <SheetHeader>
             <SheetTitle>{editorCopy.header.data}</SheetTitle>
             <SheetDescription>{editorCopy.header.dataDescription}</SheetDescription>

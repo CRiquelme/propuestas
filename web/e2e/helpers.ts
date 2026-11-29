@@ -83,17 +83,21 @@ export async function captureScreen(
   screen: string,
   width: number,
   theme: CaptureTheme,
-  options: { fullPage?: boolean; mask?: Locator[] } = {},
+  options: { fullPage?: boolean; mask?: Locator[]; target?: Locator } = {},
 ): Promise<void> {
   await prepareCapture(page, theme);
   if (width === 390) {
     await expect(page.locator("body")).toHaveJSProperty("scrollWidth", width);
   }
-  await page.screenshot({
+  const captureOptions = {
     path: `test-results/visual/${screen}-${String(width)}-${theme}.png`,
-    animations: "disabled",
-    caret: "hide",
-    fullPage: options.fullPage ?? false,
+    animations: "disabled" as const,
+    caret: "hide" as const,
     mask: options.mask ?? [],
-  });
+  };
+  if (options.target) {
+    await options.target.screenshot(captureOptions);
+    return;
+  }
+  await page.screenshot({ ...captureOptions, fullPage: options.fullPage ?? false });
 }

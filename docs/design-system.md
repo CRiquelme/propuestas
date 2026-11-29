@@ -73,7 +73,7 @@ Por defecto `as="p"` y `variant="body"`. No acepta `className`. Variantes (una s
 | `strong`  | `text-sm font-semibold`                              | texto destacado                           |
 | `muted`   | `text-sm text-muted-foreground`                      | texto secundario                          |
 | `value`   | `font-semibold`                                      | valores de un resumen (`dd`)              |
-| `error`   | `text-sm text-destructive`                           | errores; añade `role="alert"`             |
+| `error`   | `text-sm text-destructive`                           | errores; `role="alert"` y `aria-live="polite"` |
 
 `as` cambia solo la etiqueta, sin cambiar el estilo: `as="h2"` para títulos, `as="dt"`/`as="dd"` para el resumen de totales. Las clases de layout (gap, margen, padding, `group-data-[collapsible=icon]:hidden`) van en un `div` contenedor, no en el elemento de texto. Si falta una variante, se reporta y la decide el CTO: no se inventa una clase ni se edita shadcn.
 
@@ -140,6 +140,7 @@ Generado con `corepack pnpm dlx shadcn@4.23.0 add native-select` desde `web/`; n
 - `Sidebar` con `SidebarProvider`, `SidebarInset`, `SidebarHeader`, `SidebarContent`, `SidebarFooter` y `SidebarMenu*`: navegación lateral de la app; el botón móvil sale de `SidebarTrigger`.
 - `Sheet` con `SheetTrigger`, `SheetContent`, `SheetHeader`, `SheetTitle` y `SheetDescription`: panel lateral modal para tareas que no merecen una página.
 - `Tooltip` con `TooltipProvider`, `TooltipTrigger` y `TooltipContent`: ayuda corta al pasar el cursor o enfocar; nunca información indispensable.
+- Las capturas E2E del editor toman el div interior del `ScrollArea` del contenido, no `fullPage`: el `body` ya no hace scroll.
 
 ### Mapa de estados de guardado (`features/proposals/lib/save-status.ts`)
 

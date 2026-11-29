@@ -44,7 +44,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     alternativeHref,
     showRegisterFields,
   } = authCopy[mode];
-  const { email, tagline } = commonCopy;
+  const { email } = commonCopy;
 
   return (
     <main
@@ -54,16 +54,21 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     >
       <div className="w-full max-w-md rounded-xl border bg-card p-6 shadow-none md:p-8">
         <header className="mb-6 flex flex-col gap-1">
-          <Text variant="eyebrow">{tagline}</Text>
           <Text variant="title" as="h1">
             {title}
           </Text>
-          <Text variant="muted">{authCopy.formDescription}</Text>
         </header>
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           {showRegisterFields && <NameField label={name} />}
           <FormField id="email" label={email}>
-            <Input id="email" name="email" type="email" autoComplete="email" required />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              spellCheck={false}
+              required
+            />
           </FormField>
           <FormField id="password" label={password}>
             <Input

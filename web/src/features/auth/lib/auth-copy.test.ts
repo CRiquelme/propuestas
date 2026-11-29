@@ -61,6 +61,7 @@ describe("authCopy", () => {
   });
 
   it("toma del copy común los textos compartidos", () => {
+    expect(authCopy).not.toHaveProperty("formDescription");
     const textosPropios = [
       ...Object.values(authCopy.fields),
       authCopy.tryWithoutAccount,
@@ -68,7 +69,6 @@ describe("authCopy", () => {
       ...textosDelModo("login"),
       ...textosDelModo("register"),
     ];
-    expect(textosPropios).not.toContain(commonCopy.tagline);
     expect(textosPropios).not.toContain(commonCopy.email);
   });
 });

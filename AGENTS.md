@@ -45,6 +45,9 @@ Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno 
 - Sin lógica de dominio en la UI ni identificadores en español: revisión del PR (no automatizable).
 - Nombres en inglés en el código y textos visibles en español.
 - Sin `useEffect` ni `eslint-disable`.
+- Títulos sin eyebrow ni subtítulo de relleno: solo el título en los encabezados de página; lo impone el selector ESLint de `Text variant="eyebrow"` y el e2e `encabezados.spec.ts`.
+- Estados vacíos y de error sin Card ni borde: se renderizan directo en el área de contenido; lo impone `web/src/features/proposals/components/workspace/workspace-empty.test.ts`.
+- Jerarquía del sidebar: el título usa variante de `Text` con fuente de títulos, por encima de los ítems de cuerpo; lo impone `web/src/features/proposals/components/sidebar/sidebar.test.ts`.
 - Capturas E2E: esperar a que termine la animación del diálogo con `waitForDialogSettled` (`web/e2e/helpers.ts`) y capturar con `animations: "disabled"`.
 - Evidencia visual: `pnpm --dir web run e2e -g "capturas visuales"` guarda las capturas en `web/test-results/visual/`; `python3 scripts/compare-captures.py antes despues` las compara.
 - Tema: preset shadcn b5utENHtc8 (ver docs/design-system.md → Tema y tokens).

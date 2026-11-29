@@ -31,4 +31,8 @@ describe("ProposalTitle", () => {
     expect(html).toContain('maxLength="255"');
     expect(html).not.toContain("Editar título");
   });
+
+  it("no roba el foco al empezar a editar", () => {
+    expect(render(true)).not.toContain("autofocus");
+  });
 });

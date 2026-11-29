@@ -22,7 +22,6 @@ export function ProposalTitle({ title, editing, onChange, onStartEdit, onFinishE
         <Input
           id="proposal-title"
           aria-label={editorCopy.header.title}
-          autoFocus
           maxLength={255}
           value={title}
           onChange={(event) => {
