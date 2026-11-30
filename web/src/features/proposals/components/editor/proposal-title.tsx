@@ -31,7 +31,7 @@ export function ProposalTitle({
       )}
       {!editing && (
         <>
-          <Text as="h2" variant="title">
+          <Text as="h1" variant="title">
             {proposalTitle(title)}
           </Text>
           <Button

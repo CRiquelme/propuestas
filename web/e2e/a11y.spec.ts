@@ -44,7 +44,7 @@ async function createAccount(page: Page): Promise<void> {
 
 async function checkStructure(page: Page, screen: string): Promise<void> {
   await expect(page.locator("main"), `${screen}: main`).toHaveCount(1);
-  await expect(page.locator("h1"), `${screen}: h1`).toHaveCount(1);
+  await expect(page.locator("h1"), screen + ": h1").toHaveCount(1);
   const levels = await page
     .locator("h1, h2, h3, h4, h5, h6")
     .evaluateAll((nodes) => nodes.map((node) => Number(node.tagName.slice(1))));
@@ -126,7 +126,7 @@ test("accesibilidad: modo prueba, listado, propuesta con ítems y borrado", asyn
   await audit(page, "modo prueba");
   await createAccount(page);
   await page.goto(proposalsUrl);
-  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
+  await expect(page.locator("#contenido-principal h1:visible")).toBeVisible();
   await audit(page, "listado");
   const create = page.getByRole("button", { name: "Nueva propuesta" });
   await expect(create).toBeEnabled({ timeout: 15_000 });
@@ -151,7 +151,7 @@ test("accesibilidad: barra lateral móvil abierta", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await createAccount(page);
   await page.goto(proposalsUrl);
-  await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible();
+  await expect(page.locator("#contenido-principal h1:visible")).toBeVisible();
   await page.getByRole("button", { name: "Abrir propuestas" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
