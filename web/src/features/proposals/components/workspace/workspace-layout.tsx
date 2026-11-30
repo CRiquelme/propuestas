@@ -1,9 +1,9 @@
 "use client";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { sidebarCopy } from "@/features/proposals/lib/copy/sidebar";
 import { ProposalSidebar } from "@/features/proposals/components/sidebar/sidebar";
-import { ProposalSidebarMobileTrigger } from "@/features/proposals/components/sidebar/proposal-sidebar-mobile-trigger";
 import { WorkspaceHeader } from "@/features/proposals/components/workspace/workspace-header";
 import type { WorkspaceLayoutProps } from "@/features/proposals/types";
 
@@ -39,7 +39,7 @@ export function WorkspaceLayout({
         <ScrollArea className="min-h-0 flex-1">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-11">
             <div className="md:hidden">
-              <ProposalSidebarMobileTrigger />
+              <SidebarTrigger aria-label={sidebarCopy.openMobile} className="md:hidden" />
             </div>
             <WorkspaceHeader showLogoutError={showLogoutError} />
             {children}

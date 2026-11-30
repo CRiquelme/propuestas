@@ -1,14 +1,30 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ProposalSidebarTitle } from "./proposal-sidebar-title";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { ProposalSidebar } from "./sidebar";
 
-describe("ProposalSidebarTitle", () => {
-  it("usa una variante de título del design system", () => {
-    const html = renderToStaticMarkup(createElement(ProposalSidebarTitle));
-    const quote = String.fromCharCode(34);
+describe("ProposalSidebar", () => {
+  it("usa la variante de título del design system para el nombre de la app", () => {
+    const sidebar = createElement(ProposalSidebar, {
+      proposals: [],
+      currentProposalId: null,
+      showLogout: false,
+      logoutPending: false,
+      onSelect: () => {},
+      onCreate: () => {},
+      onLogout: () => {},
+    });
+    const tree = createElement(
+      SidebarProvider,
+      null,
+      createElement(TooltipProvider, null, sidebar),
+    );
+    const html = renderToStaticMarkup(tree);
+    const headingClass = html.match(/<p class="([^"]*)">[^<]*<\/p>/)?.[1] ?? "";
 
-    expect(html).toContain("class=" + quote + "font-heading text-lg font-semibold" + quote);
-    expect(html).not.toContain("text-sm");
+    expect(headingClass).toContain("font-heading text-lg font-semibold");
+    expect(headingClass).not.toContain("text-sm");
   });
 });
