@@ -1,7 +1,7 @@
 import type { SyntheticEvent } from "react";
 import type { AuthUser } from "@/features/auth/api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { authCopy } from "@/features/auth/lib/auth-copy";
+import { authCopy } from "@/features/auth/lib/copy/auth-copy";
 import { useAuthForm } from "./use-auth-form";
 
 type MutationOptions = {

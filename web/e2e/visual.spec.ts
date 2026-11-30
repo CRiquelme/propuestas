@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
-import { origin } from "../src/lib/origins";
+import { origin } from "../src/shared/http/origins";
 import {
   captureScreen,
   createAccountViaApi,

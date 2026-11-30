@@ -1,7 +1,7 @@
 "use client";
 
 import { Text } from "@/components/text";
-import { commonCopy } from "@/lib/copy";
+import { commonCopy } from "@/shared/copy/copy";
 
 export function ProposalSidebarTitle() {
   return (

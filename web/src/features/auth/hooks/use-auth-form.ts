@@ -6,7 +6,7 @@ import type { SyntheticEvent } from "react";
 import { login, register } from "@/features/auth/api";
 import { loginFormSchema, registerFormSchema } from "@/features/auth/api/schemas/auth";
 import { firstZodMessage } from "@/lib/api-request";
-import { authCopy, type AuthMode } from "@/features/auth/lib/auth-copy";
+import { authCopy, type AuthMode } from "@/features/auth/lib/copy/auth-copy";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
 

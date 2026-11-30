@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { origin } from "../src/lib/origins";
+import { origin } from "../src/shared/http/origins";
 import { waitForDialogSettled } from "./helpers";
 
 test.setTimeout(60_000);

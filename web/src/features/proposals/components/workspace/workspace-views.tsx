@@ -8,7 +8,7 @@ import { WorkspaceSkeleton } from "@/features/proposals/components/workspace/wor
 import type {
   WorkspaceBodyState,
   WorkspaceViewState,
-} from "@/features/proposals/lib/workspace-view";
+} from "@/features/proposals/lib/workspace/workspace-view";
 import type { Proposal, WorkspaceBodyProps, WorkspaceViewProps } from "@/features/proposals/types";
 
 function WorkspaceEmptyBody({ emptyTitle, showCreateError }: WorkspaceBodyProps) {

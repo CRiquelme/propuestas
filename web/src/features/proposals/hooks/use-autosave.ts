@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { ProposalDataSource } from "@/features/proposals/api/data-source";
-import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
+import { upsertProposalInList } from "@/features/proposals/lib/data/proposal-cache";
 import { createSaveController } from "@/features/proposals/lib/save-controller";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
 import type { Proposal } from "@/features/proposals/types";

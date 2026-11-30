@@ -4,9 +4,9 @@ import { FormField } from "@/components/form-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
-import { fieldValue, updateProposalField } from "@/features/proposals/lib/proposal-fields";
+import { fieldValue, updateProposalField } from "@/features/proposals/lib/editor/proposal-fields";
 import type { ProposalDataFieldsProps } from "@/features/proposals/types";
-import { commonCopy } from "@/lib/copy";
+import { commonCopy } from "@/shared/copy/copy";
 
 export function ProposalDataFields({ proposal, onChange }: ProposalDataFieldsProps) {
   const { applicant, email, description } = proposal;

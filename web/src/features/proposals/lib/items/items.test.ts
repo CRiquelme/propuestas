@@ -5,7 +5,7 @@ import {
   isCompleteProposalItem,
   parseItemHours,
 } from "./items";
-import type { ProposalItem } from "../types";
+import type { ProposalItem } from "@/features/proposals/types";
 
 describe("ítems de propuesta", () => {
   it("conserva filas incompletas sin sumarlas al costo", () => {

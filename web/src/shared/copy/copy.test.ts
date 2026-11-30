@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { editorCopy } from "../features/proposals/lib/copy/editor";
-import { workspaceCopy } from "../features/proposals/lib/copy/workspace";
+import { editorCopy } from "@/features/proposals/lib/copy/editor";
+import { workspaceCopy } from "@/features/proposals/lib/copy/workspace";
 import { commonCopy } from "./copy";
 
 type CopyFiles = Record<string, unknown>;
@@ -12,8 +12,9 @@ function normalizePath(path: string): string {
 export function isCopyModulePath(path: string): boolean {
   const clean = normalizePath(path);
   if (/\.test\.(ts|tsx|mjs)$/.test(clean)) return false;
-  if (clean === "copy.ts" || clean === "lib/copy.ts") return true;
+  if (["copy.ts", "lib/copy.ts", "shared/copy/copy.ts"].includes(clean)) return true;
   if (/^features\/[^/]+\/lib\/[^/]+-copy\.ts$/.test(clean)) return true;
+  if (/^features\/[^/]+\/lib\/copy\/[^/]+-copy\.ts$/.test(clean)) return true;
   return /^features\/[^/]+\/lib\/copy\/[^/]+\.ts$/.test(clean);
 }
 
@@ -36,7 +37,7 @@ export function findCopyIssues(files: CopyFiles): string[] {
   const selected = Object.entries(files).filter(([path]) => isCopyModulePath(path));
   const shared = new Set<string>();
   for (const [path, module] of selected) {
-    if (normalizePath(path) === "copy.ts" || normalizePath(path) === "lib/copy.ts") {
+    if (["copy.ts", "lib/copy.ts", "shared/copy/copy.ts"].includes(normalizePath(path))) {
       collectStrings(module, shared);
     }
   }
@@ -62,12 +63,7 @@ export function findCopyIssues(files: CopyFiles): string[] {
 }
 
 const loaded = import.meta.glob<Record<string, unknown>>(
-  [
-    "./copy.ts",
-    "../features/*/lib/*-copy.ts",
-    "../features/*/lib/copy/*.ts",
-    "!../features/*/lib/copy/*.test.ts",
-  ],
+  ["./copy.ts", "../../features/*/lib/copy/*.ts", "!../../features/*/lib/copy/*.test.ts"],
   { eager: true },
 );
 
@@ -103,7 +99,7 @@ describe("findCopyIssues", () => {
     expect(
       findCopyIssues({
         "./copy.ts": { commonCopy: { createAccount: "Crear cuenta" } },
-        "../features/auth/lib/auth-copy.ts": { title: "Crear cuenta" },
+        "features/auth/lib/copy/auth-copy.ts": { title: "Crear cuenta" },
       }),
     ).toHaveLength(0);
   });

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { origin } from "../src/lib/origins";
+import { origin } from "../src/shared/http/origins";
 import { waitForDialogSettled } from "./helpers";
 
 test.setTimeout(90_000);

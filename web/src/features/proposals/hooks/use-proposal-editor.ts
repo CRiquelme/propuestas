@@ -7,11 +7,11 @@ import { useProposalQuery } from "@/features/proposals/hooks/use-queries";
 import {
   addItemToCurrentProposal,
   removeItemFromCurrentProposal,
-} from "@/features/proposals/lib/item-mutations";
+} from "@/features/proposals/lib/items/item-mutations";
 import {
   removeProposalFromList,
   upsertProposalInList,
-} from "@/features/proposals/lib/proposal-cache";
+} from "@/features/proposals/lib/data/proposal-cache";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
 import type { Proposal, ProposalItem } from "@/features/proposals/types";
 

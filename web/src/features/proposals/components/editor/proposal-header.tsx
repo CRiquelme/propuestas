@@ -6,7 +6,7 @@ import { ProposalDataSheet } from "@/features/proposals/components/editor/propos
 import { ProposalTitle } from "@/features/proposals/components/editor/proposal-title";
 import { useProposalHeader } from "@/features/proposals/hooks/use-proposal-header";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
-import { updateProposalField } from "@/features/proposals/lib/proposal-fields";
+import { updateProposalField } from "@/features/proposals/lib/editor/proposal-fields";
 import type { ProposalHeaderProps } from "@/features/proposals/types";
 
 export function ProposalHeader({ proposal, onChange, onDelete }: ProposalHeaderProps) {

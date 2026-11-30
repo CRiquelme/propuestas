@@ -4,9 +4,9 @@ import { DataTable } from "@/components/data-table";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { itemsCopy } from "@/features/proposals/lib/copy/items";
-import { calculateProposalItemsCost } from "@/features/proposals/lib/items";
+import { calculateProposalItemsCost } from "@/features/proposals/lib/items/items";
 import type { ProposalItemsTableProps } from "@/features/proposals/types";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency } from "@/shared/format/format";
 import { buildItemColumns } from "./items-table-columns";
 
 export function ProposalItemsTable({

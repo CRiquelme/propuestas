@@ -1,9 +1,9 @@
-import type { TotalsRow } from "@/features/proposals/lib/totals-view";
+import type { TotalsRow } from "@/features/proposals/lib/totals/totals-view";
 import type { ProposalDataSource } from "@/features/proposals/api/data-source";
 import type {
   WorkspaceBodyState,
   WorkspaceViewState,
-} from "@/features/proposals/lib/workspace-view";
+} from "@/features/proposals/lib/workspace/workspace-view";
 import type { ReactNode } from "react";
 
 export type ProposalItem = {

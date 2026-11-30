@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { origin, portOf } from "./src/lib/origins";
+import { origin, portOf } from "./src/shared/http/origins";
 
 const e2eOrigin = origin("E2E_ORIGIN");
 

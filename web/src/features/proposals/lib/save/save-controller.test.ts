@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createSaveController } from "./save-controller";
+import { createSaveController } from "@/features/proposals/lib/save-controller";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
-import { INVALID_HOURLY_RATE_MESSAGE } from "@/features/proposals/lib/hourly-rate";
+import { INVALID_HOURLY_RATE_MESSAGE } from "@/features/proposals/lib/save/hourly-rate";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
 import type { Proposal } from "@/features/proposals/types";
 
