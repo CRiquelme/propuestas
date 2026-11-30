@@ -4,10 +4,11 @@ import { PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarHeader, SidebarTrigger } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Text } from "@/components/text";
 import { ProposalSidebarList } from "@/features/proposals/components/sidebar/sidebar-sections";
 import { ProposalSidebarLogout } from "@/features/proposals/components/sidebar/proposal-sidebar-logout";
-import { ProposalSidebarTitle } from "@/features/proposals/components/sidebar/proposal-sidebar-title";
 import { useProposalSidebar } from "@/features/proposals/hooks/use-proposal-sidebar";
+import { commonCopy } from "@/shared/copy/copy";
 import type { ProposalSidebarProps } from "@/features/proposals/types";
 
 export function ProposalSidebar({
@@ -30,7 +31,9 @@ export function ProposalSidebar({
       <SidebarHeader className="gap-3 px-3 py-4 md:px-4 md:pt-10 md:pb-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-h-8 min-w-0 items-center pl-2 group-data-[collapsible=icon]:hidden">
-            <ProposalSidebarTitle />
+            <Text as="p" variant="section">
+              {commonCopy.appName}
+            </Text>
           </div>
           <div className="flex items-center gap-1">
             <Tooltip>
