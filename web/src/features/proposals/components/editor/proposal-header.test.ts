@@ -37,7 +37,8 @@ function render() {
 describe("ProposalHeader", () => {
   it("integra el título inline, los datos y el borrado sin campo duplicado", () => {
     const html = render();
-    expect(html).toContain("<h2");
+    expect(html).toContain("<h1");
+    expect(html).not.toContain("<h2");
     expect(html).toContain("Propuesta de prueba");
     expect(html).toContain('aria-label="Editar título"');
     expect(html).toContain('aria-label="Datos de la propuesta"');

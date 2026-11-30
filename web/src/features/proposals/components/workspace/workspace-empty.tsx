@@ -12,12 +12,12 @@ export function WorkspaceEmpty({ title, showCreateError }: Props) {
       <div className="rounded-full bg-muted p-3 text-muted-foreground">
         <FileTextIcon aria-hidden="true" className="size-6" />
       </div>
-      <div className="flex flex-col gap-1">
-        <Text as="h2" variant="heading">
+      <header className="flex flex-col gap-1">
+        <Text as="h1" variant="heading">
           {title}
         </Text>
-        <Text variant="muted">{workspaceCopy.emptyDescription}</Text>
-      </div>
+      </header>
+      <Text variant="muted">{workspaceCopy.emptyDescription}</Text>
       {showCreateError && <Text variant="error">{workspaceCopy.createError}</Text>}
     </div>
   );

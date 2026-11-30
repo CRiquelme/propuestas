@@ -18,7 +18,7 @@ function render(editing: boolean) {
 describe("ProposalTitle", () => {
   it("muestra el título como encabezado con botón de lápiz en lectura", () => {
     const html = render(false);
-    expect(html).toContain("<h2");
+    expect(html).toContain("<h1");
     expect(html).toContain("Propuesta de prueba");
     expect(html).toContain('aria-label="Editar título"');
     expect(html).not.toContain("proposal-title");

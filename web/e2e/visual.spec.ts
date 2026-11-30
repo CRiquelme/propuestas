@@ -182,7 +182,7 @@ for (const viewport of viewports) {
 
     await createAccountViaApi(page, email, accountPassword);
     await page.goto(proposalsUrl);
-    await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({
+    await expect(page.locator("#contenido-principal h1:visible")).toBeVisible({
       timeout: 15_000,
     });
     await createProposal(page, viewport);
@@ -218,7 +218,7 @@ for (const viewport of viewports) {
     await capture(page, viewport, "prueba", "claro", { mask: saveStatusMask(page) });
 
     await page.goto(proposalsUrl);
-    await expect(page.getByRole("heading", { name: "Propuestas" })).toBeVisible({
+    await expect(page.locator("#contenido-principal h1:visible")).toBeVisible({
       timeout: 15_000,
     });
     await fillEditor(page, viewport);
