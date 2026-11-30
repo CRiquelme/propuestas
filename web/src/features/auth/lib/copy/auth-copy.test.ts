@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commonCopy } from "@/lib/copy";
+import { commonCopy } from "@/shared/copy/copy";
 import { authCopy, type AuthMode } from "./auth-copy";
 
 function textosDelModo(modo: AuthMode): string[] {

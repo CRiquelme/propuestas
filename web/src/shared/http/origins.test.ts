@@ -11,7 +11,7 @@ const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "
 
 const allowed = new Map<string, string>([
   [".env.example", "única fuente de orígenes del repo"],
-  ["web/src/lib/origins.test.ts", "el propio candado contiene los patrones prohibidos"],
+  ["web/src/shared/http/origins.test.ts", "el propio candado contiene los patrones prohibidos"],
 ]);
 const forbidden = [
   "localhost:3000",

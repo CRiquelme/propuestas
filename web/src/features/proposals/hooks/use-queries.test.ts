@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createHttpDataSource } from "../api/data-source";
+import { createHttpDataSource } from "@/features/proposals/api/data-source";
 import {
   proposalListQueryOptions,
   proposalQueryOptions,

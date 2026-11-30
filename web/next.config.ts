@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { origin } from "./src/lib/origins";
+import { origin } from "./src/shared/http/origins";
 
 const nextConfig: NextConfig = {
   /* config options here */

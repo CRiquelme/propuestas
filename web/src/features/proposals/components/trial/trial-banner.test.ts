@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { contrastRatio } from "@/lib/theme-contrast";
-import { commonCopy } from "@/lib/copy";
+import { contrastRatio } from "@/shared/format/theme-contrast";
+import { commonCopy } from "@/shared/copy/copy";
 import { trialCopy } from "@/features/proposals/lib/copy/trial";
 import { TrialBanner } from "./trial-banner";
 

@@ -11,9 +11,9 @@ import { createTrialDataSource } from "@/features/proposals/api/trial-data-sourc
 import { usePendingOpenRequest } from "@/features/proposals/hooks/use-pending-open-id";
 import { useProposalsQuery } from "@/features/proposals/hooks/use-queries";
 import { useWorkspaceActions } from "@/features/proposals/hooks/use-proposals-workspace-actions";
-import { loadEditorDraft } from "@/features/proposals/lib/editor-draft";
-import { useLastOpenedId } from "@/features/proposals/lib/last-opened";
-import { resolveSelectedId } from "@/features/proposals/lib/selection";
+import { loadEditorDraft } from "@/features/proposals/lib/editor/editor-draft";
+import { useLastOpenedId } from "@/features/proposals/lib/session/last-opened";
+import { resolveSelectedId } from "@/features/proposals/lib/session/selection";
 import { useSelectionStore } from "@/features/proposals/stores/selection-store";
 import type { Proposal } from "@/features/proposals/types";
 

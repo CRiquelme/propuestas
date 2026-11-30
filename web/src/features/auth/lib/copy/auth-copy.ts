@@ -1,4 +1,4 @@
-import { commonCopy } from "@/lib/copy";
+import { commonCopy } from "@/shared/copy/copy";
 
 export type AuthMode = "login" | "register";
 

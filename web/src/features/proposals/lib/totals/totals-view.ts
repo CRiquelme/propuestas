@@ -1,7 +1,7 @@
-import { calculateProposalItemsCost } from "@/features/proposals/lib/items";
+import { calculateProposalItemsCost } from "@/features/proposals/lib/items/items";
 import { totalsCopy } from "@/features/proposals/lib/copy/totals";
-import { calculateProposalTotals } from "@/features/proposals/lib/totals";
-import { formatCurrency } from "@/lib/format";
+import { calculateProposalTotals } from "@/features/proposals/lib/totals/totals";
+import { formatCurrency } from "@/shared/format/format";
 import type {
   InvoiceTotals,
   Proposal,

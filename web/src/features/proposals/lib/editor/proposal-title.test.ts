@@ -1,4 +1,4 @@
-import { commonCopy } from "@/lib/copy";
+import { commonCopy } from "@/shared/copy/copy";
 import { describe, expect, it } from "vitest";
 import { proposalTitle } from "./proposal-title";
 

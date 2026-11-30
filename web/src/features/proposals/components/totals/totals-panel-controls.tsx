@@ -8,7 +8,7 @@ import {
   parseAmountBasis,
   parseDocumentType,
   parseTaxYear,
-} from "@/features/proposals/lib/totals-options";
+} from "@/features/proposals/lib/totals/totals-options";
 import type { ProposalTotalsControlsProps } from "@/features/proposals/types";
 
 export function ProposalTotalsControls({

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono, Public_Sans, Oxanium } from "next/font/google";
 import { cn } from "cn";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { commonCopy } from "@/lib/copy";
+import { commonCopy } from "@/shared/copy/copy";
 import { QueryProvider } from "@/providers/query-provider";
 import "./globals.css";
 

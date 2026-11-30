@@ -1,7 +1,7 @@
 import {
   INVALID_HOURLY_RATE_MESSAGE,
   isValidHourlyRate,
-} from "@/features/proposals/lib/hourly-rate";
+} from "@/features/proposals/lib/save/hourly-rate";
 import { createDebounce, createSaveRunner } from "@/features/proposals/lib/save-controller-runtime";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
 import type { Proposal, ProposalItem } from "@/features/proposals/types";

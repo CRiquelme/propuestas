@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import type { ProposalDataSource } from "@/features/proposals/api/data-source";
 import { workspaceCopy } from "@/features/proposals/lib/copy/workspace";
-import { loadEditorDraft } from "@/features/proposals/lib/editor-draft";
-import { lastOpenedKey, writeLastOpened } from "@/features/proposals/lib/last-opened";
-import { upsertProposalInList } from "@/features/proposals/lib/proposal-cache";
-import { resolveWorkspaceView } from "@/features/proposals/lib/workspace-view";
+import { loadEditorDraft } from "@/features/proposals/lib/editor/editor-draft";
+import { lastOpenedKey, writeLastOpened } from "@/features/proposals/lib/session/last-opened";
+import { upsertProposalInList } from "@/features/proposals/lib/data/proposal-cache";
+import { resolveWorkspaceView } from "@/features/proposals/lib/workspace/workspace-view";
 import type { Proposal } from "@/features/proposals/types";
 
 type ActionDeps = {

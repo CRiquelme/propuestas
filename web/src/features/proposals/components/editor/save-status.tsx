@@ -3,7 +3,7 @@
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
-import { SAVE_STATUS, statusDotVariants } from "@/features/proposals/lib/save-status";
+import { SAVE_STATUS, statusDotVariants } from "@/features/proposals/lib/editor/save-status";
 import type { SaveStatusProps } from "@/features/proposals/types";
 
 export function SaveStatus({ state, error, onRetry }: SaveStatusProps) {

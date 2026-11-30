@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { ProposalsWorkspace } from "@/features/proposals/components/workspace/proposals-workspace";
-import { SessionSkeleton } from "@/features/proposals/components/workspace/workspace-skeleton";
+import { SessionSkeleton } from "@/features/proposals/components/session/session-skeleton";
 import { TrialBanner } from "@/features/proposals/components/trial/trial-banner";
 
 export default function TrialPage() {

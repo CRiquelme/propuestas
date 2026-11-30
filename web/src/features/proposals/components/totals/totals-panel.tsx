@@ -7,7 +7,7 @@ import {
   changeProposalAmountBasis,
   changeProposalDocumentType,
   changeProposalTaxYear,
-} from "@/features/proposals/lib/totals-view";
+} from "@/features/proposals/lib/totals/totals-view";
 import type { ProposalTotalsPanelProps } from "@/features/proposals/types";
 import { ProposalTotalsControls } from "./totals-panel-controls";
 import { TotalsSummary } from "./totals-summary";

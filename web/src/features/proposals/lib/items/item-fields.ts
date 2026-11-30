@@ -1,6 +1,6 @@
 import type { ChangeEvent } from "react";
 import { itemsCopy } from "@/features/proposals/lib/copy/items";
-import { parseItemHours } from "@/features/proposals/lib/items";
+import { parseItemHours } from "@/features/proposals/lib/items/items";
 import type { ItemColumnHandlers, ProposalItem } from "@/features/proposals/types";
 
 type InputChangeEvent = ChangeEvent<HTMLInputElement>;

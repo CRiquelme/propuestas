@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createHttpDataSource } from "../api/data-source";
+import { createHttpDataSource } from "@/features/proposals/api/data-source";
 import { editorDraftKey, loadEditorDraft } from "./editor-draft";
-import { useEditorStore } from "../stores/editor-store";
+import { useEditorStore } from "@/features/proposals/stores/editor-store";
 import type { Proposal } from "@/features/proposals/types";
 
 const source = createHttpDataSource("/api");

@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { addItemToCurrentProposal } from "./item-mutations";
-import type { Proposal, ProposalItem } from "../types";
+import type { Proposal, ProposalItem } from "@/features/proposals/types";
 
 function deferred<T>() {
   let resolve: (value: T) => void = () => undefined;

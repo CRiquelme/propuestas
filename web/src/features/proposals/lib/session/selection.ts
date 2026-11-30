@@ -1,4 +1,4 @@
-import type { PendingOpenRequest } from "@/lib/pending-open-cookie";
+import type { PendingOpenRequest } from "@/shared/http/pending-open-cookie";
 
 type SelectionInput = {
   trial: boolean;

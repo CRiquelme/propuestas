@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { AuthNameField } from "@/features/auth/components/auth-name-field";
 import { AuthPasswordConfirmationField } from "@/features/auth/components/auth-password-confirmation-field";
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form";
-import { authCopy, type AuthMode } from "@/features/auth/lib/auth-copy";
-import { commonCopy } from "@/lib/copy";
+import { authCopy, type AuthMode } from "@/features/auth/lib/copy/auth-copy";
+import { commonCopy } from "@/shared/copy/copy";
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const { error, handleSubmit, pending, submitLabel } = useAuthForm(mode);

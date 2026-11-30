@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { trialCopy } from "@/features/proposals/lib/copy/trial";
-import { commonCopy } from "@/lib/copy";
+import { commonCopy } from "@/shared/copy/copy";
 
 export function TrialBanner() {
   return (

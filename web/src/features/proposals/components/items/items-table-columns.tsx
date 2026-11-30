@@ -9,9 +9,9 @@ import {
   itemRateValue,
   itemRemoveLabel,
   itemWorkValue,
-} from "@/features/proposals/lib/item-fields";
-import { calculateItemCost } from "@/features/proposals/lib/items";
-import { formatCurrency } from "@/lib/format";
+} from "@/features/proposals/lib/items/item-fields";
+import { calculateItemCost } from "@/features/proposals/lib/items/items";
+import { formatCurrency } from "@/shared/format/format";
 import type { ItemColumnHandlers, ProposalItem } from "@/features/proposals/types";
 
 export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<ProposalItem>[] {

@@ -1,6 +1,9 @@
-import { calculateProposalItemsCost, isCompleteProposalItem } from "@/features/proposals/lib/items";
+import {
+  calculateProposalItemsCost,
+  isCompleteProposalItem,
+} from "@/features/proposals/lib/items/items";
 import { proposalKeysFor } from "@/features/proposals/api/query-keys";
-import { calculateProposalTotals } from "@/features/proposals/lib/totals";
+import { calculateProposalTotals } from "@/features/proposals/lib/totals/totals";
 import type { ProposalDataSource } from "@/features/proposals/api/data-source";
 import type { AuthUser } from "@/features/auth/api";
 import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";

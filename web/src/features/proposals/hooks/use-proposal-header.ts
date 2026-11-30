@@ -4,7 +4,7 @@ import { useReducer } from "react";
 import {
   initialProposalHeaderState,
   proposalHeaderState,
-} from "@/features/proposals/lib/proposal-header-state";
+} from "@/features/proposals/lib/editor/proposal-header-state";
 
 export function useProposalHeader() {
   const [state, dispatch] = useReducer(proposalHeaderState, initialProposalHeaderState);
