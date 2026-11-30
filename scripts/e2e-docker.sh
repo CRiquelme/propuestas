@@ -2,6 +2,11 @@
 # Corre los e2e de web/ dentro de la imagen oficial de Playwright.
 # La versión de la imagen sale de @playwright/test instalado: siempre calzan.
 set -eu
+LOCK=/tmp/propuestas-e2e.lock
+case $(readlink /proc/self/fd/9 2>/dev/null || true) in
+  $LOCK) ;;
+  *) exec 9>$LOCK; flock 9 ;;
+esac
 cd "$(dirname "$0")/.."
 if [ -f ./.env ]; then set -a; . ./.env; set +a; else set -a; . ./.env.example; set +a; fi
 : "${E2E_ORIGIN:?Falta E2E_ORIGIN en .env}"
@@ -9,7 +14,8 @@ if [ -f ./.env ]; then set -a; . ./.env; set +a; else set -a; . ./.env.example; 
 : "${API_INTERNAL_ORIGIN:?Falta API_INTERNAL_ORIGIN en .env}"
 PW_VERSION=$(node -p "require('./web/node_modules/@playwright/test/package.json').version")
 IMAGE="mcr.microsoft.com/playwright:v${PW_VERSION}-noble"
-API_PROJECT=propuestas-issue1-e2e
+WORKTREE_NAME=$(basename $PWD | tr A-Z a-z | tr -c A-Za-z0-9_- -)
+API_PROJECT=${WORKTREE_NAME}-e2e
 docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml up -d --build api
 cleanup() {
   if ! docker compose -p "$API_PROJECT" -f compose.yaml -f compose.e2e.yaml down --remove-orphans >/dev/null 2>&1; then

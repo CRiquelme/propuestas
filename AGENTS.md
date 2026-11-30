@@ -1,116 +1,29 @@
 # AGENTS.md
 
-Propuestas: cotizador por horas (Laravel API + Next.js). Antes de nombrar algo, lee CONTEXT.md.
-Si existe `AGENTS.local.md` (ignorado por git), léelo: trae reglas del entorno local.
+Propuestas: cotizador por horas (Laravel API + Next.js). Lee CONTEXT.md y, si existe, `AGENTS.local.md` (ignorado).
+Código en inglés, textos visibles en español; sin identificadores en español.
 
-## Cómo trabajamos
-1. Antes de programar, explica en tus palabras qué entendiste de la issue y espera el ok.
-2. Una issue = un corte vertical chico (API + UI + test). Lógica de dominio: test primero.
-3. "Listo" solo con evidencia: `pnpm check` en verde y la captura en `evidence/<issue>.png` (siempre `evidence/`, nunca otra carpeta).
-4. Copia el patrón más cercano. Si el patrón está mal, avisa; no lo copies.
-5. No silencies errores: arregla la causa o pregunta.
-6. Nunca escribas secretos en el repo. Van en `api/.env` o `web/.env.local` (ignorados).
-7. Un refactor o tooling sin cambio visual no lleva revisor: basta `pnpm check` con E2E y, si es barata, una comparación de capturas. Un cambio de UI lleva un revisor solo sobre esa pantalla, con tope de 15 minutos. La revisión completa de la app queda para el cierre de cada Paso.
-8. Nunca uses git push --force ni --force-with-lease ni reescribas commits ya publicados sin el OK explícito de Carlos.
-9. Todo coordinador, al cerrar con push validado y local == remoto, limpia worktrees limpios cuyo HEAD sea ancestro de origin/main o de la rama del paso, y ejecuta `git worktree prune`; borra con `git branch -d` (nunca `-D` ni `--force`) las ramas locales cuyo último commit sea ancestro de origin/main o de la rama del paso, salvo main, la rama actual, las de worktree vivo y las que tengan homónima en origin y aún no estén integradas en origin/main (ramas de revisión pendientes); si `-d` se niega porque el upstream es otra rama, hace `git branch --unset-upstream <rama>` y repite `-d`; nunca borra ramas remotas.
+## Flujo
+1. Explica lo entendido de la issue y espera el ok; una issue = corte vertical chico (API + UI + test), TDD en dominio.
+2. "Listo" = `pnpm check` verde (pre-push y CI) + captura en `evidence/<issue>.png` (nunca otra carpeta). Copia el patrón cercano; si está mal, avisa. No silencies errores.
+3. Secretos solo en `api/.env` / `web/.env.local` (ignorados); nunca en el repo. Sin push `--force`, `--force-with-lease` ni reescrituras publicadas sin OK de Carlos; nunca `hooksPath=/dev/null`.
+4. Refactor/tooling sin cambio visual: check con E2E y, si es barata, comparación de capturas; UI: revisor de esa pantalla (15 min); revisión completa al cierre de cada Paso.
+5. Coordinador: tras push validado y local == remoto, limpia worktrees limpios cuyo HEAD sea ancestro y ramas locales ancestras (`git worktree prune`, `git branch -d`): nunca `-D`, `--force`, worktrees vivos ni ramas remotas; si upstream ajeno estorba, `git branch --unset-upstream`.
 
 ## Mapa
-- CONTEXT.md: glosario del dominio
-- docs/prd/: PRD corto e issues
-- docs/adr/: decisiones y su porqué
-- api/: Laravel (`app/Domain`, `Http`, `Models`, `Services`, `routes/api.php`, `tests/` con Pest)
-- web/: Next.js (`src/app/` con rutas, `src/features/<feature>/` con `api/`, `types.ts`, `components/<área>/`, `hooks/`, `stores/` y `lib/`; `e2e/` con Playwright)
-- web/src/providers/: proveedores de cliente, incluido el QueryClient
-- Los tests de lógica pura viven junto a sus módulos en `features/<feature>/lib/`
-- web/src/components/: compuestos propios con tests (`FormField`, `DataTable`, `ConfirmDialog`, `StateView`)
-- web/src/features/*/lib/copy/ y web/src/lib/copy.ts: copy por área; lo repetido entre archivos va en `commonCopy`
-- docs/design-system.md: catálogo y reglas de UI; léelo antes de tocar UI
-- web/src/components/ui/: componentes shadcn generados con `pnpm dlx shadcn@4.23.0 add`; no se editan a mano
-- .agents/skills/verificar/: cómo levantar, recorrer y dejar evidencia
+`CONTEXT.md` glosario; `docs/prd/` PRD/issues; `docs/adr/` decisiones; `docs/design-system.md` UI; `.agents/skills/verificar/` evidencia.
+`api/`: Laravel (`app/Domain`, `Http`, `Models`, `Services`, `routes/api.php`, Pest). `web/`: Next (`src/app/`, `src/features/<f>/` con `api/`, `types.ts`, `components/<área>/`, `hooks/`, `stores/`, `lib/`, `lib/copy/`, `e2e/`).
+Cliente: `web/src/providers/`, `web/src/components/` (FormField, DataTable, ConfirmDialog, StateView); shadcn en `web/src/components/ui/` y `web/src/shared/hooks/use-mobile.ts`: solo `shadcn add` (exento de strictTypeChecked y veto de `useEffect`).
 
-## Estructura del front
-- `web/src/features/<feature>/`: `components/<área>/` solo pinta; `hooks/` conecta datos y acciones; `stores/` se crea cuando la feature lo use; `lib/` guarda lógica pura con tests; `api/` contiene llamadas HTTP y data sources; los contratos van en `types.ts`; los textos viven en `lib/copy/` y lo compartido en `web/src/lib/copy.ts`.
-- El estado del cliente vive en `stores/` con Zustand; los datos del servidor siguen en React Query; los componentes leen todo vía hooks.
-- `web/src/components/ui/**` y `web/src/hooks/use-mobile.ts` son de shadcn: no se editan a mano.
-- `web/src/structure.test.ts` falla si un archivo de feature queda fuera de esas carpetas o si un `*.tsx` no está en `components/` (salvo tests).
-- ESLint prohíbe en `web/src/features/*/components/**` importar react-query, `api/`, `stores/` o `lib/last-opened`, y usar almacenamiento o cookies; límite de 120 líneas útiles. Ambos candados corren en `pnpm check`.
-- La regla `apiLocal/no-raw-fetch` limita `fetch` y `XMLHttpRequest` a `features/*/api/` y `src/lib/api-request.ts` (tests en `web/eslint/api-rules.test.mjs`).
-
-## Código del frontend
-- Un componente o hook propio apunta a quedarse cerca de 120 líneas. Si las supera o mezcla layout con orquestación de mutaciones o navegación, se parte: acciones en un hook, diálogos en un componente chico, el contenedor solo compone. La lógica pura sigue en `lib/` con tests. No se parte un archivo solo para bajar líneas. No se edita `web/src/components/ui/`.
-- Acceso a datos solo por `api/` (`features/<f>/api/` y `web/src/lib/api-request.ts`), nunca `fetch` suelto en componentes.
-- Lecturas remotas con `useQuery` y escrituras con `useMutation`, con claves estables y actualizaciones de caché tras respuestas confirmadas.
-- Contratos del API de la feature en `types.ts`; evita duplicar formatos, cálculos, tipos y validaciones.
-- El autoguardado mantiene `SerializedSaveQueue` y la revisión en `useEditorStore`. El borrador vive en el store; una respuesta vieja no lo reemplaza.
-- Sin lógica de dominio en la UI ni identificadores en español: revisión del PR (no automatizable).
-- Nombres en inglés en el código y textos visibles en español.
-- Sin `useEffect` ni `eslint-disable`.
-- Títulos sin eyebrow ni subtítulo de relleno: solo el título en los encabezados de página; lo impone el selector ESLint de `Text variant="eyebrow"` y el e2e `encabezados.spec.ts`.
-- Estados vacíos y de error sin Card ni borde: se renderizan directo en el área de contenido; lo impone `web/src/features/proposals/components/workspace/workspace-empty.test.ts`.
-- Jerarquía del sidebar: el título usa variante de `Text` con fuente de títulos, por encima de los ítems de cuerpo; lo impone `web/src/features/proposals/components/sidebar/sidebar.test.ts`.
-- Capturas E2E: esperar a que termine la animación del diálogo con `waitForDialogSettled` (`web/e2e/helpers.ts`) y capturar con `animations: "disabled"`.
-- Evidencia visual: `pnpm --dir web run e2e -g "capturas visuales"` guarda las capturas en `web/test-results/visual/`; `python3 scripts/compare-captures.py antes despues` las compara.
-- Tema: preset shadcn b5utENHtc8 (ver docs/design-system.md → Tema y tokens).
-
-## Reglas y quién las impone
-| Regla | Lo impone |
-|---|---|
-| Estilo PHP, `declare(strict_types=1)`, clases `final` | Pint (`api/pint.json`) |
-| Tipos PHP estrictos | PHPStan + Larastan nivel max (`api/phpstan.neon`) |
-| Tipos TS estrictos | `tsc` con strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes |
-| Sin `any`, sin promesas sueltas | typescript-eslint `strictTypeChecked` |
-| Sin `useEffect` | ESLint `no-restricted-imports` / `no-restricted-properties` |
-| shadcn en `src/components/ui/` queda fuera de `strictTypeChecked` y del veto a `useEffect`; el resto del código no | override en `web/eslint.config.mjs` (`ignores: src/components/ui/**`) + revisión del PR: esa carpeta solo cambia con `shadcn add` |
-| Sin `eslint-disable` | ESLint `noInlineConfig` + `--max-warnings=0` |
-| Sin `<button>` crudo ni `className` en `<Button>`: usa variantes y tamaños | ESLint de 012a/013a |
-| 1. Destructuración de hooks y props; máx. 3 lecturas `obj.x` por scope | `react/destructuring-assignment` + selector de hooks + `local/no-repeated-member-access` (tests: `web/eslint/design-rules.test.mjs`) |
-| Defaults en props: nada de `*Defaults` ni `?? defaults.x`; usa defaults en la desestructuración | Selectores `no-restricted-syntax` en `web/eslint/design-rules.mjs` + tests en `web/eslint/design-rules.test.mjs` |
-| 2. Nada de html crudo si hay shadcn (`select`, `option`, `label`, `input`, `textarea`, `button`) | Selector de esos elementos en `design-rules.mjs` (tests: `design-rules.test.mjs`) |
-| 3. Sin ternarios que pinten JSX ni anidados | Selector de ternario JSX + `no-nested-ternary` (tests: `design-rules.test.mjs`) |
-| 4. Sin lógica en `className` ni dentro de `cn()` | Selectores de lógica en `className` y en `cn()` (tests: `design-rules.test.mjs`) |
-| 5. Componentes de features solo pintan | `complexity` 5 en `src/features/*/components/**` (tests: `design-rules.test.mjs`) |
-| 6. Tipografía solo con `<Text variant as>` | Selector de `className` en `p/h*/span/dt/dd` (tests: `design-rules.test.mjs`) |
-| 7. Tipos y helpers fuera del componente; solo `Props` local no exportada | `typesHelpersSyntax` + `web/eslint/feature-rules.test.mjs` |
-| 8. Textos en copy por área; duplicado entre archivos va a `src/lib/copy.ts` | `copySyntax` + `web/src/lib/copy.test.ts` |
-| 9. Componentes solo pintan: sin if/ternarios/`||`/`??`; vía `StateView` y mapa en `lib/` | `viewStateSyntax` + `web/eslint/feature-rules.test.mjs` |
-| 10. Carga con `*Skeleton`; nunca «Cargando…» ni `animate-pulse` a mano | `skeletonSyntax` + `web/eslint/feature-rules.test.mjs` |
-| 11. `components/<área>/`, alias `@/`, sin `../` en producción ni barriles | `structure.test.ts` + `noParentImportsPattern` |
-| Formato Prettier (printWidth 100) | `pnpm format:check` dentro de `check` (012a) |
-| Tablas solo con `DataTable`, confirmaciones solo con `ConfirmDialog` | Veto de imports en `web/eslint.config.mjs` (`@/components/ui/table`, `@/components/ui/alert-dialog`) + tests en `web/eslint/design-rules.test.mjs` |
-| `fetch` y `XMLHttpRequest` solo en `features/*/api/` y `src/lib/api-request.ts` | `apiLocal/no-raw-fetch` (`web/eslint/api-rules.mjs`) + `web/eslint/api-rules.test.mjs` |
-| Sin lógica de dominio ni nombres en español en el código | Revisión del PR (no automatizable) |
-| Nada del entorno local de un desarrollador en archivos versionados; índice sin notas locales, enlaces y rutas citadas válidos | `web/src/repo-hygiene.test.ts` |
-| Lecturas con `useQuery`, escrituras con `useMutation`, claves estables y caché coherente | Hooks de la feature + Vitest en `features/proposals/hooks/use-queries.test.ts` y `features/proposals/lib/proposal-cache.test.ts` |
-| Comportamiento y carreras | Pest (api) + Vitest (web), `SerializedSaveQueue` en `features/proposals/lib/save-queue.test.ts`, mutaciones de ítems en `features/proposals/lib/item-mutations.test.ts` y Playwright |
-| Tests con datos sembrados preparan su fixture en el caso; los casos de configuración ausente siguen sin seeder | Pest + TaxRateSeeder explícito en los Feature tests |
-| E2E rutinario escribe capturas en `web/test-results/`; solo `pnpm evidence` actualiza `evidence/` | Playwright, `scripts/evidence.sh` y .gitignore |
-| La versión activa de pnpm debe coincidir con `packageManager` del repo | `scripts/check-pnpm-version.mjs` al inicio de check; Corepack en scripts y pre-push |
-| Sin secretos | gitleaks en pre-commit, pre-push y CI |
-| Todo verde antes del PR | `corepack pnpm check` en pre-push; `pnpm check` en CI |
-| Componentes y hooks mantienen una responsabilidad acotada, con lógica pura en `lib/` y sin tocar shadcn a mano | Revisión del PR y skill `revisar` |
-| Orígenes y puertos leídos de `.env`; ningún origen local hardcodeado en código o configuración | `web/src/lib/origins.test.ts` (`corepack pnpm --dir web test`) |
-| Los pares de tokens del tema deben tener contraste ≥ 4,5:1 (candado `theme-contrast`) | `web/src/lib/theme-contrast.test.ts` |
-| Accesibilidad: `a11y.spec.ts` (axe) falla con cualquier violación wcag2a/aa y 2.1 salvo color-contrast (diferido al tema) | `web/e2e/a11y.spec.ts` dentro de `pnpm e2e` |
-
-Cómo corregir accesibilidad:
-
-- Si axe reporta `image-alt`/`button-name`, agrega `alt` decorativo (`alt=""`) o `aria-label` desde el copy de la feature; no cambies clases ni textos visibles.
-- Para `label`/`form-field-multiple-labels`, une `FormField` con `id`/`htmlFor` del control y evita `aria-label` duplicado.
-- Para `aria-dialog-name` o foco fuera, usa Radix (`ConfirmDialog`/`Sheet`) con título y descripción, y espera `waitForDialogSettled` antes de auditar.
+## Front (candados en `pnpm check`)
+- Estructura: lógica pura/tests en `lib/`, contratos en `types.ts`, textos en `lib/copy/` (comunes en `web/src/shared/copy/copy.ts`), datos en `api/`, hooks conectan, componentes solo pintan; Zustand en `stores/`, React Query para servidor; sin `../` en producción ni barriles; ESLint veta en `features/*/components/**` imports de react-query, `api/`, `stores/` y `lib/last-opened`, además de almacenamiento/cookies; `web/src/structure.test.ts`.
+- Sin `fetch`/XHR fuera de `features/*/api/` y `web/src/lib/api-request.ts` (`apiLocal/no-raw-fetch`); lecturas con `useQuery`, escrituras con `useMutation`, claves/caché coherentes; autoguardado con `SerializedSaveQueue` en `useEditorStore`: el borrador vive en el store y una respuesta vieja no lo reemplaza.
+- Componentes/hooks ~120 líneas, una responsabilidad; sin lógica de dominio ni duplicar formatos/cálculos/tipos/validaciones; sin `if`/ternarios/`||`/`??` en JSX (usa `StateView` y mapa en `lib/`), `useEffect`, `eslint-disable`; tipos/helpers fuera (solo `Props` local); destructura props/hooks, máx. 3 lecturas `obj.x`, defaults en la desestructuración; `complexity` 5, selectores en `web/eslint/`.
+- UI: sin html crudo ni `<button>` crudo ni `className` en `<Button>` (usa variantes/tamaños); tipografía solo `<Text variant as>` (sin eyebrow/subtítulo de relleno); lógica fuera de `className`/`cn()`; tablas con `DataTable`, confirmaciones con `ConfirmDialog`; carga con `*Skeleton` (nunca «Cargando…» ni `animate-pulse`); vacíos/errores sin Card ni borde; sidebar con `Text` de título; tema b5utENHtc8; `web/e2e/encabezados.spec.ts`, tests de `workspace-empty`/`sidebar`, `web/src/shared/format/theme-contrast.test.ts`.
+- Copy por área sin duplicados (`web/src/shared/copy/copy.test.ts`); orígenes/puertos de `.env` sin hardcodear (`web/src/shared/http/origins.test.ts`); axe sin violaciones salvo color-contrast (`web/e2e/a11y.spec.ts`): alt decorativo desde copy sin cambiar clases/textos, `aria-label` no duplicado con `FormField`/`id`/`htmlFor`, Radix (`ConfirmDialog`/`Sheet`) con título/descripción y `waitForDialogSettled`.
+- Capturas: espera animaciones con `waitForDialogSettled` (`web/e2e/helpers.ts`) y `animations: "disabled"`; `pnpm --dir web run e2e -g "capturas visuales"` → `web/test-results/visual/`; `python3 scripts/compare-captures.py antes despues`; solo `pnpm evidence` actualiza `evidence/`.
+- Estilo: Pint (`declare(strict_types=1)`, clases `final`), PHPStan/Larastan max, TS strict (`tsc`), sin `any`/promesas sueltas (typescript-eslint), Prettier 100, gitleaks, pnpm fijado por `packageManager`; Pest/Vitest/Playwright para comportamiento y carreras; Pest con fixture sembrada en cada caso (sin seeder si falta configuración).
 
 ## Skills
-
-| Skill | Cuándo usarla |
-| --- | --- |
-| `agent-browser` | Revisor de navegador local sobre las pantallas que cambian (tope 15 min); nunca en CI ni con credenciales reales. |
-| `web-design-guidelines` | Al revisar una pantalla nueva o cambiada (accesibilidad/UX); no sustituye el design system. |
-| `tdd` | Al agregar lógica de dominio (`lib/`, `api/app/Domain`): escribe primero el test que falla. |
-| `retro` | Al cerrar cada Paso: lo corregido dos veces se convierte en check. |
-| `writing-for-agents` | Al escribir o editar `AGENTS.md`, skills o prompts de tareas. |
-| `vercel-composition-patterns` | Bajo demanda, al refactorizar la API de un componente (props booleanas, componentes compuestos, estado). |
-| `vercel-react-best-practices` | Bajo demanda, al optimizar rendimiento React; este proyecto usa React Query, no SWR, y prohíbe `useEffect`. |
-| `infer-conventions` | Solo si se pide explícitamente: detecta y documenta convenciones reales de Laravel en `api/`. |
-| `laravel-best-practices` | Al escribir o revisar código Laravel en `api/`. |
-| `testing-best-practices` | Al elegir, nombrar o revisar tests Pest en `api/`. |
-
-AGENTS.md y los candados (ESLint, tests) mandan sobre cualquier skill externa.
+`writing-for-agents` (docs/prompts), `tdd` (dominio), `verificar` (evidencia), `revisar` (UI), `retro` (cierre de Paso), `agent-browser` (solo local, sin credenciales, 15 min), `web-design-guidelines`, `laravel-best-practices`, `testing-best-practices`, `vercel-composition-patterns` y `vercel-react-best-practices` (bajo demanda), `infer-conventions` (solo si se pide).
+Los candados (ESLint, tests, `pnpm check`) mandan sobre cualquier skill externa.

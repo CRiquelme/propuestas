@@ -5,32 +5,11 @@ import { FormField } from "@/components/form-field";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AuthNameField } from "@/features/auth/components/auth-name-field";
+import { AuthPasswordConfirmationField } from "@/features/auth/components/auth-password-confirmation-field";
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form";
-import { authCopy, type AuthMode } from "@/features/auth/lib/auth-copy";
-import { commonCopy } from "@/lib/copy";
-
-function NameField({ label }: { label: string }) {
-  return (
-    <FormField id="name" label={label}>
-      <Input id="name" name="name" autoComplete="name" required maxLength={255} />
-    </FormField>
-  );
-}
-
-function PasswordConfirmationField({ label }: { label: string }) {
-  return (
-    <FormField id="password_confirmation" label={label}>
-      <Input
-        id="password_confirmation"
-        name="password_confirmation"
-        type="password"
-        autoComplete="new-password"
-        minLength={8}
-        required
-      />
-    </FormField>
-  );
-}
+import { authCopy, type AuthMode } from "@/features/auth/lib/copy/auth-copy";
+import { commonCopy } from "@/shared/copy/copy";
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const { error, handleSubmit, pending, submitLabel } = useAuthForm(mode);
@@ -59,7 +38,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           </Text>
         </header>
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          {showRegisterFields && <NameField label={name} />}
+          {showRegisterFields && <AuthNameField label={name} />}
           <FormField id="email" label={email}>
             <Input
               id="email"
@@ -80,7 +59,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               required
             />
           </FormField>
-          {showRegisterFields && <PasswordConfirmationField label={passwordConfirmation} />}
+          {showRegisterFields && <AuthPasswordConfirmationField label={passwordConfirmation} />}
           {error && <Text variant="error">{error}</Text>}
           <Button type="submit" disabled={pending}>
             {submitLabel}

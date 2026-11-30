@@ -4,19 +4,10 @@ import { DataTable } from "@/components/data-table";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { itemsCopy } from "@/features/proposals/lib/copy/items";
-import { calculateProposalItemsCost } from "@/features/proposals/lib/items";
-import { formatCurrency } from "@/lib/format";
-import type { ProposalItem } from "@/features/proposals/types";
+import { calculateProposalItemsCost } from "@/features/proposals/lib/items/items";
+import type { ProposalItemsTableProps } from "@/features/proposals/types";
+import { formatCurrency } from "@/shared/format/format";
 import { buildItemColumns } from "./items-table-columns";
-
-type Props = {
-  items: ProposalItem[];
-  rates: Record<number, string>;
-  onItemChange: (itemId: number, updates: Partial<ProposalItem>) => void;
-  onRateChange: (itemId: number, value: string) => void;
-  onAdd: () => void;
-  onRemove: (item: ProposalItem) => void;
-};
 
 export function ProposalItemsTable({
   items,
@@ -25,7 +16,7 @@ export function ProposalItemsTable({
   onRateChange,
   onAdd,
   onRemove,
-}: Props) {
+}: ProposalItemsTableProps) {
   const total = calculateProposalItemsCost(items);
   const columns = buildItemColumns({ rates, onItemChange, onRateChange, onRemove });
   return (

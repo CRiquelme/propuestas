@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { PENDING_OPEN_COOKIE, PENDING_OPEN_INVALID } from "@/lib/pending-open-cookie";
+import { PENDING_OPEN_COOKIE, PENDING_OPEN_INVALID } from "@/shared/http/pending-open-cookie";
 
 export function proxy(request: NextRequest): NextResponse {
   const requested = request.nextUrl.pathname.split("/")[2];

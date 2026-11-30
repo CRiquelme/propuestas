@@ -1,6 +1,9 @@
-import { calculateProposalItemsCost, isCompleteProposalItem } from "@/features/proposals/lib/items";
+import {
+  calculateProposalItemsCost,
+  isCompleteProposalItem,
+} from "@/features/proposals/lib/items/items";
 import { proposalKeysFor } from "@/features/proposals/api/query-keys";
-import { calculateProposalTotals } from "@/features/proposals/lib/totals";
+import { calculateProposalTotals } from "@/features/proposals/lib/totals/totals";
 import type { ProposalDataSource } from "@/features/proposals/api/data-source";
 import type { AuthUser } from "@/features/auth/api";
 import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
@@ -41,6 +44,63 @@ function withCalculations(proposal: Proposal): Proposal {
   return { ...proposal, items, totals, updated_at: new Date().toISOString() };
 }
 
+function findProposal(proposals: Map<number, Proposal>, proposalId: number): Proposal {
+  const proposal = proposals.get(proposalId);
+  if (proposal === undefined) throw new Error("No se encontró la propuesta.");
+  return proposal;
+}
+
+function sortedProposals(proposals: Map<number, Proposal>): Proposal[] {
+  return [...proposals.values()].sort(
+    (left, right) =>
+      (right.updated_at ?? "").localeCompare(left.updated_at ?? "") || right.id - left.id,
+  );
+}
+
+function saveProposal(proposals: Map<number, Proposal>, proposal: Proposal): Proposal {
+  const saved = withCalculations(proposal);
+  proposals.set(saved.id, saved);
+  return saved;
+}
+
+function initialProposal(proposalId: number, itemId: number): Proposal {
+  const rate = trialTaxRates[0];
+  if (rate === undefined) throw new Error("No hay tasas de prueba configuradas.");
+  return {
+    id: proposalId,
+    title: "Nueva propuesta",
+    applicant: null,
+    email: null,
+    description: null,
+    hourly_rate: 20_000,
+    document_type: "invoice",
+    amount_basis: "net",
+    tax_year: rate.year,
+    vat_basis_points: rate.vat_basis_points,
+    withholding_basis_points: rate.withholding_basis_points,
+    totals: { net: 0, vat: 0, total: 0 },
+    updated_at: null,
+    items: [{ id: itemId, work: null, hours: null, hourly_rate: 20_000, cost: 0 }],
+  };
+}
+
+function addTrialItem(
+  proposals: Map<number, Proposal>,
+  current: Proposal,
+  item: ProposalItem,
+): void {
+  proposals.set(current.id, withCalculations({ ...current, items: [...current.items, item] }));
+}
+
+function replaceTrialItems(
+  proposals: Map<number, Proposal>,
+  proposalId: number,
+  update: (items: ProposalItem[]) => ProposalItem[],
+): void {
+  const current = findProposal(proposals, proposalId);
+  proposals.set(proposalId, withCalculations({ ...current, items: update(current.items) }));
+}
+
 export function createTrialDataSource(): ProposalDataSource {
   sessionCount += 1;
   const keys = proposalKeysFor("trial", String(sessionCount));
@@ -48,49 +108,14 @@ export function createTrialDataSource(): ProposalDataSource {
   let nextProposalId = 1;
   let nextItemId = 1;
 
-  function save(proposal: Proposal): Proposal {
-    const saved = withCalculations(proposal);
-    proposals.set(saved.id, saved);
-    return saved;
-  }
-
   return {
     scope: "trial",
     keys,
-    list: () =>
-      Promise.resolve(
-        [...proposals.values()].sort(
-          (left, right) =>
-            (right.updated_at ?? "").localeCompare(left.updated_at ?? "") || right.id - left.id,
-        ),
-      ),
-    get: (proposalId) => {
-      const proposal = proposals.get(proposalId);
-      if (proposal === undefined) throw new Error("No se encontró la propuesta.");
-      return Promise.resolve(proposal);
-    },
-    create: () => {
-      const rate = trialTaxRates[0];
-      if (rate === undefined) throw new Error("No hay tasas de prueba configuradas.");
-      const proposal: Proposal = {
-        id: nextProposalId++,
-        title: "Nueva propuesta",
-        applicant: null,
-        email: null,
-        description: null,
-        hourly_rate: 20_000,
-        document_type: "invoice",
-        amount_basis: "net",
-        tax_year: rate.year,
-        vat_basis_points: rate.vat_basis_points,
-        withholding_basis_points: rate.withholding_basis_points,
-        totals: { net: 0, vat: 0, total: 0 },
-        updated_at: null,
-        items: [{ id: nextItemId++, work: null, hours: null, hourly_rate: 20_000, cost: 0 }],
-      };
-      return Promise.resolve(save(proposal));
-    },
-    update: (proposal) => Promise.resolve(save(proposal)),
+    list: () => Promise.resolve(sortedProposals(proposals)),
+    get: (proposalId) => Promise.resolve(findProposal(proposals, proposalId)),
+    create: () =>
+      Promise.resolve(saveProposal(proposals, initialProposal(nextProposalId++, nextItemId++))),
+    update: (proposal) => Promise.resolve(saveProposal(proposals, proposal)),
     addItem: (proposal) => {
       const item: ProposalItem = {
         id: nextItemId++,
@@ -100,19 +125,12 @@ export function createTrialDataSource(): ProposalDataSource {
         cost: 0,
       };
       const current = proposals.get(proposal.id);
-      if (current !== undefined)
-        proposals.set(
-          current.id,
-          withCalculations({ ...current, items: [...current.items, item] }),
-        );
+      if (current !== undefined) addTrialItem(proposals, current, item);
       return Promise.resolve(item);
     },
     removeItem: (proposalId, itemId) => {
-      const current = proposals.get(proposalId);
-      if (current === undefined) throw new Error("No se encontró la propuesta.");
-      proposals.set(
-        proposalId,
-        withCalculations({ ...current, items: current.items.filter((item) => item.id !== itemId) }),
+      replaceTrialItems(proposals, proposalId, (items) =>
+        items.filter((item) => item.id !== itemId),
       );
       return Promise.resolve();
     },

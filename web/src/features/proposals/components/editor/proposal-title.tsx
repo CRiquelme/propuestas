@@ -5,17 +5,16 @@ import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
-import { proposalTitle } from "@/features/proposals/lib/proposal-title";
+import { proposalTitle } from "@/features/proposals/lib/editor/proposal-title";
+import type { ProposalTitleProps } from "@/features/proposals/types";
 
-type Props = {
-  title: string;
-  editing: boolean;
-  onChange: (title: string) => void;
-  onStartEdit: () => void;
-  onFinishEdit: () => void;
-};
-
-export function ProposalTitle({ title, editing, onChange, onStartEdit, onFinishEdit }: Props) {
+export function ProposalTitle({
+  title,
+  editing,
+  onChange,
+  onStartEdit,
+  onFinishEdit,
+}: ProposalTitleProps) {
   return (
     <div className="flex min-w-0 items-center gap-2">
       {editing && (
@@ -32,7 +31,7 @@ export function ProposalTitle({ title, editing, onChange, onStartEdit, onFinishE
       )}
       {!editing && (
         <>
-          <Text as="h2" variant="title">
+          <Text as="h1" variant="title">
             {proposalTitle(title)}
           </Text>
           <Button

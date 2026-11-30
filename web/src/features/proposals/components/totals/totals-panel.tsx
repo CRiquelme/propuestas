@@ -7,14 +7,12 @@ import {
   changeProposalAmountBasis,
   changeProposalDocumentType,
   changeProposalTaxYear,
-} from "@/features/proposals/lib/totals-view";
-import type { Proposal, TaxRate } from "@/features/proposals/types";
+} from "@/features/proposals/lib/totals/totals-view";
+import type { ProposalTotalsPanelProps } from "@/features/proposals/types";
 import { ProposalTotalsControls } from "./totals-panel-controls";
 import { TotalsSummary } from "./totals-summary";
 
-type Props = { proposal: Proposal; rates: TaxRate[]; onChange: (proposal: Proposal) => void };
-
-export function ProposalTotalsPanel({ proposal, rates, onChange }: Props) {
+export function ProposalTotalsPanel({ proposal, rates, onChange }: ProposalTotalsPanelProps) {
   const { rows } = buildProposalTotalsView(proposal, rates);
   return (
     <section aria-labelledby="proposal-totals-heading" className="grid gap-4 border-t pt-5">

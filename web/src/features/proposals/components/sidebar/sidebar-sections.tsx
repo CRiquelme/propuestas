@@ -1,27 +1,24 @@
 "use client";
 
-import { FileTextIcon, LogOutIcon } from "lucide-react";
+import { FileTextIcon } from "lucide-react";
 import { Text } from "@/components/text";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { sidebarCopy } from "@/features/proposals/lib/copy/sidebar";
-import { proposalTitle } from "@/features/proposals/lib/proposal-title";
-import type { Proposal } from "@/features/proposals/types";
+import { proposalTitle } from "@/features/proposals/lib/editor/proposal-title";
+import type { ProposalSidebarListProps } from "@/features/proposals/types";
 
-type ListProps = {
-  proposals: Proposal[];
-  currentProposalId: number | null;
-  onSelect: (proposalId: number) => void;
-};
-
-export function ProposalSidebarList({ proposals, currentProposalId, onSelect }: ListProps) {
+export function ProposalSidebarList({
+  proposals,
+  currentProposalId,
+  onSelect,
+}: ProposalSidebarListProps) {
   return (
     <SidebarContent className="overflow-hidden">
       <ScrollArea className="min-h-0 flex-1 overscroll-contain">
@@ -55,26 +52,5 @@ export function ProposalSidebarList({ proposals, currentProposalId, onSelect }: 
         </SidebarGroup>
       </ScrollArea>
     </SidebarContent>
-  );
-}
-
-type FooterProps = { logoutPending: boolean; onLogout: () => void };
-
-export function ProposalSidebarLogout({ logoutPending, onLogout }: FooterProps) {
-  return (
-    <SidebarFooter className="px-3 py-3">
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            tooltip={sidebarCopy.logout}
-            disabled={logoutPending}
-            onClick={onLogout}
-          >
-            <LogOutIcon aria-hidden="true" className="size-4 shrink-0" />
-            <span>{sidebarCopy.logout}</span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    </SidebarFooter>
   );
 }
