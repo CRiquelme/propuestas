@@ -1,6 +1,7 @@
 import type { ChangeEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { ItemColumnHandlers, ProposalItem } from "@/types";
+import { formatCurrency } from "@/shared/format/format";
 import {
   createItemHandlers,
   hoursUpdate,
@@ -8,6 +9,7 @@ import {
   itemRateValue,
   itemRemoveLabel,
   itemWorkValue,
+  normalizeRateInput,
   workUpdate,
 } from "./item-fields";
 
@@ -29,8 +31,16 @@ describe("item-fields", () => {
     expect(itemWorkValue("Diseño")).toBe("Diseño");
     expect(itemHoursValue(null)).toBe("");
     expect(itemHoursValue(5)).toBe("5");
-    expect(itemRateValue({}, 7, 20000)).toBe("20000");
-    expect(itemRateValue({ 7: "15000" }, 7, 20000)).toBe("15000");
+    expect(itemRateValue({}, 7, 20000)).toBe(formatCurrency(20000));
+    expect(itemRateValue({ 7: formatCurrency(15000) }, 7, 20000)).toBe(formatCurrency(15000));
+  });
+
+  it("enmascara el valor hora al escribir o pegar", () => {
+    expect(normalizeRateInput("20000")).toBe(formatCurrency(20000));
+    expect(normalizeRateInput("20.000")).toBe(formatCurrency(20000));
+    expect(normalizeRateInput("$20.000")).toBe(formatCurrency(20000));
+    expect(normalizeRateInput("")).toBe("");
+    expect(normalizeRateInput("abc")).toBe("");
   });
 
   it("convierte la edición de trabajo y de horas", () => {
@@ -51,7 +61,7 @@ describe("item-fields", () => {
     const onRateChange = vi.fn();
     const onRemove = vi.fn();
     const handlers: ItemColumnHandlers = {
-      rates: { 7: "15000" },
+      rates: { 7: formatCurrency(15000) },
       onItemChange,
       onRateChange,
       onRemove,
@@ -72,7 +82,7 @@ describe("item-fields", () => {
     expect(onItemChange).toHaveBeenCalledTimes(calls);
 
     fields.rate(7)(inputEvent("18000"));
-    expect(onRateChange).toHaveBeenCalledWith(7, "18000");
+    expect(onRateChange).toHaveBeenCalledWith(7, formatCurrency(18000));
     fields.remove(item)();
     expect(onRemove).toHaveBeenCalledWith(item);
   });

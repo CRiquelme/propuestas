@@ -11,7 +11,13 @@ function deferred<T>() {
 }
 
 it("editar el 1.º ítem mientras se añade el 2.º no lo borra", async () => {
-  const firstItem: ProposalItem = { id: 1, work: null, hours: null, hourly_rate: 20000, cost: 0 };
+  const firstItem: ProposalItem = {
+    id: 1,
+    work: "Base",
+    hours: 1,
+    hourly_rate: 20000,
+    cost: 20000,
+  };
   let currentProposal: Proposal = {
     id: 7,
     title: "Propuesta",
@@ -54,4 +60,31 @@ it("editar el 1.º ítem mientras se añade el 2.º no lo borra", async () => {
     hourly_rate: 25000,
     cost: 50000,
   });
+});
+
+it("no llama al API si hay un ítem vacío", async () => {
+  const emptyItem: ProposalItem = { id: 1, work: null, hours: null, hourly_rate: 20000, cost: 0 };
+  const currentProposal: Proposal = {
+    id: 7,
+    title: "Propuesta",
+    applicant: null,
+    email: null,
+    description: null,
+    hourly_rate: 20000,
+    document_type: "invoice",
+    amount_basis: "net",
+    tax_year: 2026,
+    vat_basis_points: 1900,
+    withholding_basis_points: 1525,
+    totals: { net: 0, vat: 0, total: 0 },
+    updated_at: null,
+    items: [emptyItem],
+  };
+  const addItemRequest = vi.fn();
+  const saveProposal = vi.fn();
+
+  await addItemToCurrentProposal(addItemRequest, () => currentProposal, saveProposal);
+
+  expect(addItemRequest).not.toHaveBeenCalled();
+  expect(saveProposal).not.toHaveBeenCalled();
 });

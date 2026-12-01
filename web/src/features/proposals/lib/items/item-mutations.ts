@@ -1,3 +1,4 @@
+import { canAddProposalItem } from "@/features/proposals/lib/items/items";
 import type { Proposal, ProposalItem } from "@/types";
 
 export async function addItemToCurrentProposal(
@@ -5,9 +6,11 @@ export async function addItemToCurrentProposal(
   getCurrentProposal: () => Proposal,
   saveProposal: (proposal: Proposal) => void,
 ): Promise<void> {
-  const item = await addItem(getCurrentProposal());
   const currentProposal = getCurrentProposal();
-  saveProposal({ ...currentProposal, items: [...currentProposal.items, item] });
+  if (!canAddProposalItem(currentProposal.items)) return;
+  const item = await addItem(currentProposal);
+  const latestProposal = getCurrentProposal();
+  saveProposal({ ...latestProposal, items: [...latestProposal.items, item] });
 }
 
 export async function removeItemFromCurrentProposal(

@@ -1,8 +1,9 @@
 "use client";
 import type { DataTableBodyProps } from "@/types";
 
-import type { JSX } from "react";
+import type { CSSProperties, JSX } from "react";
 import { cva } from "class-variance-authority";
+import { cn } from "cn";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 
 const cellVariants = cva("", {
@@ -29,12 +30,21 @@ export function DataTableBody<Row>({
   return (
     <TableBody>
       {rows.map((row) => (
-        <TableRow key={getRowKey(row)}>
-          {columns.map((column) => (
-            <TableCell key={column.id} className={cellVariants({ align: column.align })}>
-              {column.cell(row)}
-            </TableCell>
-          ))}
+        <TableRow key={getRowKey(row)} className="h-[3.25rem]">
+          {columns.map((column) => {
+            const { id, align, className, width, cell } = column;
+            const cellStyle: CSSProperties | undefined =
+              width === undefined ? undefined : { width };
+            return (
+              <TableCell
+                key={id}
+                className={cn(cellVariants({ align }), className)}
+                style={cellStyle}
+              >
+                {cell(row)}
+              </TableCell>
+            );
+          })}
         </TableRow>
       ))}
     </TableBody>

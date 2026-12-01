@@ -313,6 +313,8 @@ export type DataTableColumn<Row> = {
   header: ReactNode;
   cell: (row: Row) => ReactNode;
   align?: "start" | "end";
+  className?: string;
+  width?: string;
 };
 
 export type DataTableProps<Row> = {
@@ -321,6 +323,8 @@ export type DataTableProps<Row> = {
   getRowKey: (row: Row) => string | number;
   footer?: Partial<Record<string, ReactNode>>;
   emptyMessage?: ReactNode;
+  tableClassName?: string;
+  maxBodyRows?: number;
 };
 
 export type DataTableBodyProps<Row> = Pick<

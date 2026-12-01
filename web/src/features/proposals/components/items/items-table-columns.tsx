@@ -1,8 +1,9 @@
-import type { DataTableColumn } from "@/types";
+import { Trash2Icon } from "lucide-react";
+import type { DataTableColumn, ItemColumnHandlers, ProposalItem } from "@/types";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { messages } from "@/i18n/es";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   createItemHandlers,
   itemHoursValue,
@@ -11,8 +12,8 @@ import {
   itemWorkValue,
 } from "@/features/proposals/lib/items/item-fields";
 import { calculateItemCost } from "@/features/proposals/lib/items/items";
+import { messages } from "@/i18n/es";
 import { formatCurrency } from "@/shared/format/format";
-import type { ItemColumnHandlers, ProposalItem } from "@/types";
 
 export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<ProposalItem>[] {
   const { rates } = handlers;
@@ -43,6 +44,8 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
     {
       id: "hours",
       header: messages.proposals.items.columns.hours,
+      width: "6.5rem",
+      className: "w-[6.5rem]",
       cell: ({ id, hours }) => (
         <FormField
           id={"item-hours-" + String(id)}
@@ -63,6 +66,8 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
     {
       id: "rate",
       header: messages.proposals.items.columns.rate,
+      width: "9rem",
+      className: "w-[9rem]",
       cell: ({ id, hourly_rate }) => (
         <FormField
           id={"item-rate-" + String(id)}
@@ -71,9 +76,8 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
         >
           <Input
             id={"item-rate-" + String(id)}
-            type="number"
-            min="1"
-            step="1"
+            inputMode="numeric"
+            className="tabular-nums"
             value={itemRateValue(rates, id, hourly_rate)}
             onChange={rateField(id)}
           />
@@ -84,8 +88,10 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
       id: "cost",
       header: messages.proposals.items.columns.cost,
       align: "end",
+      width: "9rem",
+      className: "w-[9rem] max-w-[9rem] overflow-hidden text-ellipsis",
       cell: ({ work, hours, hourly_rate }) => (
-        <output className="font-medium tabular-nums">
+        <output className="block max-w-full overflow-hidden text-ellipsis font-medium tabular-nums">
           {formatCurrency(calculateItemCost({ work, hours, hourly_rate }))}
         </output>
       ),
@@ -93,16 +99,28 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
     {
       id: "remove",
       header: messages.proposals.items.columns.remove,
-      cell: (item) => (
-        <Button
-          type="button"
-          variant="ghost"
-          aria-label={itemRemoveLabel(item.work)}
-          onClick={removeField(item)}
-        >
-          {messages.proposals.items.remove}
-        </Button>
-      ),
+      width: "3.5rem",
+      className: "w-[3.5rem]",
+      cell: (item) => {
+        const label = itemRemoveLabel(item.work);
+        return (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={label}
+                title={label}
+                onClick={removeField(item)}
+              >
+                <Trash2Icon aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+        );
+      },
     },
   ];
 }
