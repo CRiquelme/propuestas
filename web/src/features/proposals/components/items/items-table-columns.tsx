@@ -111,7 +111,6 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
                 variant="ghost"
                 size="icon"
                 aria-label={label}
-                title={label}
                 onClick={removeField(item)}
               >
                 <Trash2Icon aria-hidden="true" />

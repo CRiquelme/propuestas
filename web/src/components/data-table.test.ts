@@ -114,4 +114,58 @@ describe("DataTable", () => {
     expect(html).toContain("colSpan=" + quote + "3" + quote);
     expect(cellsWithText(html, "Sin ítems")).toHaveLength(1);
   });
+
+  it("usa fondo opaco y z-index en header/footer sticky con maxBodyRows", () => {
+    const manyRows: Row[] = [1, 2, 3, 4].map((id) => ({
+      id,
+      work: "Trabajo " + String(id),
+      hours: String(id),
+    }));
+    const html = renderToStaticMarkup(
+      createElement(RowDataTable, {
+        columns,
+        rows: manyRows,
+        getRowKey,
+        maxBodyRows: 4,
+        footer: { work: "Total de ítems", hours: "10" },
+      }),
+    );
+    const header = html.slice(html.indexOf("<thead"), html.indexOf("</thead>") + "</thead>".length);
+    const footer = html.slice(html.indexOf("<tfoot"), html.indexOf("</tfoot>") + "</tfoot>".length);
+    expect(header).toContain("sticky");
+    expect(header).toContain("top-0");
+    expect(header).toContain("z-20");
+    expect(footer).toContain("sticky");
+    expect(footer).toContain("bottom-0");
+    expect(footer).toContain("z-10");
+    const headerRowClass = header.match(/<tr[^>]*class="([^"]*)"/)?.[1] ?? "";
+    expect(headerRowClass.split(" ").includes("bg-muted")).toBe(true);
+    expect(headerRowClass).toContain("hover:bg-muted");
+    expect(headerRowClass).not.toMatch(/bg-muted\/\d+/);
+    expect(headerRowClass).not.toContain("/95");
+    const footerRowClass = footer.match(/<tr[^>]*class="([^"]*)"/)?.[1] ?? "";
+    expect(footerRowClass.split(" ").includes("bg-muted")).toBe(true);
+    expect(footerRowClass).toContain("hover:bg-muted");
+    expect(footerRowClass).not.toMatch(/bg-muted\/\d+/);
+    expect(footerRowClass).not.toContain("/95");
+    const footerClass = footer.match(/<tfoot[^>]*class="([^"]*)"/)?.[1] ?? "";
+    expect(footerClass.split(" ").includes("bg-muted")).toBe(true);
+    expect(footerClass).not.toMatch(/bg-muted\/\d+/);
+    const opaqueHeads = Array.from(header.matchAll(/<th\s[^>]*class="([^"]*)"/g)).map(
+      (m) => m[1] ?? "",
+    );
+    expect(opaqueHeads.length).toBeGreaterThan(0);
+    for (const className of opaqueHeads) {
+      expect(className.split(" ").includes("bg-muted")).toBe(true);
+      expect(className).not.toMatch(/bg-muted\/\d+/);
+    }
+    const opaqueCells = Array.from(footer.matchAll(/<td\s[^>]*class="([^"]*)"/g)).map(
+      (m) => m[1] ?? "",
+    );
+    expect(opaqueCells.length).toBeGreaterThan(0);
+    for (const className of opaqueCells) {
+      expect(className.split(" ").includes("bg-muted")).toBe(true);
+      expect(className).not.toMatch(/bg-muted\/\d+/);
+    }
+  });
 });

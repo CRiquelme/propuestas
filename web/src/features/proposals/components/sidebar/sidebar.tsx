@@ -28,14 +28,14 @@ export function ProposalSidebar({
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="gap-3 px-3 py-4 md:px-4 md:pt-10 md:pb-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-h-8 min-w-0 items-center overflow-hidden whitespace-nowrap pl-2 transition-[opacity,max-width] duration-200 ease-linear group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0">
+      <SidebarHeader className="gap-3 px-3 py-4 md:px-4 md:pt-10 md:pb-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
+        <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:w-full group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-1">
+          <div className="flex min-h-8 min-w-0 items-center overflow-hidden whitespace-nowrap pl-2 transition-[opacity,max-width,padding] duration-200 ease-linear group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:min-h-0 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:opacity-0">
             <Text as="p" variant="section">
               {messages.common.appName}
             </Text>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 group-data-[collapsible=icon]:w-full group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-1">
             <Tooltip>
               <TooltipTrigger asChild>
                 <SidebarTrigger aria-label={toggleLabel} className="shrink-0" />
