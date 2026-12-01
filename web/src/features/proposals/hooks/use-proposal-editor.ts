@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useProposalAutosave } from "@/features/proposals/hooks/use-autosave";
-import { useProposalQuery } from "@/features/proposals/hooks/use-queries";
+import { taxRatesQueryOptions, useProposalQuery } from "@/features/proposals/hooks/use-queries";
 import {
   addItemToCurrentProposal,
   removeItemFromCurrentProposal,
@@ -17,11 +17,7 @@ import type { Proposal, ProposalEditorProps, ProposalItem } from "@/types";
 export function useProposalEditor({ initialProposal, source, onDeleted }: ProposalEditorProps) {
   const queryClient = useQueryClient();
   const proposalQuery = useProposalQuery(source, initialProposal.id, initialProposal);
-  const taxRatesQuery = useQuery({
-    queryKey: source.keys.taxRates,
-    queryFn: () => source.taxRates(),
-    staleTime: 60_000,
-  });
+  const taxRatesQuery = useQuery(taxRatesQueryOptions(source));
   const editor = useProposalAutosave(proposalQuery.data, source);
 
   function updateProposalCache(updated: Proposal): void {

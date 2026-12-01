@@ -1,19 +1,31 @@
 "use client";
 
 import { StateView } from "@/components/state-view";
-import type { ViewMap } from "@/types";
-import { WorkspaceContent } from "@/features/proposals/components/workspace/workspace-content";
+import { ProposalEditor } from "@/features/proposals/components/editor/editor";
 import { WorkspaceEmpty } from "@/features/proposals/components/workspace/workspace-empty";
 import { WorkspaceLayout } from "@/features/proposals/components/workspace/workspace-layout";
 import { WorkspaceSkeleton } from "@/features/proposals/components/workspace/workspace-skeleton";
-import type { WorkspaceBodyState, WorkspaceViewState } from "@/types";
-import type { Proposal, WorkspaceBodyProps, WorkspaceViewProps } from "@/types";
+import type {
+  Proposal,
+  ViewMap,
+  WorkspaceBodyProps,
+  WorkspaceBodyState,
+  WorkspaceViewProps,
+  WorkspaceViewState,
+} from "@/types";
 
 function WorkspaceEmptyBody({ emptyTitle, showCreateError }: WorkspaceBodyProps) {
   return <WorkspaceEmpty title={emptyTitle} showCreateError={showCreateError} />;
 }
 function WorkspaceReadyBody({ selected, source, onDeleted }: WorkspaceBodyProps) {
-  return <WorkspaceContent selected={selected as Proposal} source={source} onDeleted={onDeleted} />;
+  return (
+    <ProposalEditor
+      key={(selected as Proposal).id}
+      initialProposal={selected as Proposal}
+      source={source}
+      onDeleted={onDeleted}
+    />
+  );
 }
 const workspaceBodyViews: ViewMap<WorkspaceBodyState, WorkspaceBodyProps> = {
   empty: WorkspaceEmptyBody,

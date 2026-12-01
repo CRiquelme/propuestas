@@ -1,8 +1,7 @@
 "use client";
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { ProposalDataSource } from "@/types";
-import type { Proposal, TaxRate } from "@/types";
+import type { Proposal, ProposalDataSource, TaxRate } from "@/types";
 
 const proposalStaleTime = 60_000;
 
@@ -34,11 +33,11 @@ export function proposalQueryOptions(
   });
 }
 
-export function taxRatesQueryOptions(source: ProposalDataSource, initialData: TaxRate[]) {
+export function taxRatesQueryOptions(source: ProposalDataSource, initialData?: TaxRate[]) {
   return queryOptions({
     queryKey: source.keys.taxRates,
     queryFn: () => source.taxRates(),
-    initialData,
+    ...(initialData === undefined ? {} : { initialData }),
     staleTime: proposalStaleTime,
     ...transient(source),
   });
@@ -59,8 +58,4 @@ export function useProposalQuery(
   initialData: Proposal,
 ) {
   return useQuery(proposalQueryOptions(source, proposalId, initialData));
-}
-
-export function useTaxRatesQuery(source: ProposalDataSource, initialData: TaxRate[]) {
-  return useQuery(taxRatesQueryOptions(source, initialData));
 }

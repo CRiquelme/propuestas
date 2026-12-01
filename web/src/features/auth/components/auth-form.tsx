@@ -4,8 +4,6 @@ import { FormField } from "@/components/form-field";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AuthNameField } from "@/features/auth/components/auth-name-field";
-import { AuthPasswordConfirmationField } from "@/features/auth/components/auth-password-confirmation-field";
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form";
 import { messages } from "@/i18n/es";
 import type { AuthMode } from "@/types";
@@ -36,7 +34,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           </Text>
         </header>
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          {showRegisterFields && <AuthNameField label={name} />}
+          {showRegisterFields && (
+            <FormField id="name" label={name}>
+              <Input id="name" name="name" autoComplete="name" required maxLength={255} />
+            </FormField>
+          )}
           <FormField id="email" label={email}>
             <Input
               id="email"
@@ -57,7 +59,18 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               required
             />
           </FormField>
-          {showRegisterFields && <AuthPasswordConfirmationField label={passwordConfirmation} />}
+          {showRegisterFields && (
+            <FormField id="password_confirmation" label={passwordConfirmation}>
+              <Input
+                id="password_confirmation"
+                name="password_confirmation"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+            </FormField>
+          )}
           {error && <Text variant="error">{error}</Text>}
           <Button type="submit" disabled={pending}>
             {submitLabel}
