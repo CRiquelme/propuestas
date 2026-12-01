@@ -1,4 +1,4 @@
-import { itemsCopy } from "@/features/proposals/lib/copy/items";
+import { messages } from "@/i18n/es";
 import { parseItemHours } from "@/features/proposals/lib/items/items";
 import type { InputChangeEvent, ItemColumnHandlers, ProposalItem } from "@/types";
 export function itemWorkValue(work: string | null): string {
@@ -26,7 +26,7 @@ export function hoursUpdate(raw: string): number | null | undefined {
 }
 
 export function itemRemoveLabel(work: string | null): string {
-  return itemsCopy.removeLabel(work);
+  return messages.proposals.items.removeLabel(work);
 }
 
 export function createItemHandlers({ onItemChange, onRateChange, onRemove }: ItemColumnHandlers) {

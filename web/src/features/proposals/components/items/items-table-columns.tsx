@@ -2,7 +2,7 @@ import type { DataTableColumn } from "@/types";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { itemsCopy } from "@/features/proposals/lib/copy/items";
+import { messages } from "@/i18n/es";
 import {
   createItemHandlers,
   itemHoursValue,
@@ -25,9 +25,13 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
   return [
     {
       id: "work",
-      header: itemsCopy.columns.work,
+      header: messages.proposals.items.columns.work,
       cell: ({ id, work }) => (
-        <FormField id={"item-work-" + String(id)} label={itemsCopy.columns.work} hideLabel>
+        <FormField
+          id={"item-work-" + String(id)}
+          label={messages.proposals.items.columns.work}
+          hideLabel
+        >
           <Input
             id={"item-work-" + String(id)}
             value={itemWorkValue(work)}
@@ -38,9 +42,13 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
     },
     {
       id: "hours",
-      header: itemsCopy.columns.hours,
+      header: messages.proposals.items.columns.hours,
       cell: ({ id, hours }) => (
-        <FormField id={"item-hours-" + String(id)} label={itemsCopy.columns.hours} hideLabel>
+        <FormField
+          id={"item-hours-" + String(id)}
+          label={messages.proposals.items.columns.hours}
+          hideLabel
+        >
           <Input
             id={"item-hours-" + String(id)}
             type="number"
@@ -54,9 +62,13 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
     },
     {
       id: "rate",
-      header: itemsCopy.columns.rate,
+      header: messages.proposals.items.columns.rate,
       cell: ({ id, hourly_rate }) => (
-        <FormField id={"item-rate-" + String(id)} label={itemsCopy.columns.rate} hideLabel>
+        <FormField
+          id={"item-rate-" + String(id)}
+          label={messages.proposals.items.columns.rate}
+          hideLabel
+        >
           <Input
             id={"item-rate-" + String(id)}
             type="number"
@@ -70,7 +82,7 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
     },
     {
       id: "cost",
-      header: itemsCopy.columns.cost,
+      header: messages.proposals.items.columns.cost,
       align: "end",
       cell: ({ work, hours, hourly_rate }) => (
         <output className="font-medium tabular-nums">
@@ -80,7 +92,7 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
     },
     {
       id: "remove",
-      header: itemsCopy.columns.remove,
+      header: messages.proposals.items.columns.remove,
       cell: (item) => (
         <Button
           type="button"
@@ -88,7 +100,7 @@ export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<
           aria-label={itemRemoveLabel(item.work)}
           onClick={removeField(item)}
         >
-          {itemsCopy.remove}
+          {messages.proposals.items.remove}
         </Button>
       ),
     },

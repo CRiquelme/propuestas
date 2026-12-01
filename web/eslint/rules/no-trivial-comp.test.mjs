@@ -27,9 +27,9 @@ function ids(
 describe("no-trivial-comp", () => {
   it("marca el olor de ProposalSidebarTitle", () => {
     const code = `import { Text } from "@/components/text";
-import { commonCopy } from "@/shared/copy/copy";
+import { messages } from "@/i18n/es";
 export function ProposalSidebarTitle() {
-  return <Text as="p" variant="section">{commonCopy.appName}</Text>;
+  return <Text as="p" variant="section">{messages.common.appName}</Text>;
 }`;
     expect(ids(code)).toEqual(["noTrivialCompLocal/no-trivial-comp"]);
   });

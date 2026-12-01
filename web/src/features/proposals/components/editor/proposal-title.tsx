@@ -4,7 +4,7 @@ import { PencilIcon } from "lucide-react";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { editorCopy } from "@/features/proposals/lib/copy/editor";
+import { messages } from "@/i18n/es";
 import { proposalTitle } from "@/features/proposals/lib/editor/proposal-title";
 import type { ProposalTitleProps } from "@/types";
 
@@ -20,7 +20,7 @@ export function ProposalTitle({
       {editing && (
         <Input
           id="proposal-title"
-          aria-label={editorCopy.header.title}
+          aria-label={messages.editor.header.title}
           maxLength={255}
           value={title}
           onChange={(event) => {
@@ -38,7 +38,7 @@ export function ProposalTitle({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={editorCopy.header.editTitle}
+            aria-label={messages.editor.header.editTitle}
             onClick={onStartEdit}
           >
             <PencilIcon />

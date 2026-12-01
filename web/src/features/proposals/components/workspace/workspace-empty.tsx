@@ -3,7 +3,7 @@ import type { WorkspaceEmptyProps } from "@/types";
 
 import { FileTextIcon } from "lucide-react";
 import { Text } from "@/components/text";
-import { workspaceCopy } from "@/features/proposals/lib/copy/workspace";
+import { messages } from "@/i18n/es";
 
 export function WorkspaceEmpty({ title, showCreateError }: WorkspaceEmptyProps) {
   return (
@@ -16,8 +16,8 @@ export function WorkspaceEmpty({ title, showCreateError }: WorkspaceEmptyProps) 
           {title}
         </Text>
       </header>
-      <Text variant="muted">{workspaceCopy.emptyDescription}</Text>
-      {showCreateError && <Text variant="error">{workspaceCopy.createError}</Text>}
+      <Text variant="muted">{messages.proposals.workspace.emptyDescription}</Text>
+      {showCreateError && <Text variant="error">{messages.proposals.workspace.createError}</Text>}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 import type { ProposalSidebarParams } from "@/types";
 
 import { useSidebar } from "@/components/ui/sidebar";
-import { sidebarCopy } from "@/features/proposals/lib/copy/sidebar";
+import { messages } from "@/i18n/es";
 
 export function useProposalSidebar({ onSelect, onCreate }: ProposalSidebarParams) {
   const { isMobile, setOpenMobile } = useSidebar();
@@ -22,8 +22,8 @@ export function useProposalSidebar({ onSelect, onCreate }: ProposalSidebarParams
   }
 
   return {
-    toggleLabel: sidebarCopy.toggle,
-    createLabel: sidebarCopy.create,
+    toggleLabel: messages.proposals.sidebar.toggle,
+    createLabel: messages.proposals.sidebar.create,
     handleCreate,
     handleSelect,
   };

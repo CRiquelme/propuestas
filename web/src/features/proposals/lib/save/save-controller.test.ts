@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSaveController } from "@/features/proposals/lib/save-controller";
-import { editorCopy } from "@/features/proposals/lib/copy/editor";
+import { messages } from "@/i18n/es";
 import { INVALID_HOURLY_RATE_MESSAGE } from "@/features/proposals/lib/save/hourly-rate";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
 import type { Proposal } from "@/types";
@@ -130,7 +130,7 @@ describe("createSaveController", () => {
     await flush();
 
     expect(useEditorStore.getState().saveState).toBe("error");
-    expect(useEditorStore.getState().errorMessage).toBe(editorCopy.errors.saveFailed);
+    expect(useEditorStore.getState().errorMessage).toBe(messages.errors.saveFailed);
 
     controller.retrySave();
     await flush();

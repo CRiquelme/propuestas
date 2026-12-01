@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { sidebarCopy } from "@/features/proposals/lib/copy/sidebar";
+import { messages } from "@/i18n/es";
 import type { ProposalSidebarLogoutProps } from "@/types";
 
 export function ProposalSidebarLogout({ logoutPending, onLogout }: ProposalSidebarLogoutProps) {
@@ -16,12 +16,12 @@ export function ProposalSidebarLogout({ logoutPending, onLogout }: ProposalSideb
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton
-            tooltip={sidebarCopy.logout}
+            tooltip={messages.proposals.sidebar.logout}
             disabled={logoutPending}
             onClick={onLogout}
           >
             <LogOutIcon aria-hidden="true" className="size-4 shrink-0" />
-            <span>{sidebarCopy.logout}</span>
+            <span>{messages.proposals.sidebar.logout}</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

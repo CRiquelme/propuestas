@@ -2,7 +2,7 @@
 
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
-import { editorCopy } from "@/features/proposals/lib/copy/editor";
+import { messages } from "@/i18n/es";
 import { SAVE_STATUS, statusDotVariants } from "@/features/proposals/lib/editor/save-status";
 import type { SaveStatusProps } from "@/types";
 
@@ -16,7 +16,7 @@ export function SaveStatus({ state, error, onRetry }: SaveStatusProps) {
         <Text as="span">{label}</Text>
         {canRetry && (
           <Button variant="link" size="sm" onClick={onRetry}>
-            {editorCopy.save.retry}
+            {messages.editor.save.retry}
           </Button>
         )}
       </div>

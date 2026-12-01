@@ -1,7 +1,7 @@
 import type { SyntheticEvent } from "react";
 import type { AuthUser } from "@/features/auth/api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { authCopy } from "@/features/auth/lib/copy/auth-copy";
+import { messages } from "@/i18n/es";
 import { useAuthForm } from "./use-auth-form";
 
 type MutationOptions = {
@@ -139,7 +139,7 @@ describe("useAuthForm", () => {
   it("usa el error genérico del copy cuando el fallo no es un Error", () => {
     mocks.state.error = {} as Error;
 
-    expect(useAuthForm("login").error).toBe(authCopy.genericError);
+    expect(useAuthForm("login").error).toBe(messages.auth.genericError);
   });
 
   it("resuelve la etiqueta del botón según pending", () => {

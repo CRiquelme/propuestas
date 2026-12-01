@@ -8,7 +8,7 @@ import { Text } from "@/components/text";
 import { ProposalSidebarList } from "@/features/proposals/components/sidebar/sidebar-sections";
 import { ProposalSidebarLogout } from "@/features/proposals/components/sidebar/proposal-sidebar-logout";
 import { useProposalSidebar } from "@/features/proposals/hooks/use-proposal-sidebar";
-import { commonCopy } from "@/shared/copy/copy";
+import { messages } from "@/i18n/es";
 import type { ProposalSidebarProps } from "@/types";
 
 export function ProposalSidebar({
@@ -32,7 +32,7 @@ export function ProposalSidebar({
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-h-8 min-w-0 items-center pl-2 group-data-[collapsible=icon]:hidden">
             <Text as="p" variant="section">
-              {commonCopy.appName}
+              {messages.common.appName}
             </Text>
           </div>
           <div className="flex items-center gap-1">

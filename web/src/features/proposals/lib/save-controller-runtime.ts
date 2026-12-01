@@ -1,5 +1,5 @@
 import { TITLE_TOO_LONG_MESSAGE } from "@/features/proposals/api";
-import { editorCopy } from "@/features/proposals/lib/copy/editor";
+import { messages } from "@/i18n/es";
 import { SerializedSaveQueue } from "@/features/proposals/lib/save/save-queue";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
 import type { PendingSave, Proposal } from "@/types";
@@ -7,7 +7,7 @@ const state = () => useEditorStore.getState();
 
 function messageForSaveError(error: unknown): string {
   const direct = error instanceof Error && error.message === TITLE_TOO_LONG_MESSAGE;
-  return direct ? TITLE_TOO_LONG_MESSAGE : editorCopy.errors.saveFailed;
+  return direct ? TITLE_TOO_LONG_MESSAGE : messages.errors.saveFailed;
 }
 
 export function createDebounce() {

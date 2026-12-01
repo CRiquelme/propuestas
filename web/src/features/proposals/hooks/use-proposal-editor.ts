@@ -11,8 +11,9 @@ import {
   removeProposalFromList,
   upsertProposalInList,
 } from "@/features/proposals/lib/data/proposal-cache";
-import { editorCopy } from "@/features/proposals/lib/copy/editor";
+import { messages } from "@/i18n/es";
 import type { Proposal, ProposalEditorProps, ProposalItem } from "@/types";
+
 export function useProposalEditor({ initialProposal, source, onDeleted }: ProposalEditorProps) {
   const queryClient = useQueryClient();
   const proposalQuery = useProposalQuery(source, initialProposal.id, initialProposal);
@@ -39,7 +40,7 @@ export function useProposalEditor({ initialProposal, source, onDeleted }: Propos
       onDeleted();
     },
     onError: () => {
-      editor.fail(editorCopy.errors.deleteFailed);
+      editor.fail(messages.errors.deleteFailed);
     },
   });
   const addItemMutation = useMutation({
@@ -60,7 +61,7 @@ export function useProposalEditor({ initialProposal, source, onDeleted }: Propos
       );
       updateProposalCache(editor.getCurrentProposal());
     } catch {
-      editor.fail(editorCopy.errors.addItemFailed);
+      editor.fail(messages.errors.addItemFailed);
     }
   }
 
@@ -81,7 +82,7 @@ export function useProposalEditor({ initialProposal, source, onDeleted }: Propos
       );
       updateProposalCache(editor.getCurrentProposal());
     } catch {
-      editor.fail(editorCopy.errors.removeItemFailed);
+      editor.fail(messages.errors.removeItemFailed);
     }
   }
 

@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
-import { workspaceCopy } from "@/features/proposals/lib/copy/workspace";
+import { messages } from "@/i18n/es";
 import { loadEditorDraft } from "@/features/proposals/lib/editor/editor-draft";
 import { lastOpenedKey, writeLastOpened } from "@/features/proposals/lib/session/last-opened";
 import { upsertProposalInList } from "@/features/proposals/lib/data/proposal-cache";
@@ -62,7 +62,9 @@ export function useWorkspaceActions(deps: WorkspaceActionDeps) {
   return {
     view: resolveWorkspaceView({ authLoading, hasSelection: selected !== null }),
     emptyTitle:
-      proposals.length > 0 ? workspaceCopy.emptyTitleSelect : workspaceCopy.emptyTitleCreate,
+      proposals.length > 0
+        ? messages.proposals.workspace.emptyTitleSelect
+        : messages.proposals.workspace.emptyTitleCreate,
     showCreateError: createMutation.isError && selected === null,
     showLogout: !trial,
     showLogoutError: !trial && logoutMutation.isError,

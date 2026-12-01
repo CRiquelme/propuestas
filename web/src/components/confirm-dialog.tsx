@@ -12,14 +12,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { commonCopy } from "@/shared/copy/copy";
+import { messages } from "@/i18n/es";
 
 export function ConfirmDialog({
   trigger,
   title,
   description,
   confirmLabel,
-  cancelLabel = commonCopy.cancel,
+  cancelLabel = messages.common.cancel,
   variant = "default",
   onConfirm,
 }: ConfirmDialogProps) {

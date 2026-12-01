@@ -1,4 +1,4 @@
-import { totalsCopy } from "@/features/proposals/lib/copy/totals";
+import { messages } from "@/i18n/es";
 import type {
   AmountBasisOption,
   DocumentTypeOption,
@@ -7,18 +7,18 @@ import type {
 } from "@/types";
 
 export const documentTypeOptions: DocumentTypeOption[] = [
-  { value: "invoice", label: totalsCopy.documentType.invoice },
-  { value: "receipt", label: totalsCopy.documentType.receipt },
+  { value: "invoice", label: messages.totals.documentType.invoice },
+  { value: "receipt", label: messages.totals.documentType.receipt },
 ];
 
 export const amountBasisOptions: Record<ProposalDocumentType, AmountBasisOption[]> = {
   invoice: [
-    { value: "net", label: totalsCopy.amountBasis.net },
-    { value: "total", label: totalsCopy.amountBasis.total },
+    { value: "net", label: messages.totals.amountBasis.net },
+    { value: "total", label: messages.totals.amountBasis.total },
   ],
   receipt: [
-    { value: "gross", label: totalsCopy.amountBasis.gross },
-    { value: "liquid", label: totalsCopy.amountBasis.liquid },
+    { value: "gross", label: messages.totals.amountBasis.gross },
+    { value: "liquid", label: messages.totals.amountBasis.liquid },
   ],
 };
 

@@ -1,6 +1,4 @@
 "use client";
-import type { AuthMode } from "@/types";
-
 import Link from "next/link";
 import { FormField } from "@/components/form-field";
 import { Text } from "@/components/text";
@@ -9,12 +7,11 @@ import { Input } from "@/components/ui/input";
 import { AuthNameField } from "@/features/auth/components/auth-name-field";
 import { AuthPasswordConfirmationField } from "@/features/auth/components/auth-password-confirmation-field";
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form";
-import { authCopy } from "@/features/auth/lib/copy/auth-copy";
-import { commonCopy } from "@/shared/copy/copy";
-
+import { messages } from "@/i18n/es";
+import type { AuthMode } from "@/types";
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const { error, handleSubmit, pending, submitLabel } = useAuthForm(mode);
-  const { fields, tryWithoutAccount } = authCopy;
+  const { fields, tryWithoutAccount } = messages.auth;
   const { name, password, passwordConfirmation } = fields;
   const {
     title,
@@ -23,8 +20,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     alternativeLabel,
     alternativeHref,
     showRegisterFields,
-  } = authCopy[mode];
-  const { email } = commonCopy;
+  } = messages.auth[mode];
+  const { email } = messages.common;
 
   return (
     <main

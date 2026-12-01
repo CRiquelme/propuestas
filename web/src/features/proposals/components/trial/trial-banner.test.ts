@@ -1,11 +1,10 @@
+import { messages } from "@/i18n/es";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "@/shared/format/theme-contrast";
-import { commonCopy } from "@/shared/copy/copy";
-import { trialCopy } from "@/features/proposals/lib/copy/trial";
 import { TrialBanner } from "./trial-banner";
 
 type Theme = "light" | "dark";
@@ -40,8 +39,8 @@ describe("TrialBanner", () => {
     expect(html).toContain('data-variant="secondary"');
     expect(html).toContain('data-size="sm"');
     expect(html).toContain('href="/register"');
-    expect(html).toContain(trialCopy.banner);
-    expect(html).toContain(commonCopy.createAccount);
+    expect(html).toContain(messages.proposals.trial.banner);
+    expect(html).toContain(messages.common.createAccount);
     expect(html).not.toMatch(/amber-|rgb\(|#[0-9a-f]{3,8}/i);
   });
 

@@ -88,8 +88,8 @@ describe("punto 2: textos visibles en el copy", () => {
   });
 
   it("deja pasar copy, separadores y atributos que no son texto", () => {
-    expect(flagged("<Text>{copy.items.add}</Text>", rules)).toBe(false);
-    expect(flagged("<FormField label={copy.email} />", rules)).toBe(false);
+    expect(flagged("<Text>{messages.proposals.items.add}</Text>", rules)).toBe(false);
+    expect(flagged("<FormField label={messages.common.email} />", rules)).toBe(false);
     expect(flagged("<span>·</span>", rules)).toBe(false);
     expect(flagged('<Input type="email" id="email" autoComplete="email" />', rules)).toBe(false);
     expect(flagged('<Button variant="outline" size="sm" />', rules)).toBe(false);

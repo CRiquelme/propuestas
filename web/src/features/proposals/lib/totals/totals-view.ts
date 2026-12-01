@@ -1,5 +1,5 @@
 import { calculateProposalItemsCost } from "@/features/proposals/lib/items/items";
-import { totalsCopy } from "@/features/proposals/lib/copy/totals";
+import { messages } from "@/i18n/es";
 import { calculateProposalTotals } from "@/features/proposals/lib/totals/totals";
 import { formatCurrency } from "@/shared/format/format";
 import type {
@@ -19,21 +19,21 @@ const amountBasisByDocumentType: Record<ProposalDocumentType, ProposalAmountBasi
 function rowsForInvoice(totals: InvoiceTotals, rate: TaxRate | undefined): TotalsRow[] {
   const vatPercent = String((rate?.vat_basis_points ?? 0) / 100);
   return [
-    { label: totalsCopy.rows.net, value: formatCurrency(totals.net) },
-    { label: totalsCopy.rows.vat(vatPercent), value: formatCurrency(totals.vat) },
-    { label: totalsCopy.rows.total, value: formatCurrency(totals.total) },
+    { label: messages.totals.rows.net, value: formatCurrency(totals.net) },
+    { label: messages.totals.rows.vat(vatPercent), value: formatCurrency(totals.vat) },
+    { label: messages.totals.rows.total, value: formatCurrency(totals.total) },
   ];
 }
 
 function rowsForReceipt(totals: ReceiptTotals, rate: TaxRate | undefined): TotalsRow[] {
   const withholdingPercent = String((rate?.withholding_basis_points ?? 0) / 100);
   return [
-    { label: totalsCopy.rows.gross, value: formatCurrency(totals.gross) },
+    { label: messages.totals.rows.gross, value: formatCurrency(totals.gross) },
     {
-      label: totalsCopy.rows.withholding(withholdingPercent),
+      label: messages.totals.rows.withholding(withholdingPercent),
       value: formatCurrency(totals.withholding),
     },
-    { label: totalsCopy.rows.liquid, value: formatCurrency(totals.liquid) },
+    { label: messages.totals.rows.liquid, value: formatCurrency(totals.liquid) },
   ];
 }
 
