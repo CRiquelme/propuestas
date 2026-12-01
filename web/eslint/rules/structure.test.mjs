@@ -19,7 +19,7 @@ const hook = "src/features/proposals/hooks/use-ejemplo.ts";
 
 describe("estructura por área y boundaries", () => {
   it("prohíbe imports profundos cruzados entre features", () => {
-    expect(ids('import { x } from "@/features/auth/lib/copy/auth-copy";', hook)).toContain(
+    expect(ids('import { x } from "@/features/auth/hooks/use-auth-form";', hook)).toContain(
       "structureLocal/structure",
     );
   });
@@ -51,6 +51,10 @@ describe("estructura por área y boundaries", () => {
     expect(ids("export const x = 1;", "src/hooks/use-nuevo.ts")).toContain(
       "structureLocal/structure",
     );
+  });
+
+  it("permite importar mensajes desde @/i18n/es", () => {
+    expect(ids('import { messages } from "@/i18n/es";', hook)).toEqual([]);
   });
 
   it("acepta el heredado api-request y los módulos de shared", () => {

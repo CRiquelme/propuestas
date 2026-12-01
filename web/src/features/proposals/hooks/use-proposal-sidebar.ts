@@ -1,7 +1,7 @@
 "use client";
 
 import { useSidebar } from "@/components/ui/sidebar";
-import { sidebarCopy } from "@/features/proposals/lib/copy/sidebar";
+import { messages } from "@/i18n/es";
 
 type Params = {
   onSelect: (proposalId: number) => void;
@@ -26,8 +26,8 @@ export function useProposalSidebar({ onSelect, onCreate }: Params) {
   }
 
   return {
-    toggleLabel: sidebarCopy.toggle,
-    createLabel: sidebarCopy.create,
+    toggleLabel: messages.proposals.sidebar.toggle,
+    createLabel: messages.proposals.sidebar.create,
     handleCreate,
     handleSelect,
   };

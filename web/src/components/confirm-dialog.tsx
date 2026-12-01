@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { commonCopy } from "@/shared/copy/copy";
+import { messages } from "@/i18n/es";
 
 export type ConfirmDialogProps = {
   trigger: ReactNode;
@@ -29,7 +29,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = commonCopy.cancel,
+  cancelLabel = messages.common.cancel,
   variant = "default",
   onConfirm,
 }: ConfirmDialogProps) {

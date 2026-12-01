@@ -1,5 +1,5 @@
 const allowedAreas = new Set(["api", "components", "hooks", "lib", "stores"]);
-const sharedAreas = new Set(["http", "copy", "format", "hooks"]);
+const sharedAreas = new Set(["http", "format", "hooks"]);
 const legacyImports = new Set(["lib/api-request", "lib/api-request.ts"]);
 const legacy = new Set([
   "lib/api-request.ts",
@@ -28,7 +28,7 @@ export const structureRule = {
       area: "El área '{{area}}' no existe: usa api/, components/, hooks/, lib/, stores/ o types.ts.",
       flatLib: "lib/ plano prohibido: mueve el archivo a lib/<subárea>/.",
       flatShared:
-        "Código compartido plano prohibido: muévelo a shared/<área>/ (http, copy, format, hooks).",
+        "Código compartido plano prohibido: muévelo a shared/<área>/ (http, format, hooks) o a i18n/.",
       types: "Cada feature tiene un solo types.ts en su raíz: mueve '{{file}}' allí.",
       cross:
         "Import cruzado: '{{source}}' no puede entrar en otra feature; usa solo @/features/<feature>/api.",

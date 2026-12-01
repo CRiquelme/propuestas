@@ -25,7 +25,7 @@ export const typesHelpersSyntax = [
   ),
   sel(
     `${TOP} > VariableDeclaration > VariableDeclarator:not([init.type=${FN}]):not([id.name=/Views$/])`,
-    "Las constantes y mapas van en lib/ o en el copy de la feature, no en el componente.",
+    "Las constantes y mapas van en lib/ o en web/src/i18n/es.ts, no en el componente.",
   ),
 ];
 
@@ -37,23 +37,23 @@ const LETTER = "/[A-Za-zÁÉÍÓÚÜáéíóúüÑñ¿¡]/";
 export const copySyntax = [
   sel(
     `JSXText[value=${LETTER}]`,
-    "Los textos visibles van en el copy de la feature (lib/<feature>-copy.ts o lib/copy/*.ts): usa {copy.x}.",
+    "Los textos visibles van en web/src/i18n/es.ts: usa {messages.x}.",
   ),
   sel(
     `JSXAttribute[name.name=${TEXT_ATTRS}] Literal[value=/\\S/]`,
-    "Los textos visibles van en el copy de la feature: usa {copy.x} en label, aria-label, placeholder, title, etc.",
+    "Los textos visibles van en web/src/i18n/es.ts: usa {messages.x} en label, aria-label, placeholder, title, etc.",
   ),
   sel(
     `JSXElement > JSXExpressionContainer > Literal[value=${LETTER}]`,
-    "Los textos visibles van en el copy de la feature: usa {copy.x}.",
+    "Los textos visibles van en web/src/i18n/es.ts: usa {messages.x}.",
   ),
   sel(
     `JSXElement > JSXExpressionContainer ConditionalExpression > Literal[value=${LETTER}]`,
-    "Los textos visibles van en el copy de la feature: usa {copy.x}.",
+    "Los textos visibles van en web/src/i18n/es.ts: usa {messages.x}.",
   ),
   sel(
     `JSXElement > JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=${LETTER}]`,
-    "Los textos visibles van en el copy de la feature: usa una función del copy.",
+    "Los textos visibles van en web/src/i18n/es.ts: usa una función de messages.",
   ),
 ];
 

@@ -6,7 +6,7 @@ import type { SyntheticEvent } from "react";
 import { login, register } from "@/features/auth/api";
 import { loginFormSchema, registerFormSchema } from "@/features/auth/api/schemas/auth";
 import { firstZodMessage } from "@/lib/api-request";
-import { authCopy, type AuthMode } from "@/features/auth/lib/copy/auth-copy";
+import { messages, type AuthMode } from "@/i18n/es";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
 
@@ -17,8 +17,8 @@ function field(data: FormData, name: string): string {
 
 export function useAuthForm(mode: AuthMode) {
   const router = useRouter();
-  const { genericError } = authCopy;
-  const { pendingLabel, submitLabel } = authCopy[mode];
+  const { genericError } = messages.auth;
+  const { pendingLabel, submitLabel } = messages.auth[mode];
   const mutation = useMutation({
     mutationFn: async (data: FormData) => {
       if (mode === "login") {

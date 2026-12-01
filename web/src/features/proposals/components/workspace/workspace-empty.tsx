@@ -2,7 +2,7 @@
 
 import { FileTextIcon } from "lucide-react";
 import { Text } from "@/components/text";
-import { workspaceCopy } from "@/features/proposals/lib/copy/workspace";
+import { messages } from "@/i18n/es";
 
 type Props = { title: string; showCreateError: boolean };
 
@@ -17,8 +17,8 @@ export function WorkspaceEmpty({ title, showCreateError }: Props) {
           {title}
         </Text>
       </header>
-      <Text variant="muted">{workspaceCopy.emptyDescription}</Text>
-      {showCreateError && <Text variant="error">{workspaceCopy.createError}</Text>}
+      <Text variant="muted">{messages.proposals.workspace.emptyDescription}</Text>
+      {showCreateError && <Text variant="error">{messages.proposals.workspace.createError}</Text>}
     </div>
   );
 }

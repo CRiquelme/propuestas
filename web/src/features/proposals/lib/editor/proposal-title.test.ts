@@ -1,4 +1,4 @@
-import { commonCopy } from "@/shared/copy/copy";
+import { messages } from "@/i18n/es";
 import { describe, expect, it } from "vitest";
 import { proposalTitle } from "./proposal-title";
 
@@ -8,6 +8,6 @@ describe("proposalTitle", () => {
   });
 
   it("usa el texto común cuando el título está vacío", () => {
-    expect(proposalTitle("")).toBe(commonCopy.newProposal);
+    expect(proposalTitle("")).toBe(messages.common.newProposal);
   });
 });

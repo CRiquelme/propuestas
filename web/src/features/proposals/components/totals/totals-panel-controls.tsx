@@ -1,7 +1,7 @@
 "use client";
 
 import { SelectField } from "@/components/select-field";
-import { totalsCopy } from "@/features/proposals/lib/copy/totals";
+import { messages } from "@/i18n/es";
 import {
   amountBasisOptions,
   documentTypeOptions,
@@ -23,7 +23,7 @@ export function ProposalTotalsControls({
     <div className="grid gap-4 sm:grid-cols-3">
       <SelectField
         id="proposal-document-type"
-        label={totalsCopy.documentType.label}
+        label={messages.totals.documentType.label}
         value={document_type}
         onValueChange={(value) => {
           onDocumentTypeChange(parseDocumentType(value));
@@ -32,7 +32,7 @@ export function ProposalTotalsControls({
       />
       <SelectField
         id="proposal-amount-basis"
-        label={totalsCopy.amountBasis.label}
+        label={messages.totals.amountBasis.label}
         value={amount_basis}
         onValueChange={(value) => {
           onAmountBasisChange(parseAmountBasis(value));
@@ -41,7 +41,7 @@ export function ProposalTotalsControls({
       />
       <SelectField
         id="proposal-tax-year"
-        label={totalsCopy.taxYear}
+        label={messages.totals.taxYear}
         value={tax_year}
         onValueChange={(value) => {
           onYearChange(parseTaxYear(value));

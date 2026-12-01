@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ProposalDataSheet } from "@/features/proposals/components/editor/proposal-data-sheet";
 import { ProposalTitle } from "@/features/proposals/components/editor/proposal-title";
 import { useProposalHeader } from "@/features/proposals/hooks/use-proposal-header";
-import { editorCopy } from "@/features/proposals/lib/copy/editor";
+import { messages } from "@/i18n/es";
 import { updateProposalField } from "@/features/proposals/lib/editor/proposal-fields";
 import type { ProposalHeaderProps } from "@/features/proposals/types";
 
@@ -37,12 +37,12 @@ export function ProposalHeader({ proposal, onChange, onDelete }: ProposalHeaderP
         <ConfirmDialog
           trigger={
             <Button type="button" variant="destructive">
-              {editorCopy.delete.button}
+              {messages.editor.delete.button}
             </Button>
           }
-          title={editorCopy.delete.title}
-          description={editorCopy.delete.description}
-          confirmLabel={editorCopy.delete.confirm}
+          title={messages.editor.delete.title}
+          description={messages.editor.delete.description}
+          confirmLabel={messages.editor.delete.confirm}
           variant="destructive"
           onConfirm={onDelete}
         />

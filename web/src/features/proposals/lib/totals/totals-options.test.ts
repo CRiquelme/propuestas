@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { totalsCopy } from "@/features/proposals/lib/copy/totals";
+import { messages } from "@/i18n/es";
 import {
   amountBasisOptions,
   documentTypeOptions,
@@ -11,20 +11,20 @@ import {
 describe("totals-options", () => {
   it("compone las opciones de documento con el copy de totales", () => {
     expect(documentTypeOptions).toEqual([
-      { value: "invoice", label: totalsCopy.documentType.invoice },
-      { value: "receipt", label: totalsCopy.documentType.receipt },
+      { value: "invoice", label: messages.totals.documentType.invoice },
+      { value: "receipt", label: messages.totals.documentType.receipt },
     ]);
   });
 
   it("compone las opciones de base del monto con el copy de totales", () => {
     expect(amountBasisOptions).toEqual({
       invoice: [
-        { value: "net", label: totalsCopy.amountBasis.net },
-        { value: "total", label: totalsCopy.amountBasis.total },
+        { value: "net", label: messages.totals.amountBasis.net },
+        { value: "total", label: messages.totals.amountBasis.total },
       ],
       receipt: [
-        { value: "gross", label: totalsCopy.amountBasis.gross },
-        { value: "liquid", label: totalsCopy.amountBasis.liquid },
+        { value: "gross", label: messages.totals.amountBasis.gross },
+        { value: "liquid", label: messages.totals.amountBasis.liquid },
       ],
     });
   });
