@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { WorkspaceLayoutProps } from "@/features/proposals/types";
+import type { WorkspaceLayoutProps } from "@/types";
 import { WorkspaceLayout } from "./workspace-layout";
 
 describe("WorkspaceLayout", () => {

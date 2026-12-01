@@ -4,13 +4,7 @@ import {
 } from "@/features/proposals/lib/save/hourly-rate";
 import { createDebounce, createSaveRunner } from "@/features/proposals/lib/save-controller-runtime";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
-import type { Proposal, ProposalItem } from "@/features/proposals/types";
-
-export type SaveControllerDeps = {
-  save: (proposal: Proposal) => Promise<Proposal>;
-  onSaved: (saved: Proposal) => void;
-};
-
+import type { Proposal, ProposalItem, SaveControllerDeps } from "@/types";
 const state = () => useEditorStore.getState();
 
 function withoutRemovedItems(proposal: Proposal, removedItemIds: Set<number>): Proposal {
@@ -129,5 +123,3 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
     fail: markFail,
   };
 }
-
-export type SaveController = ReturnType<typeof createSaveController>;

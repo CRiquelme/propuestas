@@ -9,10 +9,8 @@ import type {
   ProposalDocumentType,
   ReceiptTotals,
   TaxRate,
-} from "@/features/proposals/types";
-
-export type TotalsRow = { label: string; value: string };
-
+  TotalsRow,
+} from "@/types";
 const amountBasisByDocumentType: Record<ProposalDocumentType, ProposalAmountBasis> = {
   invoice: "net",
   receipt: "gross",

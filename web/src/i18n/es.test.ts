@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { messages, type AuthMode } from "@/i18n/es";
+import { messages } from "@/i18n/es";
+import type { AuthMode } from "@/types";
 
 function textosDelModo(modo: AuthMode): string[] {
   return Object.values(messages.auth[modo]).flatMap((valor) =>

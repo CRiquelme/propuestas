@@ -1,5 +1,4 @@
 "use client";
-
 import Link from "next/link";
 import { FormField } from "@/components/form-field";
 import { Text } from "@/components/text";
@@ -8,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { AuthNameField } from "@/features/auth/components/auth-name-field";
 import { AuthPasswordConfirmationField } from "@/features/auth/components/auth-password-confirmation-field";
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form";
-import { messages, type AuthMode } from "@/i18n/es";
+import { messages } from "@/i18n/es";
+import type { AuthMode } from "@/types";
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const { error, handleSubmit, pending, submitLabel } = useAuthForm(mode);
   const { fields, tryWithoutAccount } = messages.auth;

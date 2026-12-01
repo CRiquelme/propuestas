@@ -40,19 +40,12 @@ function flagged(code, syntaxes) {
 
 describe("punto 1: tipos, funciones y constantes fuera del componente", () => {
   const rules = typesHelpersSyntax;
-  it("marca tipos de dominio y tipos exportados, y deja pasar Props local", () => {
+  it("ya no valida type/interface aquí: eso lo cubre no-types-outside-central", () => {
     expect(
       flagged('type EditableField = "a" | "b"; export function W() { return <div />; }', rules),
-    ).toBe(true);
-    expect(flagged("interface Option { value: string }", rules)).toBe(true);
-    expect(flagged("export type Props = { a: string };", rules)).toBe(true);
-    expect(
-      flagged(
-        "type Props = { a: string }; export function W({ a }: Props) { return <div>{a}</div>; }",
-        rules,
-      ),
     ).toBe(false);
-    expect(flagged("type ProposalSidebarProps = { a: string };", rules)).toBe(false);
+    expect(flagged("interface Option { value: string }", rules)).toBe(false);
+    expect(flagged("export type Props = { a: string };", rules)).toBe(false);
   });
 
   it("marca funciones auxiliares y deja pasar componentes y build*Columns", () => {

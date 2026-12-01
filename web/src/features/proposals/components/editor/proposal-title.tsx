@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { messages } from "@/i18n/es";
 import { proposalTitle } from "@/features/proposals/lib/editor/proposal-title";
-import type { ProposalTitleProps } from "@/features/proposals/types";
+import type { ProposalTitleProps } from "@/types";
 
 export function ProposalTitle({
   title,

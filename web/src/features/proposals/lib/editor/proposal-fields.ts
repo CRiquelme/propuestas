@@ -1,4 +1,4 @@
-import type { EditableField, Proposal } from "@/features/proposals/types";
+import type { EditableField, Proposal } from "@/types";
 
 export function fieldValue(value: string | null): string {
   return value ?? "";

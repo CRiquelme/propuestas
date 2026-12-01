@@ -1,9 +1,8 @@
+import type { AuthPasswordConfirmationFieldProps } from "@/types";
 import { FormField } from "@/components/form-field";
 import { Input } from "@/components/ui/input";
 
-type Props = { label: string };
-
-export function AuthPasswordConfirmationField({ label }: Props) {
+export function AuthPasswordConfirmationField({ label }: AuthPasswordConfirmationFieldProps) {
   return (
     <FormField id="password_confirmation" label={label}>
       <Input

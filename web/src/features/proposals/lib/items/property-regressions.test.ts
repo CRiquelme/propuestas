@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { calculateItemCost, isCompleteProposalItem } from "@/features/proposals/lib/items/items";
 import { SerializedSaveQueue } from "@/features/proposals/lib/save/save-queue";
-import type { Proposal, ProposalItem } from "@/features/proposals/types";
+import type { Proposal, ProposalItem } from "@/types";
 import { addItemToCurrentProposal } from "@/features/proposals/lib/items/item-mutations";
 import { createTrialDataSource } from "@/features/proposals/api/trial-data-source";
 import { createSaveController } from "@/features/proposals/lib/save-controller";

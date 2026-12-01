@@ -3,9 +3,8 @@ import {
   calculateProposalTotals,
   changeProposalCalculationMode,
   changeProposalTaxYear,
-  type ProposalCalculationInput,
-  type TaxRate,
 } from "./totals";
+import type { ProposalCalculationInput, TaxRate } from "@/types";
 
 const taxRates: TaxRate[] = [
   { year: 2026, vat_basis_points: 1900, withholding_basis_points: 1525 },

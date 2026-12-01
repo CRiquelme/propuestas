@@ -1,10 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import {
-  consumePendingOpenRequest,
-  type PendingOpenRequest,
-} from "@/shared/http/pending-open-cookie";
+import { consumePendingOpenRequest } from "@/shared/http/pending-open-cookie";
+import type { PendingOpenRequest } from "@/types";
 
 let cachedRequest: PendingOpenRequest | null | undefined;
 

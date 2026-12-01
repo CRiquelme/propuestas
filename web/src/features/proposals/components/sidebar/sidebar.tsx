@@ -9,7 +9,7 @@ import { ProposalSidebarList } from "@/features/proposals/components/sidebar/sid
 import { ProposalSidebarLogout } from "@/features/proposals/components/sidebar/proposal-sidebar-logout";
 import { useProposalSidebar } from "@/features/proposals/hooks/use-proposal-sidebar";
 import { messages } from "@/i18n/es";
-import type { ProposalSidebarProps } from "@/features/proposals/types";
+import type { ProposalSidebarProps } from "@/types";
 
 export function ProposalSidebar({
   proposals,

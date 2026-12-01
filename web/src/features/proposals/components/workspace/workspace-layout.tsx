@@ -5,7 +5,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { messages } from "@/i18n/es";
 import { ProposalSidebar } from "@/features/proposals/components/sidebar/sidebar";
 import { WorkspaceHeader } from "@/features/proposals/components/workspace/workspace-header";
-import type { WorkspaceLayoutProps } from "@/features/proposals/types";
+import type { WorkspaceLayoutProps } from "@/types";
 
 export function WorkspaceLayout({
   children,

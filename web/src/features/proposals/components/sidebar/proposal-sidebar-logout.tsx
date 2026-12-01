@@ -8,7 +8,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { messages } from "@/i18n/es";
-import type { ProposalSidebarLogoutProps } from "@/features/proposals/types";
+import type { ProposalSidebarLogoutProps } from "@/types";
 
 export function ProposalSidebarLogout({ logoutPending, onLogout }: ProposalSidebarLogoutProps) {
   return (

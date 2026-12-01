@@ -5,7 +5,7 @@ import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { messages } from "@/i18n/es";
 import { calculateProposalItemsCost } from "@/features/proposals/lib/items/items";
-import type { ProposalItemsTableProps } from "@/features/proposals/types";
+import type { ProposalItemsTableProps } from "@/types";
 import { formatCurrency } from "@/shared/format/format";
 import { buildItemColumns } from "./items-table-columns";
 

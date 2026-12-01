@@ -11,8 +11,8 @@ Código en inglés, textos visibles en español; sin identificadores en español
 5. Coordinador: tras push validado y local == remoto, limpia worktrees limpios cuyo HEAD sea ancestro y ramas locales ancestras (`git worktree prune`, `git branch -d`): nunca `-D`, `--force`, worktrees vivos ni ramas remotas; si upstream ajeno estorba, `git branch --unset-upstream`.
 
 ## Mapa
-`CONTEXT.md` glosario; `docs/prd/` PRD/issues; `docs/adr/` decisiones; `docs/design-system.md` UI; `.agents/skills/verificar/` evidencia.
-`api/`: Laravel (`app/Domain`, `Http`, `Models`, `Services`, `routes/api.php`, Pest). `web/`: Next (`src/app/`, `src/features/<f>/` con `api/`, `types.ts`, `components/<área>/`, `hooks/`, `stores/`, `lib/`, `e2e/`; textos en `web/src/i18n/es.ts`).
+`CONTEXT.md` glosario; `docs/feature-map.md` UI+E2E; `docs/prd/` PRD/issues; `docs/adr/` decisiones; `docs/design-system.md` UI; `.agents/skills/verificar/` evidencia.
+`api/`: Laravel (`app/Domain`, `Http`, `Models`, `Services`, `routes/api.php`, Pest). `web/`: Next (`src/app/`, `src/features/<f>/` con `api/`, `components/<área>/`, `hooks/`, `stores/`, `lib/`, `e2e/`; types en `web/src/types/index.ts`; textos en `web/src/i18n/es.ts`).
 Cliente: `web/src/providers/`, `web/src/components/` (FormField, DataTable, ConfirmDialog, StateView); shadcn en `web/src/components/ui/` y `web/src/shared/hooks/use-mobile.ts`: solo `shadcn add` (exento de strictTypeChecked y veto de `useEffect`).
 
 ## Front (candados en `pnpm check`)

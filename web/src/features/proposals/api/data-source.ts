@@ -8,29 +8,9 @@ import {
   removeProposalItem,
   updateProposal,
 } from "@/features/proposals/api";
-import { getCurrentUser, logout, type AuthUser } from "@/features/auth/api";
-import {
-  proposalKeysFor,
-  type ProposalKeys,
-  type QueryScope,
-} from "@/features/proposals/api/query-keys";
-import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
-
-export type ProposalDataSource = {
-  scope: QueryScope;
-  keys: ProposalKeys;
-  list: () => Promise<Proposal[]>;
-  get: (proposalId: number) => Promise<Proposal>;
-  create: () => Promise<Proposal>;
-  update: (proposal: Proposal) => Promise<Proposal>;
-  addItem: (proposal: Proposal) => Promise<ProposalItem>;
-  removeItem: (proposalId: number, itemId: number) => Promise<void>;
-  remove: (proposalId: number) => Promise<void>;
-  taxRates: () => Promise<TaxRate[]>;
-  currentUser: () => Promise<AuthUser>;
-  logout: () => Promise<void>;
-};
-
+import { getCurrentUser, logout } from "@/features/auth/api";
+import { proposalKeysFor } from "@/features/proposals/api/query-keys";
+import type { ProposalDataSource } from "@/types";
 export function createHttpDataSource(apiBaseUrl: string): ProposalDataSource {
   const keys = proposalKeysFor("real");
   return {

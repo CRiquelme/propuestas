@@ -1,4 +1,4 @@
-import type { Proposal } from "@/features/proposals/types";
+import type { Proposal } from "@/types";
 
 export function upsertProposalInList(
   proposals: Proposal[] | undefined,

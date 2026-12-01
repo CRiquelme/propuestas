@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ProposalDataSource } from "@/features/proposals/api/data-source";
 import { useProposalAutosave } from "@/features/proposals/hooks/use-autosave";
 import { useProposalQuery } from "@/features/proposals/hooks/use-queries";
 import {
@@ -13,13 +12,7 @@ import {
   upsertProposalInList,
 } from "@/features/proposals/lib/data/proposal-cache";
 import { messages } from "@/i18n/es";
-import type { Proposal, ProposalItem } from "@/features/proposals/types";
-
-export type ProposalEditorProps = {
-  initialProposal: Proposal;
-  source: ProposalDataSource;
-  onDeleted: () => void;
-};
+import type { Proposal, ProposalEditorProps, ProposalItem } from "@/types";
 
 export function useProposalEditor({ initialProposal, source, onDeleted }: ProposalEditorProps) {
   const queryClient = useQueryClient();

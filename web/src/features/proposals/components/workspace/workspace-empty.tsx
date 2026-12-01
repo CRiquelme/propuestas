@@ -1,12 +1,11 @@
 "use client";
+import type { WorkspaceEmptyProps } from "@/types";
 
 import { FileTextIcon } from "lucide-react";
 import { Text } from "@/components/text";
 import { messages } from "@/i18n/es";
 
-type Props = { title: string; showCreateError: boolean };
-
-export function WorkspaceEmpty({ title, showCreateError }: Props) {
+export function WorkspaceEmpty({ title, showCreateError }: WorkspaceEmptyProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
       <div className="rounded-full bg-muted p-3 text-muted-foreground">

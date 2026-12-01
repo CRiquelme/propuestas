@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { fieldValue } from "@/features/proposals/lib/editor/proposal-fields";
 import { createProposalFieldHandler } from "@/features/proposals/lib/editor/proposal-field-handler";
-import type { ProposalDataFieldsProps } from "@/features/proposals/types";
+import type { ProposalDataFieldsProps } from "@/types";
 export function ProposalDataFields({ proposal, onChange }: ProposalDataFieldsProps) {
   const { applicant, email, description } = proposal;
   return (

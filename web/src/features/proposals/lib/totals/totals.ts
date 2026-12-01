@@ -1,17 +1,9 @@
 import type {
   ProposalAmountBasis,
+  ProposalCalculationInput,
   ProposalDocumentType,
   TaxRate,
-} from "@/features/proposals/types";
-
-export type ProposalCalculationInput = {
-  documentType: ProposalDocumentType;
-  amountBasis: ProposalAmountBasis;
-  enteredAmount: number;
-  taxYear: number;
-};
-export type { TaxRate };
-
+} from "@/types";
 function roundHalfUp(numerator: bigint, denominator: bigint): number {
   return Number((numerator * BigInt(2) + denominator) / (BigInt(2) * denominator));
 }

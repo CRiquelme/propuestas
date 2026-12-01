@@ -1,16 +1,3 @@
-export type AuthMode = "login" | "register";
-
-export type AuthCopy = {
-  title: string;
-  submitLabel: string;
-  pendingLabel: string;
-  passwordAutoComplete: "current-password" | "new-password";
-  alternativePrompt: string;
-  alternativeLabel: string;
-  alternativeHref: "/login" | "/register";
-  showRegisterFields: boolean;
-};
-
 export const messages = {
   common: {
     appName: "Propuestas",

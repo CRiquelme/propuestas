@@ -1,11 +1,10 @@
 "use client";
+import type { DataTableProps } from "@/types";
 
 import { cva } from "class-variance-authority";
 import type { JSX } from "react";
 import { DataTableBody } from "@/components/data-table-body";
-import type { DataTableColumn, DataTableProps } from "@/components/data-table-types";
 
-export type { DataTableColumn, DataTableProps };
 import {
   Table,
   TableCell,

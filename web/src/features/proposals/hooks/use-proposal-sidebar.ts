@@ -1,14 +1,10 @@
 "use client";
+import type { ProposalSidebarParams } from "@/types";
 
 import { useSidebar } from "@/components/ui/sidebar";
 import { messages } from "@/i18n/es";
 
-type Params = {
-  onSelect: (proposalId: number) => void;
-  onCreate: () => void;
-};
-
-export function useProposalSidebar({ onSelect, onCreate }: Params) {
+export function useProposalSidebar({ onSelect, onCreate }: ProposalSidebarParams) {
   const { isMobile, setOpenMobile } = useSidebar();
 
   function closeOnMobile(): void {

@@ -1,7 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { FormField, type FormFieldProps } from "./form-field";
+import { FormField } from "./form-field";
+import type { FormFieldProps } from "@/types";
 
 const control = createElement("input", { id: "applicant", name: "applicant" });
 
