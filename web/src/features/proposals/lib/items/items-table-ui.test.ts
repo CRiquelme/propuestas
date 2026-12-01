@@ -37,6 +37,8 @@ describe("UX tabla de ítems", () => {
     expect(html).not.toContain(`>${messages.proposals.items.remove}<`);
     expect(html).toContain('data-size="icon"');
     expect(html).toContain(`aria-label="${messages.proposals.items.removeLabel("Trabajo 1")}"`);
+    expect(html).not.toContain("title=");
+    expect(html).toContain(messages.proposals.items.removeLabel("Trabajo 1"));
   });
 
   it("enmascara el input de valor hora y fija anchos estables", () => {

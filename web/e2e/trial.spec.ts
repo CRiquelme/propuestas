@@ -215,3 +215,23 @@ test("la franja queda arriba sin tapar la barra ni el título del sidebar", asyn
     });
   }
 });
+
+test("al colapsar, el trigger queda centrado dentro del sidebar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/prueba");
+  const toggle = page.getByRole("button", { name: "Mostrar u ocultar barra lateral" });
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  const sidebar = page.locator('[data-slot="sidebar-container"]');
+  await expect(sidebar).toBeVisible();
+  await expect(page.locator('[data-slot="sidebar"][data-state="collapsed"]')).toHaveCount(1);
+  const sidebarBox = requireBox(await sidebar.boundingBox());
+  const toggleBox = requireBox(await toggle.boundingBox());
+  expect(toggleBox.x).toBeGreaterThanOrEqual(sidebarBox.x - 2);
+  expect(toggleBox.x + toggleBox.width).toBeLessThanOrEqual(sidebarBox.x + sidebarBox.width + 2);
+  expect(toggleBox.y).toBeGreaterThanOrEqual(sidebarBox.y - 2);
+  expect(toggleBox.y + toggleBox.height).toBeLessThanOrEqual(sidebarBox.y + sidebarBox.height + 2);
+  const sidebarCenterX = sidebarBox.x + sidebarBox.width / 2;
+  const toggleCenterX = toggleBox.x + toggleBox.width / 2;
+  expect(Math.abs(sidebarCenterX - toggleCenterX)).toBeLessThanOrEqual(2);
+});

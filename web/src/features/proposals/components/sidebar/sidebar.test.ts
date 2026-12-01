@@ -50,4 +50,30 @@ describe("ProposalSidebar", () => {
     expect(html).toContain("group-data-[collapsible=icon]:opacity-0");
     expect(html).not.toContain("group-data-[collapsible=icon]:hidden");
   });
+
+  it("centra el trigger y anula padding residual al colapsar", () => {
+    const sidebar = createElement(ProposalSidebar, {
+      proposals: [],
+      currentProposalId: null,
+      showLogout: false,
+      logoutPending: false,
+      onSelect: () => {},
+      onCreate: () => {},
+      onLogout: () => {},
+    });
+    const tree = createElement(
+      SidebarProvider,
+      { defaultOpen: false },
+      createElement(TooltipProvider, null, sidebar),
+    );
+    const html = renderToStaticMarkup(tree);
+    expect(html).toContain('data-state="collapsed"');
+    expect(html).toContain("group-data-[collapsible=icon]:px-0");
+    expect(html).toContain("group-data-[collapsible=icon]:items-center");
+    expect(html).toContain("group-data-[collapsible=icon]:justify-center");
+    expect(html).toContain("group-data-[collapsible=icon]:flex-col");
+    expect(html).toContain("group-data-[collapsible=icon]:pl-0");
+    expect(html).toContain("group-data-[collapsible=icon]:max-w-0");
+    expect(html).toContain('data-sidebar="trigger"');
+  });
 });
