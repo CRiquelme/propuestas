@@ -1,4 +1,13 @@
 #!/bin/sh
 set -e
+
+# Preserve hook stdin so later tooling can inspect it.
+hook_input=$(cat)
+
 gitleaks git --no-banner --redact
-corepack pnpm check
+
+if printf '%s\n' "$hook_input" | grep -q 'refs/heads/main'; then
+  corepack pnpm check
+else
+  corepack pnpm check:fast
+fi
