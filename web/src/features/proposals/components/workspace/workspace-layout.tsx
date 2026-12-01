@@ -36,7 +36,7 @@ export function WorkspaceLayout({
         tabIndex={-1}
         className="min-h-0 overflow-hidden bg-background"
       >
-        <ScrollArea className="min-h-0 flex-1">
+        <ScrollArea className="min-h-0 flex-1 overscroll-contain">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-11">
             <div className="md:hidden">
               <SidebarTrigger aria-label={sidebarCopy.openMobile} className="md:hidden" />
