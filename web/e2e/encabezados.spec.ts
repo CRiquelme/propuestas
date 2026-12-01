@@ -44,7 +44,7 @@ test("encabezados sin relleno, correo sin spellcheck y Sheet sin rebote", async 
   await page.getByRole("button", { name: "Editar título" }).click();
   const focused = await page.evaluate(() => document.activeElement?.id ?? "");
   expect(focused, "el título no debe robar el foco").not.toBe("proposal-title");
-  await page.getByLabel("Título").press("Tab");
+  await page.getByRole("textbox", { name: "Título" }).press("Tab");
 
   await page.getByRole("button", { name: "Datos de la propuesta" }).click();
   const dialog = page.getByRole("dialog");

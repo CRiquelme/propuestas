@@ -98,8 +98,9 @@ async function openTitleEditor(page: Page): Promise<void> {
 
 async function setTitle(page: Page, title: string): Promise<void> {
   await openTitleEditor(page);
-  await page.getByLabel("Título").fill(title);
-  await page.getByLabel("Título").press("Tab");
+  const titleInput = page.getByRole("textbox", { name: "Título" });
+  await titleInput.fill(title);
+  await titleInput.press("Tab");
 }
 
 async function openProposalData(page: Page): Promise<void> {
@@ -296,7 +297,6 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
   await page.getByLabel("Descripción", { exact: true }).fill("Diseño de marca");
   await closeProposalData(page);
 
-  await page.getByRole("button", { name: "Añadir ítem" }).click();
   const workInputs = page.getByLabel("Trabajo");
   await expect(page.getByRole("button", { name: "Quitar ítem: sin descripción" })).toBeVisible();
   await workInputs.nth(0).fill("Consultoría");
@@ -309,6 +309,7 @@ test("edita cabecera e ítems, conserva borradores, autoguarda y confirma el bor
   await page.getByLabel("Valor hora").nth(0).fill("25000");
   await expect(workInputs.nth(0)).toHaveValue("Consultoría");
   await expect(page.getByLabel("Horas").nth(0)).toHaveValue("2");
+  await page.getByRole("button", { name: "Añadir ítem" }).click();
   await workInputs.nth(1).fill("Borrador incompleto");
 
   await expect(
@@ -367,9 +368,10 @@ test("muestra error de guardado y conserva el valor escrito", async ({ page }) =
   });
 
   await openTitleEditor(page);
-  await page.getByLabel("Título").fill("Valor que debe conservarse");
+  const titleInput = page.getByRole("textbox", { name: "Título" });
+  await titleInput.fill("Valor que debe conservarse");
   await expect(page.locator('div[role="status"]')).toContainText("Error");
-  await expect(page.getByLabel("Título")).toHaveValue("Valor que debe conservarse");
+  await expect(titleInput).toHaveValue("Valor que debe conservarse");
 });
 
 test("limita el título a 255 caracteres y explica el rechazo de un título largo", async ({
@@ -394,7 +396,7 @@ test("limita el título a 255 caracteres y explica el rechazo de un título larg
   });
 
   await openTitleEditor(page);
-  const title = page.getByLabel("Título");
+  const title = page.getByRole("textbox", { name: "Título" });
   await title.fill("T".repeat(300));
   await expect(page.locator('p[role="alert"]')).toHaveText("El título admite hasta 255 caracteres");
   await expect(title).toHaveAttribute("maxlength", "255");

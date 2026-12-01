@@ -75,10 +75,9 @@ test("el modo prueba se crea y edita sin peticiones y se pierde al recargar", as
   await page.getByRole("button", { name: "Nueva propuesta" }).click();
   await expectTitle(page, "Nueva propuesta");
   await setTitle(page, "Prueba sin cuenta");
-  await page.getByRole("button", { name: "Añadir ítem" }).click();
-  await page.getByLabel("Trabajo").nth(1).fill("Diagnóstico");
-  await page.getByLabel("Horas").nth(1).fill("3");
-  await page.getByLabel("Valor hora").nth(1).fill("20000");
+  await page.getByLabel("Trabajo").nth(0).fill("Diagnóstico");
+  await page.getByLabel("Horas").nth(0).fill("3");
+  await page.getByLabel("Valor hora").nth(0).fill("20000");
   await expect(page.getByRole("table").getByText("$60.000", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Guardado")).toBeVisible();
 

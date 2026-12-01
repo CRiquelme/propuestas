@@ -70,8 +70,9 @@ async function openTitleEditor(page: Page): Promise<void> {
 
 async function setTitle(page: Page, title: string): Promise<void> {
   await openTitleEditor(page);
-  await page.getByLabel("Título").fill(title);
-  await page.getByLabel("Título").press("Tab");
+  const titleInput = page.getByRole("textbox", { name: "Título" });
+  await titleInput.fill(title);
+  await titleInput.press("Tab");
 }
 
 async function openProposalData(page: Page): Promise<void> {
@@ -262,7 +263,7 @@ for (const viewport of viewports) {
       await route.continue();
     });
     await openTitleEditor(page);
-    await page.getByLabel("Título").fill("Error de guardado");
+    await page.getByRole("textbox", { name: "Título" }).fill("Error de guardado");
     await expect(page.locator('div[role="status"]')).toContainText("Error", { timeout: 15_000 });
     await expect(page.getByText(saveErrorMessage)).toBeVisible();
     await capture(page, viewport, "error-guardado");
