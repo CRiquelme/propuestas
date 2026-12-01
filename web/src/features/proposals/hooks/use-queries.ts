@@ -59,4 +59,3 @@ export function useProposalQuery(
 ) {
   return useQuery(proposalQueryOptions(source, proposalId, initialData));
 }
-

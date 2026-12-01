@@ -2,10 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useProposalAutosave } from "@/features/proposals/hooks/use-autosave";
-import {
-  taxRatesQueryOptions,
-  useProposalQuery,
-} from "@/features/proposals/hooks/use-queries";
+import { taxRatesQueryOptions, useProposalQuery } from "@/features/proposals/hooks/use-queries";
 import {
   addItemToCurrentProposal,
   removeItemFromCurrentProposal,
