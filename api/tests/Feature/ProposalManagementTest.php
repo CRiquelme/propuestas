@@ -102,6 +102,26 @@ it('keeps incomplete item drafts out of totals and calculates complete items wit
         ->assertJsonPath('data.items.0.cost', 60_000);
 });
 
+it('fix-96b312e keeps blank work items at zero cost for generated valid hours and rates', function (): void {
+    $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Borradores', 'hourly_rate' => 20_000]);
+    $seed = 96_312;
+
+    foreach ([null, '', '   '] as $work) {
+        $seed = (1103515245 * $seed + 12345) % 2147483648;
+        $hours = ($seed % 40) + 1;
+        $seed = (1103515245 * $seed + 12345) % 2147483648;
+        $hourlyRate = ($seed % 1_000_000) + 1;
+
+        postJson('/api/proposals/'.$proposal->id.'/items', [
+            'work' => $work,
+            'hours' => $hours,
+            'hourly_rate' => $hourlyRate,
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.cost', 0);
+    }
+});
+
 it('returns zero cost when work is null even if hours are provided', function (): void {
     $proposal = User::query()->firstOrFail()->proposals()->create(['title' => 'Borrador', 'hourly_rate' => 20_000]);
 
