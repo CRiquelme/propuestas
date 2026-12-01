@@ -1,5 +1,5 @@
 import { Text } from "@/components/text";
-import type { TotalsSummaryProps } from "@/features/proposals/types";
+import type { TotalsSummaryProps } from "@/types";
 
 export function TotalsSummary({ rows }: TotalsSummaryProps) {
   return (

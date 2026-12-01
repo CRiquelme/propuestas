@@ -1,13 +1,6 @@
 import { cva } from "class-variance-authority";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
-import type { SaveState } from "@/features/proposals/types";
-
-type SaveStatusInfo = {
-  label: string;
-  tone: "ok" | "busy" | "error";
-  canRetry: boolean;
-};
-
+import type { SaveState, SaveStatusInfo } from "@/types";
 // Record: al sumar un estado a SaveState (p. ej. 'loading'), el mapa obliga a cubrirlo.
 export const SAVE_STATUS: Record<SaveState, SaveStatusInfo> = {
   saved: { label: editorCopy.save.saved, tone: "ok", canRetry: false },

@@ -1,18 +1,5 @@
-import { createElement, type ComponentType, type FunctionComponent, type ReactNode } from "react";
-
-type ViewComponent<State extends string, Props extends object> = Props extends { view: unknown }
-  ? FunctionComponent<Omit<Props, "view"> & { view: Props["view"] & State }>
-  : ComponentType<Props>;
-
-export type ViewMap<State extends string, Props extends object> = {
-  [S in State]: ViewComponent<S, Props>;
-};
-
-type StateViewProps<State extends string, Props extends object> = {
-  state: State;
-  views: ViewMap<State, Props>;
-  props: Props;
-};
+import type { StateViewProps } from "@/types";
+import { createElement, type ReactNode } from "react";
 
 // El `view` del props acota el componente de cada estado: un mapa de cuerpo puede
 // declarar solo sus estados y el shell se comporta como una vista más del mapa principal.

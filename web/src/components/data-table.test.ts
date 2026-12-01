@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DataTable } from "@/components/data-table";
-import type { DataTableColumn } from "@/components/data-table-types";
+import type { DataTableColumn } from "@/types";
 
 type Row = { id: number; work: string; hours: string };
 

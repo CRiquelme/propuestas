@@ -1,7 +1,6 @@
+import type { OriginName } from "@/types";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-
-export type OriginName = "WEB_ORIGIN" | "E2E_ORIGIN" | "API_ORIGIN" | "API_INTERNAL_ORIGIN";
 
 const root = resolve(process.cwd(), "..");
 const envFiles = [join(root, ".env"), join(root, ".env.example")];

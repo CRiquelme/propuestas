@@ -4,10 +4,8 @@ import { ProposalHeader } from "@/features/proposals/components/editor/proposal-
 import { ProposalItemsTable } from "@/features/proposals/components/items/items-table";
 import { SaveStatus } from "@/features/proposals/components/editor/save-status";
 import { ProposalTotalsPanel } from "@/features/proposals/components/totals/totals-panel";
-import {
-  useProposalEditor,
-  type ProposalEditorProps,
-} from "@/features/proposals/hooks/use-proposal-editor";
+import { useProposalEditor } from "@/features/proposals/hooks/use-proposal-editor";
+import type { ProposalEditorProps } from "@/types";
 
 export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalEditorProps) {
   const {

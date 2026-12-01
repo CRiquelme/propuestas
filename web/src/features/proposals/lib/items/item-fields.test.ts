@@ -1,6 +1,6 @@
 import type { ChangeEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { ItemColumnHandlers, ProposalItem } from "@/features/proposals/types";
+import type { ItemColumnHandlers, ProposalItem } from "@/types";
 import {
   createItemHandlers,
   hoursUpdate,

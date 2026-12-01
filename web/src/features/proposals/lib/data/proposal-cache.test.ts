@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { removeProposalFromList, upsertProposalInList } from "./proposal-cache";
-import type { Proposal } from "@/features/proposals/types";
+import type { Proposal } from "@/types";
 
 const proposal = (id: number, updated_at: string | null = null): Proposal => ({
   id,

@@ -1,7 +1,8 @@
 import { apiResponseSchema, csrfHeaderValue, request, titleTooLongError } from "@/lib/api-request";
-import { authUserSchema, type AuthUser } from "@/features/auth/api/schemas/auth";
+import { authUserSchema } from "@/features/auth/api/schemas/auth";
+import type { AuthUser } from "@/types";
 
-export type { AuthUser } from "@/features/auth/api/schemas/auth";
+export type { AuthUser } from "@/types";
 
 async function csrfCookie(apiBaseUrl: string): Promise<void> {
   const response = await fetch(apiBaseUrl + "/sanctum/csrf-cookie", { credentials: "include" });

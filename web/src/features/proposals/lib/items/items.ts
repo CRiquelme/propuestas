@@ -1,7 +1,4 @@
-import type { ProposalItem } from "@/features/proposals/types";
-
-type ItemCostInput = Pick<ProposalItem, "work" | "hours" | "hourly_rate">;
-
+import type { ItemCostInput, ProposalItem } from "@/types";
 export function isCompleteProposalItem(item: ProposalItem): boolean {
   return (
     item.work !== null &&

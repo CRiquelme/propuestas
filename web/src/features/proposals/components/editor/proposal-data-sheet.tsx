@@ -12,7 +12,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ProposalDataFields } from "@/features/proposals/components/editor/proposal-data-fields";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
-import type { ProposalDataSheetProps } from "@/features/proposals/types";
+import type { ProposalDataSheetProps } from "@/types";
 
 export function ProposalDataSheet({
   proposal,

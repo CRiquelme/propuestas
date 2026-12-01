@@ -6,7 +6,7 @@ import {
   proposalQueryOptions,
   taxRatesQueryOptions,
 } from "./use-queries";
-import type { Proposal, TaxRate } from "@/features/proposals/types";
+import type { Proposal, TaxRate } from "@/types";
 
 const source = createHttpDataSource("/api");
 const proposal: Proposal = {

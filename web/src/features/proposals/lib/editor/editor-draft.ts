@@ -1,6 +1,6 @@
-import type { ProposalDataSource } from "@/features/proposals/api/data-source";
+import type { ProposalDataSource } from "@/types";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
-import type { Proposal } from "@/features/proposals/types";
+import type { Proposal } from "@/types";
 
 export function editorDraftKey(source: ProposalDataSource, proposalId: number): string {
   return JSON.stringify(source.keys.detail(proposalId));

@@ -1,27 +1,5 @@
+import type { AuthFormCopy } from "@/types";
 import { commonCopy } from "@/shared/copy/copy";
-
-export type AuthMode = "login" | "register";
-
-export type AuthCopy = {
-  title: string;
-  submitLabel: string;
-  pendingLabel: string;
-  passwordAutoComplete: "current-password" | "new-password";
-  alternativePrompt: string;
-  alternativeLabel: string;
-  alternativeHref: "/login" | "/register";
-  showRegisterFields: boolean;
-};
-
-type AuthFormCopy = Record<AuthMode, AuthCopy> & {
-  fields: {
-    name: string;
-    password: string;
-    passwordConfirmation: string;
-  };
-  tryWithoutAccount: string;
-  genericError: string;
-};
 
 export const authCopy: AuthFormCopy = {
   fields: {

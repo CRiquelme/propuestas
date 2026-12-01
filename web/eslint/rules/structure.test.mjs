@@ -66,8 +66,14 @@ describe("estructura por área y boundaries", () => {
     expect(ids('import { x } from "@/shared/otro/x";', hook)).toContain("structureLocal/structure");
   });
 
-  it("admite un único types.ts en la raíz de la feature", () => {
-    expect(ids('import { X } from "@/features/proposals/types";', hook)).toEqual([]);
+  it("centraliza types en @/types y prohíbe types.ts de feature", () => {
+    expect(ids('import { X } from "@/types";', hook)).toEqual([]);
+    expect(ids('import { X } from "@/features/proposals/types";', hook)).toContain(
+      "structureLocal/structure",
+    );
+    expect(ids("export const X = 1;", "src/features/proposals/types.ts")).toContain(
+      "structureLocal/structure",
+    );
     expect(ids("export const X = 1;", "src/features/proposals/lib/types.ts")).toContain(
       "structureLocal/structure",
     );

@@ -1,7 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Text, type TextElement, type TextProps, type TextVariant } from "./text";
+import { Text } from "./text";
+import type { TextElement, TextProps, TextVariant } from "@/types";
 
 const variants: Array<[TextVariant, string]> = [
   ["body", ""],

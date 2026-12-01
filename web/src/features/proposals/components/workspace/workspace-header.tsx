@@ -2,7 +2,7 @@
 
 import { Text } from "@/components/text";
 import { workspaceCopy } from "@/features/proposals/lib/copy/workspace";
-import type { WorkspaceHeaderProps } from "@/features/proposals/types";
+import type { WorkspaceHeaderProps } from "@/types";
 
 export function WorkspaceHeader({ showLogoutError }: WorkspaceHeaderProps) {
   return (

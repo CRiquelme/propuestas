@@ -1,7 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { SelectField, type SelectFieldProps } from "./select-field";
+import { SelectField } from "./select-field";
+import type { SelectFieldProps } from "@/types";
 
 const options = [
   { value: "a", label: "A" },

@@ -5,16 +5,8 @@ const sel = (selector, message) => ({ selector, message });
 const TOP = ":matches(Program, ExportNamedDeclaration)";
 const FN = "/^(ArrowFunctionExpression|FunctionExpression)$/";
 
-// Punto 1: en un componente solo vive su Props; tipos de dominio, helpers y constantes salen.
+// Punto 1: helpers y constantes salen del componente (types van en @/types vía no-types-outside-central).
 export const typesHelpersSyntax = [
-  sel(
-    "Program > :matches(TSTypeAliasDeclaration, TSInterfaceDeclaration):not([id.name=/^\\w*Props$/])",
-    "Los tipos de dominio van en types.ts de la feature; en el componente solo queda Props.",
-  ),
-  sel(
-    "ExportNamedDeclaration > :matches(TSTypeAliasDeclaration, TSInterfaceDeclaration)",
-    "Un componente no exporta tipos: muévelos a types.ts de la feature.",
-  ),
   sel(
     `${TOP} > FunctionDeclaration[id.name=/^[a-z]/]:not([id.name=/^build\\w*Columns$/])`,
     "Las funciones auxiliares van en lib/ (con test) o en un hook; el componente solo pinta.",

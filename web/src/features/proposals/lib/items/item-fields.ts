@@ -1,10 +1,6 @@
-import type { ChangeEvent } from "react";
 import { itemsCopy } from "@/features/proposals/lib/copy/items";
 import { parseItemHours } from "@/features/proposals/lib/items/items";
-import type { ItemColumnHandlers, ProposalItem } from "@/features/proposals/types";
-
-type InputChangeEvent = ChangeEvent<HTMLInputElement>;
-
+import type { InputChangeEvent, ItemColumnHandlers, ProposalItem } from "@/types";
 export function itemWorkValue(work: string | null): string {
   return work ?? "";
 }

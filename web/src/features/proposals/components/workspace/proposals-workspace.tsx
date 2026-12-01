@@ -3,7 +3,7 @@
 import { StateView } from "@/components/state-view";
 import { workspaceViews } from "@/features/proposals/components/workspace/workspace-views";
 import { useProposalsWorkspace } from "@/features/proposals/hooks/use-proposals-workspace";
-import type { ProposalsWorkspaceProps } from "@/features/proposals/types";
+import type { ProposalsWorkspaceProps } from "@/types";
 
 export function ProposalsWorkspace({ apiBaseUrl, trial = false }: ProposalsWorkspaceProps) {
   const {

@@ -1,15 +1,13 @@
 "use client";
 
-import { StateView, type ViewMap } from "@/components/state-view";
+import { StateView } from "@/components/state-view";
+import type { ViewMap } from "@/types";
 import { WorkspaceContent } from "@/features/proposals/components/workspace/workspace-content";
 import { WorkspaceEmpty } from "@/features/proposals/components/workspace/workspace-empty";
 import { WorkspaceLayout } from "@/features/proposals/components/workspace/workspace-layout";
 import { WorkspaceSkeleton } from "@/features/proposals/components/workspace/workspace-skeleton";
-import type {
-  WorkspaceBodyState,
-  WorkspaceViewState,
-} from "@/features/proposals/lib/workspace/workspace-view";
-import type { Proposal, WorkspaceBodyProps, WorkspaceViewProps } from "@/features/proposals/types";
+import type { WorkspaceBodyState, WorkspaceViewState } from "@/types";
+import type { Proposal, WorkspaceBodyProps, WorkspaceViewProps } from "@/types";
 
 function WorkspaceEmptyBody({ emptyTitle, showCreateError }: WorkspaceBodyProps) {
   return <WorkspaceEmpty title={emptyTitle} showCreateError={showCreateError} />;

@@ -1,6 +1,6 @@
 import type { ChangeEventHandler } from "react";
 import { updateProposalField } from "@/features/proposals/lib/editor/proposal-fields";
-import type { EditableField, Proposal } from "@/features/proposals/types";
+import type { EditableField, Proposal } from "@/types";
 
 export function createProposalFieldHandler(
   proposal: Proposal,

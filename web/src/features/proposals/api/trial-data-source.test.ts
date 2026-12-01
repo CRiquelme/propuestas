@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createTrialDataSource } from "./trial-data-source";
-import type { Proposal } from "@/features/proposals/types";
+import type { Proposal } from "@/types";
 
 async function firstProposal(source: ReturnType<typeof createTrialDataSource>): Promise<Proposal> {
   const created = await source.create();

@@ -4,7 +4,7 @@ import type {
   DocumentTypeOption,
   ProposalAmountBasis,
   ProposalDocumentType,
-} from "@/features/proposals/types";
+} from "@/types";
 
 export const documentTypeOptions: DocumentTypeOption[] = [
   { value: "invoice", label: totalsCopy.documentType.invoice },

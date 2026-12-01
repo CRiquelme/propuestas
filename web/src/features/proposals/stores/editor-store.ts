@@ -1,24 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { Proposal, ProposalItem, SaveState } from "@/features/proposals/types";
-
-type EditorStore = {
-  proposal: Proposal;
-  rateDrafts: Record<number, string>;
-  revision: number;
-  saveState: SaveState;
-  errorMessage: string | null;
-  loadedKey: string | null;
-  load: (proposal: Proposal, loadedKey?: string) => void;
-  edit: (next: Proposal) => void;
-  updateItem: (itemId: number, updates: Partial<ProposalItem>) => void;
-  setRateDraft: (itemId: number, value: string) => void;
-  markSaving: () => void;
-  markSaved: (saved: Proposal, savedRevision: number) => void;
-  markError: (message: string, failedRevision?: number) => void;
-};
-
+import type { EditorStore, Proposal } from "@/types";
 const emptyProposal: Proposal = {
   id: -1,
   title: "",

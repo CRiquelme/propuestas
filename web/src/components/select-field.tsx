@@ -1,3 +1,4 @@
+import type { SelectFieldProps } from "@/types";
 import { cva } from "class-variance-authority";
 import type { JSX } from "react";
 import { Text } from "@/components/text";
@@ -26,23 +27,6 @@ const selectWrapperVariants = cva(
     defaultVariants: { invalid: false },
   },
 );
-
-export type SelectFieldOption = {
-  value: string | number;
-  label: string | number;
-};
-
-export type SelectFieldProps = {
-  id: string;
-  label: string;
-  hideLabel?: boolean;
-  error?: string | null;
-  value: string | number;
-  onValueChange: (value: string) => void;
-  options: readonly SelectFieldOption[];
-  ariaInvalid?: boolean;
-  disabled?: boolean;
-};
 
 export function SelectField({
   id,

@@ -6,7 +6,7 @@ import {
   proposalSchema,
   taxRateListSchema,
 } from "@/features/proposals/api/schemas/proposals";
-import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
+import type { Proposal, ProposalItem, TaxRate } from "@/types";
 
 export { TITLE_TOO_LONG_MESSAGE } from "@/lib/api-request";
 

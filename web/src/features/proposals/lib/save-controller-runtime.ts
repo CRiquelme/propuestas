@@ -2,10 +2,7 @@ import { TITLE_TOO_LONG_MESSAGE } from "@/features/proposals/api";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
 import { SerializedSaveQueue } from "@/features/proposals/lib/save/save-queue";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
-import type { Proposal } from "@/features/proposals/types";
-
-type PendingSave = { proposal: Proposal; revision: number };
-
+import type { PendingSave, Proposal } from "@/types";
 const state = () => useEditorStore.getState();
 
 function messageForSaveError(error: unknown): string {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SAVE_STATUS } from "@/features/proposals/lib/editor/save-status";
-import type { SaveState } from "@/features/proposals/types";
+import type { SaveState } from "@/types";
 
 const states: SaveState[] = ["saving", "saved", "error"];
 
