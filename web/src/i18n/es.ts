@@ -56,6 +56,7 @@ export const messages = {
     items: {
       heading: "Ítems",
       add: "Añadir ítem",
+      addDisabled: "Completa o quita el ítem vacío antes de añadir otro.",
       total: "Total de ítems",
       columns: {
         work: "Trabajo",

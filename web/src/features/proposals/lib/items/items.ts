@@ -9,6 +9,17 @@ export function isCompleteProposalItem(item: ProposalItem): boolean {
   );
 }
 
+/** Vacío: sin trabajo y sin horas útiles. El hourly_rate por defecto no cuenta. */
+export function isEmptyProposalItem(item: ProposalItem): boolean {
+  const workEmpty = item.work === null || item.work.trim().length === 0;
+  const hoursEmpty = item.hours === null || item.hours <= 0;
+  return workEmpty && hoursEmpty;
+}
+
+export function canAddProposalItem(items: readonly ProposalItem[]): boolean {
+  return !items.some(isEmptyProposalItem);
+}
+
 export function calculateItemCost({ work, hours, hourly_rate }: ItemCostInput): number {
   if (
     work === null ||

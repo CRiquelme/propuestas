@@ -4,6 +4,7 @@ import {
 } from "@/features/proposals/lib/save/hourly-rate";
 import { createDebounce, createSaveRunner } from "@/features/proposals/lib/save-controller-runtime";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
+import { parseClpInteger } from "@/shared/format/format";
 import type { Proposal, ProposalItem, SaveControllerDeps } from "@/types";
 const state = () => useEditorStore.getState();
 
@@ -80,11 +81,12 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
 
   function updateHourlyRate(itemId: number, value: string): void {
     state().setRateDraft(itemId, value);
-    if (!isValidHourlyRate(value)) {
+    const amount = parseClpInteger(value);
+    if (amount === null || amount <= 0) {
       rejectDraft(INVALID_HOURLY_RATE_MESSAGE, removedItemIds, debounce.cancel);
       return;
     }
-    updateItem(itemId, { hourly_rate: Number(value) });
+    updateItem(itemId, { hourly_rate: amount });
   }
 
   return {

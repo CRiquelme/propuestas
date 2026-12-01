@@ -127,10 +127,10 @@ describe("properties for repaired regressions", () => {
       fc.asyncProperty(fc.string(), fc.integer({ min: 1, max: 1_000_000 }), async (work, hours) => {
         const original: ProposalItem = {
           id: 1,
-          work: null,
-          hours: null,
+          work: "Base",
+          hours: 1,
           hourly_rate: 20_000,
-          cost: 0,
+          cost: 20_000,
         };
         const added: ProposalItem = {
           id: 2,

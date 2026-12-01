@@ -7,6 +7,7 @@ import {
   addItemToCurrentProposal,
   removeItemFromCurrentProposal,
 } from "@/features/proposals/lib/items/item-mutations";
+import { canAddProposalItem } from "@/features/proposals/lib/items/items";
 import {
   removeProposalFromList,
   upsertProposalInList,
@@ -48,6 +49,7 @@ export function useProposalEditor({ initialProposal, source, onDeleted }: Propos
   });
 
   async function addItem(): Promise<void> {
+    if (!canAddProposalItem(editor.getCurrentProposal().items)) return;
     editor.begin();
     try {
       await addItemToCurrentProposal(

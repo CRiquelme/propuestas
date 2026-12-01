@@ -1,5 +1,6 @@
 import { messages } from "@/i18n/es";
 import { parseItemHours } from "@/features/proposals/lib/items/items";
+import { formatCurrency, parseClpInteger } from "@/shared/format/format";
 import type { InputChangeEvent, ItemColumnHandlers, ProposalItem } from "@/types";
 export function itemWorkValue(work: string | null): string {
   return work ?? "";
@@ -14,7 +15,13 @@ export function itemRateValue(
   id: number,
   hourlyRate: number,
 ): string {
-  return rates[id] ?? String(hourlyRate);
+  return rates[id] ?? formatCurrency(hourlyRate);
+}
+
+export function normalizeRateInput(value: string): string {
+  if (value.trim() === "") return "";
+  const amount = parseClpInteger(value);
+  return amount === null ? "" : formatCurrency(amount);
 }
 
 export function workUpdate(value: string): string | null {
@@ -39,7 +46,7 @@ export function createItemHandlers({ onItemChange, onRateChange, onRemove }: Ite
       if (hours !== undefined) onItemChange(id, { hours });
     },
     rate: (id: number) => (event: InputChangeEvent) => {
-      onRateChange(id, event.currentTarget.value);
+      onRateChange(id, normalizeRateInput(event.currentTarget.value));
     },
     remove: (item: ProposalItem) => () => {
       onRemove(item);
