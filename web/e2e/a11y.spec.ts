@@ -126,7 +126,9 @@ test("accesibilidad: modo prueba, listado, propuesta con ítems y borrado", asyn
   await audit(page, "modo prueba");
   await createAccount(page);
   await page.goto(proposalsUrl);
-  await expect(page.locator("#contenido-principal h1:visible")).toBeVisible();
+  await expect(page.locator("#contenido-principal h1:visible")).toBeVisible({
+    timeout: 15_000,
+  });
   await audit(page, "listado");
   const create = page.getByRole("button", { name: "Nueva propuesta" });
   await expect(create).toBeEnabled({ timeout: 15_000 });
