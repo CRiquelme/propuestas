@@ -8,5 +8,3 @@ export function proposalKeysFor(scope: QueryScope, session: string = scope) {
     taxRates: scope === "real" ? (["tax-rates"] as const) : (["trial-tax-rates", session] as const),
   };
 }
-
-export const proposalKeys = proposalKeysFor("real");

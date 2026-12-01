@@ -8,7 +8,6 @@ export const textVariants = cva("", {
   variants: {
     variant: {
       body: "",
-      eyebrow: "text-sm font-medium text-muted-foreground",
       title: "font-heading text-2xl font-semibold tracking-tight",
       heading: "font-heading text-xl font-semibold",
       section: "font-heading text-lg font-semibold",

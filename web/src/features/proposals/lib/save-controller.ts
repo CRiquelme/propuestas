@@ -47,29 +47,12 @@ function retrySave(
   state().markSaving();
 }
 
-function cancelClock(debounce: ReturnType<typeof createDebounce>): void {
-  debounce.cancel();
-}
-
-function removeDraftItem(removedItemIds: Set<number>, itemId: number): void {
-  removedItemIds.add(itemId);
-  commitDraft(state().proposal, removedItemIds);
-}
-
 function cancelPending(
   debounce: ReturnType<typeof createDebounce>,
   runner: ReturnType<typeof createSaveRunner>,
 ): Promise<void> {
   debounce.cancel();
   return runner.cancel();
-}
-
-function markBegin(): void {
-  state().markSaving();
-}
-
-function markFail(message: string): void {
-  state().markError(message);
 }
 
 export function createSaveController(loadedKey: string | null, deps: SaveControllerDeps) {
@@ -82,9 +65,7 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
   function scheduleSave(next: Proposal): void {
     const revision = commitDraft(next, removedItemIds);
     if (hasInvalidRateDraft()) {
-      rejectDraft(INVALID_HOURLY_RATE_MESSAGE, removedItemIds, () => {
-        cancelClock(debounce);
-      });
+      rejectDraft(INVALID_HOURLY_RATE_MESSAGE, removedItemIds, debounce.cancel);
       return;
     }
     state().markSaving();
@@ -100,9 +81,7 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
   function updateHourlyRate(itemId: number, value: string): void {
     state().setRateDraft(itemId, value);
     if (!isValidHourlyRate(value)) {
-      rejectDraft(INVALID_HOURLY_RATE_MESSAGE, removedItemIds, () => {
-        cancelClock(debounce);
-      });
+      rejectDraft(INVALID_HOURLY_RATE_MESSAGE, removedItemIds, debounce.cancel);
       return;
     }
     updateItem(itemId, { hourly_rate: Number(value) });
@@ -116,10 +95,15 @@ export function createSaveController(loadedKey: string | null, deps: SaveControl
       retrySave(removedItemIds, enqueue);
     },
     removeDraftItem: (itemId: number): void => {
-      removeDraftItem(removedItemIds, itemId);
+      removedItemIds.add(itemId);
+      commitDraft(state().proposal, removedItemIds);
     },
     cancelPendingSave: () => cancelPending(debounce, runner),
-    begin: markBegin,
-    fail: markFail,
+    begin: () => {
+      state().markSaving();
+    },
+    fail: (message: string) => {
+      state().markError(message);
+    },
   };
 }

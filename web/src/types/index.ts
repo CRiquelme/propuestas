@@ -1,18 +1,12 @@
 import type { ChangeEvent, ComponentType, FunctionComponent, ReactNode } from "react";
 import { z } from "zod";
-import {
-  authUserSchema,
-  loginFormSchema,
-  registerFormSchema,
-} from "@/features/auth/api/schemas/auth";
+import { authUserSchema } from "@/features/auth/api/schemas/auth";
 
 /* -------------------------------------------------------------------------- */
 /* Auth                                                                        */
 /* -------------------------------------------------------------------------- */
 
 export type AuthUser = z.infer<typeof authUserSchema>;
-export type LoginForm = z.infer<typeof loginFormSchema>;
-export type RegisterForm = z.infer<typeof registerFormSchema>;
 
 export type AuthMode = "login" | "register";
 
@@ -36,9 +30,6 @@ export type AuthFormCopy = Record<AuthMode, AuthCopy> & {
   tryWithoutAccount: string;
   genericError: string;
 };
-
-export type AuthNameFieldProps = { label: string };
-export type AuthPasswordConfirmationFieldProps = { label: string };
 
 /* -------------------------------------------------------------------------- */
 /* Proposals                                                                   */
@@ -212,12 +203,6 @@ export type WorkspaceBodyProps = Omit<WorkspaceViewProps, "view"> & {
   view: WorkspaceBodyState;
 };
 
-export type WorkspaceContentProps = {
-  selected: Proposal;
-  source: ProposalDataSource;
-  onDeleted: () => void;
-};
-
 export type WorkspaceHeaderProps = { showLogoutError: boolean };
 
 export type WorkspaceLayoutProps = {
@@ -294,17 +279,6 @@ export type ProposalCalculationInput = {
 export type SaveControllerDeps = {
   save: (proposal: Proposal) => Promise<Proposal>;
   onSaved: (saved: Proposal) => void;
-};
-
-export type SaveController = {
-  scheduleSave: (next: Proposal) => void;
-  updateItem: (itemId: number, updates: Partial<ProposalItem>) => void;
-  updateHourlyRate: (itemId: number, value: string) => void;
-  retrySave: () => void;
-  removeDraftItem: (itemId: number) => void;
-  cancelPendingSave: () => Promise<void>;
-  begin: () => void;
-  fail: (message: string) => void;
 };
 
 export type EditorStore = {
@@ -390,7 +364,7 @@ export type SelectFieldProps = {
 };
 
 export type TextVariant =
-  "body" | "eyebrow" | "title" | "heading" | "section" | "strong" | "muted" | "value" | "error";
+  "body" | "title" | "heading" | "section" | "strong" | "muted" | "value" | "error";
 export type TextElement = "p" | "span" | "h1" | "h2" | "h3" | "h4" | "dt" | "dd";
 
 export type TextProps = {
@@ -433,8 +407,6 @@ export type SidebarContextProps = {
 /* -------------------------------------------------------------------------- */
 /* API                                                                         */
 /* -------------------------------------------------------------------------- */
-
-export type ApiResponse<T> = { data: T };
 
 export type QueryScope = "real" | "trial";
 
