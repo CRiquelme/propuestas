@@ -1,0 +1,36 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import type { WorkspaceLayoutProps } from "@/features/proposals/types";
+import { WorkspaceLayout } from "./workspace-layout";
+
+describe("WorkspaceLayout", () => {
+  it("fija el viewport sin scroll de body y contiene el overscroll del contenido", () => {
+    const props = {
+      proposals: [],
+      currentProposalId: null,
+      isCreating: false,
+      showLogout: false,
+      logoutPending: false,
+      showLogoutError: false,
+      onSelect: () => undefined,
+      onCreate: () => undefined,
+      onLogout: () => undefined,
+    } satisfies Omit<WorkspaceLayoutProps, "children">;
+    const layout = createElement(
+      WorkspaceLayout,
+      props as unknown as WorkspaceLayoutProps,
+      createElement("div", { "data-testid": "layout-child" }),
+    );
+    const html = renderToStaticMarkup(createElement(TooltipProvider, null, layout));
+    const quote = String.fromCharCode(34);
+
+    expect(html).toContain("h-svh");
+    expect(html).toContain("min-h-svh");
+    expect(html).toContain("overflow-hidden");
+    expect(html).toContain("overscroll-contain");
+    expect(html).toContain("data-slot=" + quote + "sidebar" + quote);
+    expect(html).toContain("data-testid=" + quote + "layout-child" + quote);
+  });
+});
