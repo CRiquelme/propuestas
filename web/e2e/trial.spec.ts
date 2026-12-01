@@ -225,6 +225,12 @@ test("al colapsar, el trigger queda centrado dentro del sidebar", async ({ page 
   const sidebar = page.locator('[data-slot="sidebar-container"]');
   await expect(sidebar).toBeVisible();
   await expect(page.locator('[data-slot="sidebar"][data-state="collapsed"]')).toHaveCount(1);
+  await sidebar.evaluate(async (element) => {
+    const animations = element
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity);
+    await Promise.all(animations.map((animation) => animation.finished));
+  });
   const sidebarBox = requireBox(await sidebar.boundingBox());
   const toggleBox = requireBox(await toggle.boundingBox());
   expect(toggleBox.x).toBeGreaterThanOrEqual(sidebarBox.x - 2);
