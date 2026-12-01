@@ -79,6 +79,7 @@ export const messages = {
     header: {
       title: "Título",
       editTitle: "Editar título",
+      saveTitle: "Guardar título",
       data: "Datos de la propuesta",
       dataDescription: "Datos del solicitante y descripción de la propuesta.",
       applicant: "Solicitante",

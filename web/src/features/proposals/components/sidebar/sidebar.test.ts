@@ -27,4 +27,27 @@ describe("ProposalSidebar", () => {
     expect(headingClass).toContain("font-heading text-lg font-semibold");
     expect(headingClass).not.toContain("text-sm");
   });
+
+  it("sincroniza el título con overflow y transición al colapsar", () => {
+    const sidebar = createElement(ProposalSidebar, {
+      proposals: [],
+      currentProposalId: null,
+      showLogout: false,
+      logoutPending: false,
+      onSelect: () => {},
+      onCreate: () => {},
+      onLogout: () => {},
+    });
+    const tree = createElement(
+      SidebarProvider,
+      null,
+      createElement(TooltipProvider, null, sidebar),
+    );
+    const html = renderToStaticMarkup(tree);
+    expect(html).toContain("overflow-hidden");
+    expect(html).toContain("whitespace-nowrap");
+    expect(html).toContain("duration-200");
+    expect(html).toContain("group-data-[collapsible=icon]:opacity-0");
+    expect(html).not.toContain("group-data-[collapsible=icon]:hidden");
+  });
 });

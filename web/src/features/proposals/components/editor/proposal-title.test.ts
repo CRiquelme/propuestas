@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { messages } from "@/i18n/es";
 import { ProposalTitle } from "./proposal-title";
 
 function render(editing: boolean) {
@@ -22,6 +23,7 @@ describe("ProposalTitle", () => {
     expect(html).toContain("Propuesta de prueba");
     expect(html).toContain('aria-label="Editar título"');
     expect(html).not.toContain("proposal-title");
+    expect(html).not.toContain(`aria-label="${messages.editor.header.saveTitle}"`);
   });
 
   it("muestra el input accesible y limitado a 255 caracteres al editar", () => {
@@ -30,6 +32,11 @@ describe("ProposalTitle", () => {
     expect(html).toContain('aria-label="Título"');
     expect(html).toContain('maxLength="255"');
     expect(html).not.toContain("Editar título");
+    expect(html).toContain("h-12");
+    expect(html).toContain("text-2xl");
+    expect(html).toContain("font-heading");
+    expect(html).toContain("min-w-[16rem]");
+    expect(html).toContain(`aria-label="${messages.editor.header.saveTitle}"`);
   });
 
   it("no roba el foco al empezar a editar", () => {

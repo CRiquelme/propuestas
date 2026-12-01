@@ -1,11 +1,15 @@
 "use client";
 
-import { PencilIcon } from "lucide-react";
+import { CheckIcon, PencilIcon } from "lucide-react";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { messages } from "@/i18n/es";
-import { proposalTitle } from "@/features/proposals/lib/editor/proposal-title";
+import {
+  finishTitleEditOnKeyDown,
+  preventBlurOnMouseDown,
+  proposalTitle,
+} from "@/features/proposals/lib/editor/proposal-title";
 import type { ProposalTitleProps } from "@/types";
 
 export function ProposalTitle({
@@ -18,16 +22,32 @@ export function ProposalTitle({
   return (
     <div className="flex min-w-0 items-center gap-2">
       {editing && (
-        <Input
-          id="proposal-title"
-          aria-label={messages.editor.header.title}
-          maxLength={255}
-          value={title}
-          onChange={(event) => {
-            onChange(event.currentTarget.value);
-          }}
-          onBlur={onFinishEdit}
-        />
+        <>
+          <Input
+            id="proposal-title"
+            aria-label={messages.editor.header.title}
+            maxLength={255}
+            value={title}
+            className="h-12 min-w-[16rem] flex-1 font-heading text-2xl font-semibold tracking-tight md:text-2xl"
+            onChange={(event) => {
+              onChange(event.currentTarget.value);
+            }}
+            onBlur={onFinishEdit}
+            onKeyDown={(event) => {
+              finishTitleEditOnKeyDown(event, onFinishEdit);
+            }}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={messages.editor.header.saveTitle}
+            onMouseDown={preventBlurOnMouseDown}
+            onClick={onFinishEdit}
+          >
+            <CheckIcon />
+          </Button>
+        </>
       )}
       {!editing && (
         <>

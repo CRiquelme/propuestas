@@ -26,8 +26,8 @@ describe("WorkspaceLayout", () => {
     const html = renderToStaticMarkup(createElement(TooltipProvider, null, layout));
     const quote = String.fromCharCode(34);
 
-    expect(html).toContain("h-svh");
-    expect(html).toContain("min-h-svh");
+    expect(html).toContain("h-[calc(100svh-var(--trial-banner-height,0px))]");
+    expect(html).toContain("min-h-0");
     expect(html).toContain("overflow-hidden");
     expect(html).toContain("overscroll-contain");
     expect(html).toContain("data-slot=" + quote + "sidebar" + quote);

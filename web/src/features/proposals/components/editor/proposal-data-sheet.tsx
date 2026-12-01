@@ -42,7 +42,9 @@ export function ProposalDataSheet({
         <SheetContent className="overscroll-contain overflow-auto xl:max-w-lg">
           <SheetHeader>
             <SheetTitle>{messages.editor.header.data}</SheetTitle>
-            <SheetDescription>{messages.editor.header.dataDescription}</SheetDescription>
+            <SheetDescription className="sr-only">
+              {messages.editor.header.dataDescription}
+            </SheetDescription>
           </SheetHeader>
           <ProposalDataFields proposal={proposal} onChange={onChange} />
         </SheetContent>
