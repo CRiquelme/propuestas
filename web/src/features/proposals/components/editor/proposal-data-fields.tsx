@@ -4,7 +4,8 @@ import { FormField } from "@/components/form-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
-import { fieldValue, updateProposalField } from "@/features/proposals/lib/editor/proposal-fields";
+import { fieldValue } from "@/features/proposals/lib/editor/proposal-fields";
+import { createProposalFieldHandler } from "@/features/proposals/lib/editor/proposal-field-handler";
 import type { ProposalDataFieldsProps } from "@/features/proposals/types";
 import { commonCopy } from "@/shared/copy/copy";
 
@@ -17,9 +18,7 @@ export function ProposalDataFields({ proposal, onChange }: ProposalDataFieldsPro
           <Input
             id="applicant"
             value={fieldValue(applicant)}
-            onChange={(event) => {
-              onChange(updateProposalField(proposal, "applicant", event.currentTarget.value));
-            }}
+            onChange={createProposalFieldHandler(proposal, "applicant", onChange)}
           />
         </FormField>
         <FormField id="email" label={commonCopy.email}>
@@ -28,9 +27,7 @@ export function ProposalDataFields({ proposal, onChange }: ProposalDataFieldsPro
             type="email"
             spellCheck={false}
             value={fieldValue(email)}
-            onChange={(event) => {
-              onChange(updateProposalField(proposal, "email", event.currentTarget.value));
-            }}
+            onChange={createProposalFieldHandler(proposal, "email", onChange)}
           />
         </FormField>
       </div>
@@ -38,9 +35,7 @@ export function ProposalDataFields({ proposal, onChange }: ProposalDataFieldsPro
         <Textarea
           id="description"
           value={fieldValue(description)}
-          onChange={(event) => {
-            onChange(updateProposalField(proposal, "description", event.currentTarget.value));
-          }}
+          onChange={createProposalFieldHandler(proposal, "description", onChange)}
         />
       </FormField>
     </div>
