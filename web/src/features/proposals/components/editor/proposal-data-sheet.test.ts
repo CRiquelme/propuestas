@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -52,6 +54,18 @@ describe("ProposalDataSheet", () => {
     const html = renderSheet(false);
     expect(html).toContain('aria-label="Datos de la propuesta"');
     expect(html).not.toContain("Mostrar datos de la propuesta");
+  });
+
+  it("mantiene la descripción solo para accesibilidad", () => {
+    const source = readFileSync(
+      resolve(process.cwd(), "src/features/proposals/components/editor/proposal-data-sheet.tsx"),
+      "utf8",
+    );
+    expect(source).toContain('SheetDescription className="sr-only"');
+    expect(source).toContain("messages.editor.header.dataDescription");
+    expect(source).not.toMatch(
+      /<SheetDescription>\s*\{messages\.editor\.header\.dataDescription\}/,
+    );
   });
 
   it("pinta el solicitante y el correo en dos columnas desde 1280", () => {

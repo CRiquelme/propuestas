@@ -28,8 +28,9 @@ async function expectTitle(page: Page, title: string): Promise<void> {
 
 async function setTitle(page: Page, title: string): Promise<void> {
   await page.getByRole("button", { name: "Editar título" }).click();
-  await page.getByLabel("Título").fill(title);
-  await page.getByLabel("Título").press("Tab");
+  const titleInput = page.getByRole("textbox", { name: "Título" });
+  await titleInput.fill(title);
+  await titleInput.press("Tab");
 }
 
 async function createAccount(page: Page): Promise<void> {
@@ -140,7 +141,24 @@ test("ignora horas negativas en los totales del modo prueba", async ({ page }) =
   expect(log.api).toEqual([]);
 });
 
-test("la franja queda arriba sin tapar la barra móvil", async ({ page }) => {
+type Box = { x: number; y: number; width: number; height: number };
+
+function boxesIntersect(a: Box, b: Box): boolean {
+  return !(
+    a.x + a.width <= b.x ||
+    b.x + b.width <= a.x ||
+    a.y + a.height <= b.y ||
+    b.y + b.height <= a.y
+  );
+}
+
+function requireBox(box: Box | null): Box {
+  expect(box).not.toBeNull();
+  if (!box) throw new Error("boundingBox ausente");
+  return box;
+}
+
+test("la franja queda arriba sin tapar la barra ni el título del sidebar", async ({ page }) => {
   for (const viewport of [
     { width: 1280, height: 800 },
     { width: 390, height: 844 },
@@ -149,17 +167,48 @@ test("la franja queda arriba sin tapar la barra móvil", async ({ page }) => {
     await page.goto("/prueba");
     const banner = page.getByText(bannerText);
     await expect(banner).toBeVisible();
-    const box = await banner.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box?.y ?? 0).toBeLessThan(80);
+    const bannerBox = await banner.boundingBox();
+    expect(bannerBox).not.toBeNull();
+    expect(bannerBox?.y ?? 0).toBeLessThan(80);
     await expect(page.getByRole("link", { name: "Crear cuenta" })).toBeVisible();
     await expect(page.locator("body")).toHaveJSProperty("scrollWidth", viewport.width);
+
+    if (viewport.width === 1280) {
+      const heading = page.getByText("Propuestas", { exact: true }).first();
+      await expect(heading).toBeVisible();
+      const headingBox = await heading.boundingBox();
+      expect(headingBox).not.toBeNull();
+      expect(boxesIntersect(requireBox(bannerBox), requireBox(headingBox))).toBe(false);
+
+      const toggle = page.getByRole("button", { name: "Mostrar u ocultar barra lateral" });
+      await expect(toggle).toBeVisible();
+      const toggleBox = await toggle.boundingBox();
+      expect(toggleBox).not.toBeNull();
+      expect(boxesIntersect(requireBox(bannerBox), requireBox(toggleBox))).toBe(false);
+
+      const create = page.getByRole("button", { name: "Nueva propuesta" }).first();
+      await expect(create).toBeVisible();
+      const createBox = await create.boundingBox();
+      expect(createBox).not.toBeNull();
+      expect(boxesIntersect(requireBox(bannerBox), requireBox(createBox))).toBe(false);
+    }
+
     if (viewport.width === 390) {
-      await expect(page.getByRole("button", { name: "Abrir propuestas" })).toBeVisible();
-      await page.getByRole("button", { name: "Abrir propuestas" }).click();
+      const openSidebar = page.getByRole("button", { name: "Abrir propuestas" });
+      await expect(openSidebar).toBeVisible();
+      const openBox = await openSidebar.boundingBox();
+      expect(openBox).not.toBeNull();
+      expect(boxesIntersect(requireBox(bannerBox), requireBox(openBox))).toBe(false);
+      await openSidebar.click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await waitForDialogSettled(page);
+      const heading = page.getByRole("dialog").getByText("Propuestas", { exact: true });
+      await expect(heading).toBeVisible();
+      const headingBox = await heading.boundingBox();
+      expect(headingBox).not.toBeNull();
+      expect(boxesIntersect(requireBox(bannerBox), requireBox(headingBox))).toBe(false);
     }
+
     await page.screenshot({
       path: `test-results/trial-${String(viewport.width)}.png`,
       animations: "disabled",

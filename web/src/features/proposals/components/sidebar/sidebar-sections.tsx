@@ -45,7 +45,7 @@ export function ProposalSidebarList({
             </SidebarMenu>
           </nav>
           {proposals.length === 0 && (
-            <div className="px-2 py-3 text-sm text-sidebar-muted-foreground group-data-[collapsible=icon]:hidden">
+            <div className="overflow-hidden whitespace-nowrap px-2 py-3 text-sm text-sidebar-muted-foreground transition-[opacity,max-width] duration-200 ease-linear group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:pointer-events-none">
               <Text as="span">{messages.proposals.sidebar.empty}</Text>
             </div>
           )}

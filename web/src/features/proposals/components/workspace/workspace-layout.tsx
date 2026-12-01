@@ -20,7 +20,7 @@ export function WorkspaceLayout({
   onLogout,
 }: WorkspaceLayoutProps) {
   return (
-    <SidebarProvider className="h-svh min-h-svh overflow-hidden [--sidebar-width:18rem]">
+    <SidebarProvider className="h-[calc(100svh-var(--trial-banner-height,0px))] min-h-0 overflow-hidden [--sidebar-width:18rem]">
       <ProposalSidebar
         proposals={proposals}
         currentProposalId={currentProposalId}

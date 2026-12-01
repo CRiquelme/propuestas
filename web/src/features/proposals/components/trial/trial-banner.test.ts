@@ -42,6 +42,8 @@ describe("TrialBanner", () => {
     expect(html).toContain(messages.proposals.trial.banner);
     expect(html).toContain(messages.common.createAccount);
     expect(html).not.toMatch(/amber-|rgb\(|#[0-9a-f]{3,8}/i);
+    expect(html).not.toContain("fixed");
+    expect(html).toContain("shrink-0");
   });
 
   (["light", "dark"] as const).forEach((theme) => {

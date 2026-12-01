@@ -1,6 +1,6 @@
 import { messages } from "@/i18n/es";
-import { describe, expect, it } from "vitest";
-import { proposalTitle } from "./proposal-title";
+import { describe, expect, it, vi } from "vitest";
+import { finishTitleEditOnKeyDown, preventBlurOnMouseDown, proposalTitle } from "./proposal-title";
 
 describe("proposalTitle", () => {
   it("conserva un título escrito", () => {
@@ -9,5 +9,32 @@ describe("proposalTitle", () => {
 
   it("usa el texto común cuando el título está vacío", () => {
     expect(proposalTitle("")).toBe(messages.common.newProposal);
+  });
+});
+
+describe("finishTitleEditOnKeyDown", () => {
+  it("cierra con Enter o Escape", () => {
+    const onFinishEdit = vi.fn();
+    const preventDefault = vi.fn();
+    finishTitleEditOnKeyDown({ key: "Enter", preventDefault }, onFinishEdit);
+    finishTitleEditOnKeyDown({ key: "Escape", preventDefault }, onFinishEdit);
+    expect(onFinishEdit).toHaveBeenCalledTimes(2);
+    expect(preventDefault).toHaveBeenCalledTimes(2);
+  });
+
+  it("ignora otras teclas", () => {
+    const onFinishEdit = vi.fn();
+    const preventDefault = vi.fn();
+    finishTitleEditOnKeyDown({ key: "a", preventDefault }, onFinishEdit);
+    expect(onFinishEdit).not.toHaveBeenCalled();
+    expect(preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+describe("preventBlurOnMouseDown", () => {
+  it("previene el default del mouse down", () => {
+    const preventDefault = vi.fn();
+    preventBlurOnMouseDown({ preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
   });
 });

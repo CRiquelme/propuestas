@@ -5,13 +5,13 @@ import { TrialBanner } from "@/features/proposals/components/trial/trial-banner"
 
 export default function TrialPage() {
   return (
-    <>
+    <div className="flex h-svh flex-col overflow-hidden">
       <TrialBanner />
-      <div className="pt-16 md:pt-14">
+      <div className="min-h-0 flex-1 overflow-hidden">
         <Suspense fallback={<SessionSkeleton />}>
           <ProposalsWorkspace apiBaseUrl="" trial />
         </Suspense>
       </div>
-    </>
+    </div>
   );
 }
