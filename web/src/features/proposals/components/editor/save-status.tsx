@@ -4,7 +4,7 @@ import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { editorCopy } from "@/features/proposals/lib/copy/editor";
 import { SAVE_STATUS, statusDotVariants } from "@/features/proposals/lib/editor/save-status";
-import type { SaveStatusProps } from "@/features/proposals/types";
+import type { SaveStatusProps } from "@/types";
 
 export function SaveStatus({ state, error, onRetry }: SaveStatusProps) {
   const { label, tone, canRetry } = SAVE_STATUS[state];

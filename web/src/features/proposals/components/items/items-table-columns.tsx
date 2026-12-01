@@ -1,4 +1,4 @@
-import type { DataTableColumn } from "@/components/data-table-types";
+import type { DataTableColumn } from "@/types";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ import {
 } from "@/features/proposals/lib/items/item-fields";
 import { calculateItemCost } from "@/features/proposals/lib/items/items";
 import { formatCurrency } from "@/shared/format/format";
-import type { ItemColumnHandlers, ProposalItem } from "@/features/proposals/types";
+import type { ItemColumnHandlers, ProposalItem } from "@/types";
 
 export function buildItemColumns(handlers: ItemColumnHandlers): DataTableColumn<ProposalItem>[] {
   const { rates } = handlers;

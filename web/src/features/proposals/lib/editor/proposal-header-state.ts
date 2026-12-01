@@ -1,11 +1,4 @@
-export type ProposalHeaderState = {
-  editingTitle: boolean;
-  dataOpen: boolean;
-};
-
-export type ProposalHeaderAction =
-  { type: "startTitleEdit" } | { type: "finishTitleEdit" } | { type: "setDataOpen"; open: boolean };
-
+import type { ProposalHeaderAction, ProposalHeaderState } from "@/types";
 export const initialProposalHeaderState: ProposalHeaderState = {
   editingTitle: false,
   dataOpen: false,

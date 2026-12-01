@@ -1,6 +1,5 @@
+import type { ErrorMessageFor } from "@/types";
 import { z } from "zod";
-
-export type ErrorMessageFor = (status: number, payload: unknown) => string | undefined;
 
 export const TITLE_TOO_LONG_MESSAGE = "El título admite hasta 255 caracteres";
 const UNEXPECTED_RESPONSE_MESSAGE = "Respuesta inesperada del servidor.";

@@ -1,11 +1,4 @@
-import type { PendingOpenRequest } from "@/shared/http/pending-open-cookie";
-
-type SelectionInput = {
-  trial: boolean;
-  overrideId: number | null | undefined;
-  pendingRequest: PendingOpenRequest | null;
-  rememberedId: number | null;
-};
+import type { SelectionInput } from "@/types";
 
 export function resolveSelectedId({
   trial,

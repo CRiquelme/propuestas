@@ -1,6 +1,7 @@
+import type { AuthMode } from "@/types";
 import { describe, expect, it } from "vitest";
 import { commonCopy } from "@/shared/copy/copy";
-import { authCopy, type AuthMode } from "./auth-copy";
+import { authCopy } from "./auth-copy";
 
 function textosDelModo(modo: AuthMode): string[] {
   return Object.values(authCopy[modo]).filter(

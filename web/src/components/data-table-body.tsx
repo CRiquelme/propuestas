@@ -1,19 +1,14 @@
 "use client";
+import type { DataTableBodyProps } from "@/types";
 
 import type { JSX } from "react";
 import { cva } from "class-variance-authority";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
-import type { DataTableProps } from "@/components/data-table-types";
 
 const cellVariants = cva("", {
   variants: { align: { start: "", end: "text-right" } },
   defaultVariants: { align: "start" },
 });
-
-type DataTableBodyProps<Row> = Pick<
-  DataTableProps<Row>,
-  "columns" | "rows" | "getRowKey" | "emptyMessage"
->;
 
 export function DataTableBody<Row>({
   columns,

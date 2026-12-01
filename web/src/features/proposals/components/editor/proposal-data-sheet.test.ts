@@ -2,7 +2,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { Proposal } from "@/features/proposals/types";
+import type { Proposal } from "@/types";
 import { ProposalDataFields } from "./proposal-data-fields";
 import { ProposalDataSheet } from "./proposal-data-sheet";
 

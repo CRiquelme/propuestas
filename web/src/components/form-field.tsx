@@ -1,5 +1,6 @@
+import type { FormFieldProps } from "@/types";
 import { cva } from "class-variance-authority";
-import type { JSX, ReactNode } from "react";
+import type { JSX } from "react";
 import { Text } from "@/components/text";
 import { Label } from "@/components/ui/label";
 
@@ -12,14 +13,6 @@ const labelVariants = cva("", {
   },
   defaultVariants: { hidden: false },
 });
-
-export type FormFieldProps = {
-  id: string;
-  label: string;
-  hideLabel?: boolean;
-  error?: string | null;
-  children: ReactNode;
-};
 
 export function FormField({
   id,

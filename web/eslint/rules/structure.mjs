@@ -25,11 +25,11 @@ export const structureRule = {
     docs: { description: "Estructura por área y límites entre features" },
     schema: [],
     messages: {
-      area: "El área '{{area}}' no existe: usa api/, components/, hooks/, lib/, stores/ o types.ts.",
+      area: "El área '{{area}}' no existe: usa api/, components/, hooks/, lib/, stores/ (types en @/types).",
       flatLib: "lib/ plano prohibido: mueve el archivo a lib/<subárea>/.",
       flatShared:
         "Código compartido plano prohibido: muévelo a shared/<área>/ (http, copy, format, hooks).",
-      types: "Cada feature tiene un solo types.ts en su raíz: mueve '{{file}}' allí.",
+      types: "Los types viven en src/types/index.ts: no crees '{{file}}' en la feature.",
       cross:
         "Import cruzado: '{{source}}' no puede entrar en otra feature; usa solo @/features/<feature>/api.",
       deepShared: "No importes archivos sueltos de src/lib o src/hooks: usa @/shared/<área>/….",
@@ -60,11 +60,10 @@ export const structureRule = {
           return;
         }
         if (parts[0] !== "features" || parts.length < 3) return;
-        if (parts.at(-1) === "types.ts" && !(parts.length === 3)) {
+        if (parts.at(-1) === "types.ts") {
           report(node, "types", { file: local });
           return;
         }
-        if (parts.length === 3 && parts[2] === "types.ts") return;
         if (!allowedAreas.has(parts[2])) {
           report(node, "area", { area: parts[2] });
           return;
@@ -83,10 +82,14 @@ export const structureRule = {
           report(node, "deepShared");
           return;
         }
+        if (source === "@/types" || source.startsWith("@/types/")) return;
         const match = featureAlias.exec(source);
         if (!match) return;
         const [, targetFeature, area, rest] = match;
-        if (area === "types" && !rest) return;
+        if (area === "types") {
+          report(node, "types", { file: source });
+          return;
+        }
         if (!allowedAreas.has(area)) {
           report(node, "area", { area });
           return;

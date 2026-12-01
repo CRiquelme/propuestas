@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHttpDataSource } from "@/features/proposals/api/data-source";
 import { useProposalAutosave } from "./use-autosave";
 import { useEditorStore } from "@/features/proposals/stores/editor-store";
-import type { Proposal } from "@/features/proposals/types";
+import type { Proposal } from "@/types";
 
 const proposal: Proposal = {
   id: 7,

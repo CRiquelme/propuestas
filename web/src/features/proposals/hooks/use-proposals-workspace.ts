@@ -3,10 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { redirect } from "next/navigation";
 import { useState } from "react";
-import {
-  createHttpDataSource,
-  type ProposalDataSource,
-} from "@/features/proposals/api/data-source";
+import { createHttpDataSource } from "@/features/proposals/api/data-source";
+import type { ProposalDataSource } from "@/types";
 import { createTrialDataSource } from "@/features/proposals/api/trial-data-source";
 import { usePendingOpenRequest } from "@/features/proposals/hooks/use-pending-open-id";
 import { useProposalsQuery } from "@/features/proposals/hooks/use-queries";
@@ -15,10 +13,7 @@ import { loadEditorDraft } from "@/features/proposals/lib/editor/editor-draft";
 import { useLastOpenedId } from "@/features/proposals/lib/session/last-opened";
 import { resolveSelectedId } from "@/features/proposals/lib/session/selection";
 import { useSelectionStore } from "@/features/proposals/stores/selection-store";
-import type { Proposal } from "@/features/proposals/types";
-
-type Props = { apiBaseUrl: string; trial?: boolean };
-
+import type { Proposal, ProposalsWorkspaceProps } from "@/types";
 function useWorkspaceSource(apiBaseUrl: string, trial: boolean): ProposalDataSource {
   const [source] = useState<ProposalDataSource>(() =>
     trial ? createTrialDataSource() : createHttpDataSource(apiBaseUrl),
@@ -30,7 +25,7 @@ function findSelected(proposals: Proposal[], selectedId: number | null): Proposa
   return selectedId === null ? null : (proposals.find((item) => item.id === selectedId) ?? null);
 }
 
-export function useProposalsWorkspace({ apiBaseUrl, trial }: Props) {
+export function useProposalsWorkspace({ apiBaseUrl, trial }: ProposalsWorkspaceProps) {
   const isTrial = trial === true;
   const source = useWorkspaceSource(apiBaseUrl, isTrial);
   const auth = useQuery({

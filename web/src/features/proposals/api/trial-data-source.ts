@@ -4,9 +4,9 @@ import {
 } from "@/features/proposals/lib/items/items";
 import { proposalKeysFor } from "@/features/proposals/api/query-keys";
 import { calculateProposalTotals } from "@/features/proposals/lib/totals/totals";
-import type { ProposalDataSource } from "@/features/proposals/api/data-source";
+import type { ProposalDataSource } from "@/types";
 import type { AuthUser } from "@/features/auth/api";
-import type { Proposal, ProposalItem, TaxRate } from "@/features/proposals/types";
+import type { Proposal, ProposalItem, TaxRate } from "@/types";
 
 const trialTaxRates: TaxRate[] = [
   { year: 2026, vat_basis_points: 1_900, withholding_basis_points: 1_525 },

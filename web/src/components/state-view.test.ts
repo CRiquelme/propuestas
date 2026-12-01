@@ -1,7 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { StateView, type ViewMap } from "./state-view";
+import { StateView } from "./state-view";
+import type { ViewMap } from "@/types";
 
 type State = "loading" | "ready";
 type Props = { name: string };

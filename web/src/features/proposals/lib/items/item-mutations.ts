@@ -1,4 +1,4 @@
-import type { Proposal, ProposalItem } from "@/features/proposals/types";
+import type { Proposal, ProposalItem } from "@/types";
 
 export async function addItemToCurrentProposal(
   addItem: (proposal: Proposal) => Promise<ProposalItem>,

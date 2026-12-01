@@ -5,7 +5,7 @@ import {
   changeProposalDocumentType,
   changeProposalTaxYear,
 } from "./totals-view";
-import type { Proposal, TaxRate } from "@/features/proposals/types";
+import type { Proposal, TaxRate } from "@/types";
 
 const rates: TaxRate[] = [
   { year: 2026, vat_basis_points: 1900, withholding_basis_points: 1525 },

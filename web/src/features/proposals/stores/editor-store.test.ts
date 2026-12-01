@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { useEditorStore } from "./editor-store";
-import type { Proposal } from "@/features/proposals/types";
+import type { Proposal } from "@/types";
 
 function makeProposal(title = "Inicial"): Proposal {
   return {

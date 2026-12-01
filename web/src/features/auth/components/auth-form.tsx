@@ -1,4 +1,5 @@
 "use client";
+import type { AuthMode } from "@/types";
 
 import Link from "next/link";
 import { FormField } from "@/components/form-field";
@@ -8,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { AuthNameField } from "@/features/auth/components/auth-name-field";
 import { AuthPasswordConfirmationField } from "@/features/auth/components/auth-password-confirmation-field";
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form";
-import { authCopy, type AuthMode } from "@/features/auth/lib/copy/auth-copy";
+import { authCopy } from "@/features/auth/lib/copy/auth-copy";
 import { commonCopy } from "@/shared/copy/copy";
 
 export function AuthForm({ mode }: { mode: AuthMode }) {

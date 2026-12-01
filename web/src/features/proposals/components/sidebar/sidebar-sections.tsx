@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sidebar";
 import { sidebarCopy } from "@/features/proposals/lib/copy/sidebar";
 import { proposalTitle } from "@/features/proposals/lib/editor/proposal-title";
-import type { ProposalSidebarListProps } from "@/features/proposals/types";
+import type { ProposalSidebarListProps } from "@/types";
 
 export function ProposalSidebarList({
   proposals,

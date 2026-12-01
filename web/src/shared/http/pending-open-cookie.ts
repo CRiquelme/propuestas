@@ -1,7 +1,6 @@
+import type { PendingOpenRequest } from "@/types";
 export const PENDING_OPEN_COOKIE = "propuestas_open_request";
 export const PENDING_OPEN_INVALID = "invalid";
-
-export type PendingOpenRequest = { kind: "id"; id: number } | { kind: "invalid" };
 
 export function parsePendingOpenRequest(cookieHeader: string): PendingOpenRequest | null {
   const entry = cookieHeader

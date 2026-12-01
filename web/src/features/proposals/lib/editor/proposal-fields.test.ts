@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fieldValue, updateProposalField } from "./proposal-fields";
-import type { Proposal } from "@/features/proposals/types";
+import type { Proposal } from "@/types";
 
 function proposalWith(title = "Propuesta"): Proposal {
   return {

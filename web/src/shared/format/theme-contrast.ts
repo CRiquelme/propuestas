@@ -1,5 +1,4 @@
-type RgbLinear = readonly [number, number, number];
-
+import type { RgbLinear } from "@/types";
 const OKLCH = /^oklch\(\s*([0-9.]+%?)\s+([0-9.]+)\s+([0-9.]+)(?:\s*\/\s*[0-9.]+%?)?\s*\)$/i;
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 

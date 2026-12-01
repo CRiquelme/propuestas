@@ -1,7 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { StateView, type ViewMap } from "@/components/state-view";
+import { StateView } from "@/components/state-view";
+import type { ViewMap } from "@/types";
 import { WorkspaceEmpty } from "./workspace-empty";
 
 const emptyState = "empty" as const;

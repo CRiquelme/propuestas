@@ -1,6 +1,6 @@
 "use client";
+import type { ConfirmDialogProps } from "@/types";
 
-import type { ReactNode } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,16 +13,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { commonCopy } from "@/shared/copy/copy";
-
-export type ConfirmDialogProps = {
-  trigger: ReactNode;
-  title: string;
-  description: ReactNode;
-  confirmLabel: string;
-  cancelLabel?: string;
-  variant?: "default" | "destructive";
-  onConfirm: () => void;
-};
 
 export function ConfirmDialog({
   trigger,
