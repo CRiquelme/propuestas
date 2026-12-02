@@ -20,7 +20,7 @@ async function expectHeadersWithoutFiller(page: Page, screen: string): Promise<v
   const filler = await headers
     .locator("p")
     .evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).innerText.trim()));
-  const allowed = new Set([messages.auth.requiredFieldsHint]);
+  const allowed = new Set<string>([messages.auth.requiredFieldsHint]);
   expect(
     filler.filter((text) => !allowed.has(text)),
     screen + ": eyebrow o subtítulo de relleno",
