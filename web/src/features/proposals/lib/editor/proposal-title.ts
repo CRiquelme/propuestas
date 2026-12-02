@@ -27,14 +27,12 @@ export function proposalTitleAction(
   ariaLabel: string;
   onClick: () => void;
   onMouseDown: ((event: { preventDefault: () => void }) => void) | undefined;
-  icon: "check" | "pencil";
 } {
   if (editing) {
     return {
       ariaLabel: messages.editor.header.saveTitle,
       onClick: onFinishEdit,
       onMouseDown: preventBlurOnMouseDown,
-      icon: "check",
     };
   }
 
@@ -42,6 +40,5 @@ export function proposalTitleAction(
     ariaLabel: messages.editor.header.editTitle,
     onClick: onStartEdit,
     onMouseDown: undefined,
-    icon: "pencil",
   };
 }

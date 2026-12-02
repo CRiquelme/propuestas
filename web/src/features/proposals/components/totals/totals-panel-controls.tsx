@@ -26,27 +26,21 @@ export function ProposalTotalsControls({
         id="proposal-document-type"
         label={messages.totals.documentType.label}
         value={document_type}
-        onValueChange={(value) => {
-          onDocumentTypeChange(parseDocumentType(value));
-        }}
+        onValueChange={(value) => onDocumentTypeChange(parseDocumentType(value))}
         options={documentTypeOptions}
       />
       <SelectField
         id="proposal-amount-basis"
         label={messages.totals.amountBasis.label}
         value={amount_basis}
-        onValueChange={(value) => {
-          onAmountBasisChange(parseAmountBasis(value));
-        }}
+        onValueChange={(value) => onAmountBasisChange(parseAmountBasis(value))}
         options={amountBasisOptions[document_type]}
       />
       <SelectField
         id="proposal-tax-year"
         label={messages.totals.taxYear}
         value={tax_year}
-        onValueChange={(value) => {
-          onYearChange(parseTaxYear(value));
-        }}
+        onValueChange={(value) => onYearChange(parseTaxYear(value))}
         options={rates.map(({ year }) => ({ value: year, label: year }))}
       />
     </div>

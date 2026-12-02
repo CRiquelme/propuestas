@@ -32,9 +32,7 @@ export function ProposalSidebarList({
                     isActive={id === currentProposalId}
                     tooltip={proposalTitle(title)}
                     className="gap-2"
-                    onClick={() => {
-                      onSelect(id);
-                    }}
+                    onClick={() => onSelect(id)}
                   >
                     <FileTextIcon aria-hidden="true" className="size-4 shrink-0" />
                     <Text as="span" variant="body">

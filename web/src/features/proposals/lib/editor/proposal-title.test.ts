@@ -50,7 +50,6 @@ describe("proposalTitleAction", () => {
     const onFinishEdit = vi.fn();
     const action = proposalTitleAction(true, onStartEdit, onFinishEdit);
     expect(action.ariaLabel).toBe(messages.editor.header.saveTitle);
-    expect(action.icon).toBe("check");
     expect(action.onMouseDown).toBe(preventBlurOnMouseDown);
     action.onClick();
     expect(onFinishEdit).toHaveBeenCalledTimes(1);
@@ -62,7 +61,6 @@ describe("proposalTitleAction", () => {
     const onFinishEdit = vi.fn();
     const action = proposalTitleAction(false, onStartEdit, onFinishEdit);
     expect(action.ariaLabel).toBe(messages.editor.header.editTitle);
-    expect(action.icon).toBe("pencil");
     expect(action.onMouseDown).toBeUndefined();
     action.onClick();
     expect(onStartEdit).toHaveBeenCalledTimes(1);

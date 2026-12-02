@@ -21,9 +21,7 @@ export function ProposalHeader({ proposal, onChange, onDelete }: ProposalHeaderP
         <ProposalTitle
           title={title}
           editing={editingTitle}
-          onChange={(value) => {
-            onChange(updateProposalField(proposal, "title", value));
-          }}
+          onChange={(value) => onChange(updateProposalField(proposal, "title", value))}
           onStartEdit={startTitleEdit}
           onFinishEdit={finishTitleEdit}
         />

@@ -29,9 +29,7 @@ export function ProposalDataSheet({
             variant="ghost"
             size="icon-sm"
             aria-label={messages.editor.header.data}
-            onClick={() => {
-              onOpenChange(true);
-            }}
+            onClick={() => onOpenChange(true)}
           >
             <FileTextIcon />
           </Button>

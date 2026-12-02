@@ -23,15 +23,13 @@ export function ProposalTotalsPanel({ proposal, rates, onChange }: ProposalTotal
       <ProposalTotalsControls
         proposal={proposal}
         rates={rates}
-        onAmountBasisChange={(amountBasis) => {
-          onChange(changeProposalAmountBasis(proposal, amountBasis));
-        }}
-        onDocumentTypeChange={(documentType) => {
-          onChange(changeProposalDocumentType(proposal, documentType));
-        }}
-        onYearChange={(year) => {
-          onChange(changeProposalTaxYear(proposal, rates, year));
-        }}
+        onAmountBasisChange={(amountBasis) =>
+          onChange(changeProposalAmountBasis(proposal, amountBasis))
+        }
+        onDocumentTypeChange={(documentType) =>
+          onChange(changeProposalDocumentType(proposal, documentType))
+        }
+        onYearChange={(year) => onChange(changeProposalTaxYear(proposal, rates, year))}
       />
       <TotalsSummary rows={rows} />
     </section>
