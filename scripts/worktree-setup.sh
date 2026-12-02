@@ -20,16 +20,6 @@ corepack pnpm --dir "$WT/web" install --frozen-lockfile --prefer-offline
 "$HERD/composer" --working-dir="$WT/api" install --no-interaction --prefer-dist
 
 if [ -z "${APP_KEY:-}" ]; then
-    if [ -f "$WT/api/.env" ]; then
-        key=$(grep -E '^APP_KEY=' "$WT/api/.env" | head -n 1 | cut -d= -f2-)
-        if [ -n "$key" ]; then
-            APP_KEY="$key"
-            export APP_KEY
-        fi
-    fi
-fi
-
-if [ -z "${APP_KEY:-}" ]; then
     generated=$("$HERD/php" "$WT/api/artisan" key:generate --show 2>/dev/null || true)
     if [ -n "$generated" ]; then
         APP_KEY="$generated"
@@ -37,8 +27,9 @@ if [ -z "${APP_KEY:-}" ]; then
     fi
 fi
 
-if [ ! -f "$WT/api/.env" ]; then
-    echo "APP_KEY is kept in memory only; no .env was created."
+echo "APP_KEY is kept in memory only; no .env was read or created."
+if [ -n "${APP_KEY:-}" ]; then
+    echo "APP_KEY status: set"
+else
+    echo "APP_KEY status: unset"
 fi
-
-echo "APP_KEY status: ${APP_KEY:+set}${APP_KEY:-unset}"
