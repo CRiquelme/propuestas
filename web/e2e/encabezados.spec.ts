@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { origin } from "../src/shared/http/origins";
+import { messages } from "../src/i18n/es";
 import { createAccountViaApi } from "./helpers";
 
 test.setTimeout(120_000);
@@ -19,7 +20,11 @@ async function expectHeadersWithoutFiller(page: Page, screen: string): Promise<v
   const filler = await headers
     .locator("p")
     .evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).innerText.trim()));
-  expect(filler, screen + ": eyebrow o subtítulo de relleno").toEqual([]);
+  const allowed = new Set([messages.auth.requiredFieldsHint]);
+  expect(
+    filler.filter((text) => !allowed.has(text)),
+    screen + ": eyebrow o subtítulo de relleno",
+  ).toEqual([]);
 }
 
 test("encabezados sin relleno, correo sin spellcheck y Sheet sin rebote", async ({ page }) => {
