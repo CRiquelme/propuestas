@@ -92,4 +92,63 @@ test.describe("auth validaciones y foco", () => {
     const clientWidth = await page.locator("body").evaluate((element) => element.clientWidth);
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
+
+  test("registro vacio con foco inicial muestra todos los errores y limpia al ir a login", async ({
+    page,
+  }) => {
+    await page.goto("/register");
+    await expect(page.getByLabel(messages.auth.fields.name)).toBeFocused();
+
+    await page.getByRole("button", { name: messages.auth.register.submitLabel }).click();
+
+    await expect(page.getByText(v.nameRequired)).toBeVisible();
+    await expect(page.getByText(v.emailRequired)).toBeVisible();
+    await expect(page.getByText(v.passwordMin)).toBeVisible();
+    await expect(page.getByText(v.passwordRequired)).toBeVisible();
+    await expect(page.locator("#name")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#email")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#password")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#password_confirmation")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByLabel(messages.auth.fields.name)).toBeFocused();
+
+    await Promise.all([
+      page.waitForURL(/\/login$/),
+      page.getByRole("link", { name: messages.auth.register.alternativeLabel }).click(),
+    ]);
+
+    const login = page
+      .getByRole("main")
+      .filter({ has: page.getByRole("heading", { name: messages.auth.login.title }) });
+    await expect(login).toBeVisible();
+    await expect(login.getByLabel(messages.common.email)).toBeFocused();
+    await expect(login.locator("#email")).not.toHaveAttribute("aria-invalid", "true");
+    await expect(login.locator("#password")).not.toHaveAttribute("aria-invalid", "true");
+    await expect(login.getByText(v.nameRequired)).toHaveCount(0);
+    await expect(login.getByText(v.emailRequired)).toHaveCount(0);
+    await expect(login.getByText(v.passwordMin)).toHaveCount(0);
+    await expect(login.getByText(v.passwordRequired)).toHaveCount(0);
+  });
+
+  test("login vacio hacia register llega sin errores residuales", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.getByLabel(messages.common.email)).toBeFocused();
+    await page.getByRole("button", { name: messages.auth.login.submitLabel }).click();
+    await expect(page.getByText(v.emailRequired)).toBeVisible();
+    await expect(page.getByText(v.passwordRequired)).toBeVisible();
+
+    await Promise.all([
+      page.waitForURL(/\/register$/),
+      page.getByRole("link", { name: messages.auth.login.alternativeLabel }).click(),
+    ]);
+
+    const register = page
+      .getByRole("main")
+      .filter({ has: page.getByRole("heading", { name: messages.auth.register.title }) });
+    await expect(register).toBeVisible();
+    await expect(register.getByLabel(messages.auth.fields.name)).toBeFocused();
+    await expect(register.locator("#name")).not.toHaveAttribute("aria-invalid", "true");
+    await expect(register.locator("#email")).not.toHaveAttribute("aria-invalid", "true");
+    await expect(register.getByText(v.emailRequired)).toHaveCount(0);
+    await expect(register.getByText(v.passwordRequired)).toHaveCount(0);
+  });
 });

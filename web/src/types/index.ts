@@ -347,6 +347,11 @@ export type ConfirmDialogProps = {
   onConfirm: () => void;
 };
 
+export type AuthBlurRelated = {
+  nodeType?: number;
+  closest?: (selector: string) => { type?: string } | null;
+};
+
 export type FormFieldControlProps = {
   invalid: boolean;
   describedBy?: string;
@@ -356,6 +361,7 @@ export type FormFieldProps = {
   id: string;
   label: string;
   hideLabel?: boolean;
+  required?: boolean;
   error?: string | null;
   children: ReactNode | ((control: FormFieldControlProps) => ReactNode);
 };
@@ -386,6 +392,7 @@ export type TextProps = {
   variant?: TextVariant;
   id?: string;
   children: ReactNode;
+  "aria-hidden"?: boolean | "true" | "false";
 };
 
 export type ViewComponent<State extends string, Props extends object> = Props extends {

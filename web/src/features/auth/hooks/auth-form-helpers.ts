@@ -1,7 +1,7 @@
 import { loginFormSchema, registerFormSchema } from "@/features/auth/api/schemas/auth";
 import { messages } from "@/i18n/es";
 import { ApiValidationError, fieldErrorsFromZod } from "@/lib/api-request";
-import type { AuthFieldName, AuthMode, AuthPayload, FieldErrors } from "@/types";
+import type { AuthBlurRelated, AuthFieldName, AuthMode, AuthPayload, FieldErrors } from "@/types";
 import { z } from "zod";
 
 export const AUTH_FIELD_ORDER = ["name", "email", "password", "password_confirmation"] as const;
@@ -74,6 +74,25 @@ export function apiFieldErrors(error: unknown): FieldErrors | null {
 
 export function markTouchedFields(errors: FieldErrors): Partial<Record<AuthFieldName, boolean>> {
   return Object.fromEntries(Object.keys(errors).map((key) => [key, true]));
+}
+
+export function preventBlurOnMouseDown(event: { preventDefault: () => void }): void {
+  event.preventDefault();
+}
+
+export function shouldSkipAuthFieldBlur(
+  form: HTMLFormElement,
+  related: EventTarget | null,
+): boolean {
+  // Evita setState en blur cuando el foco va al submit: ese re-render cancela el click.
+  // Duck typing: sin instanceof DOM, para poder testear en Node.
+  if (related == null || typeof related !== "object") return true;
+  const target = related as AuthBlurRelated;
+  if (typeof target.nodeType !== "number") return true;
+  if (!form.contains(related as Node)) return true;
+  if (typeof target.closest !== "function") return false;
+  const submit = target.closest("button, input");
+  return submit?.type === "submit";
 }
 
 export function revalidateAuthField(

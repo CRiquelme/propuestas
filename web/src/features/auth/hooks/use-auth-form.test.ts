@@ -1,5 +1,6 @@
 import type { SyntheticEvent } from "react";
 import type { AuthUser } from "@/features/auth/api";
+import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { messages } from "@/i18n/es";
 import { ApiValidationError } from "@/lib/api-request";
@@ -8,6 +9,8 @@ import {
   mergeFieldError,
   prepareAuthSubmit,
   revalidateAuthField,
+  preventBlurOnMouseDown,
+  shouldSkipAuthFieldBlur,
 } from "./auth-form-helpers";
 import { useAuthForm } from "./use-auth-form";
 
@@ -104,6 +107,24 @@ describe("prepareAuthSubmit", () => {
     expect(prepared.fieldErrors.email).toBe(v.emailInvalid);
     expect(prepared.fieldErrors.password).toBe(v.passwordMin);
     expect(prepared.fieldErrors.password_confirmation).toBe(v.passwordConfirmation);
+  });
+
+  it("devuelve errores en todos los campos del registro vacio", () => {
+    const prepared = prepareAuthSubmit(
+      "register",
+      formData({
+        name: "",
+        email: "",
+        password: "",
+        password_confirmation: "",
+      }),
+    );
+    expect(prepared.ok).toBe(false);
+    if (prepared.ok) return;
+    expect(prepared.fieldErrors.name).toBe(v.nameRequired);
+    expect(prepared.fieldErrors.email).toBe(v.emailRequired);
+    expect(prepared.fieldErrors.password).toBe(v.passwordMin);
+    expect(prepared.fieldErrors.password_confirmation).toBe(v.passwordRequired);
   });
 
   it("normaliza el correo antes de devolver el payload", () => {
@@ -250,5 +271,111 @@ describe("useAuthForm", () => {
     expect(useAuthForm("login").submitLabel).toBe("Entrar");
     mocks.state.pending = true;
     expect(useAuthForm("register").submitLabel).toBe("Enviando…");
+  });
+});
+
+describe("prepareAuthSubmit properties", () => {
+  it("incluye error para cada campo invalido a la vez en registro", () => {
+    const invalidName = fc.constantFrom("", "   ");
+    const invalidEmail = fc.constantFrom("", "   ", "abc", "sin-arroba");
+    const invalidPassword = fc.string({ minLength: 0, maxLength: 7 });
+    fc.assert(
+      fc.property(invalidName, invalidEmail, invalidPassword, (name, email, password) => {
+        const prepared = prepareAuthSubmit(
+          "register",
+          formData({
+            name,
+            email,
+            password,
+            password_confirmation: "",
+          }),
+        );
+        expect(prepared.ok).toBe(false);
+        if (prepared.ok) return;
+        expect(prepared.fieldErrors.name).toBeTypeOf("string");
+        expect(prepared.fieldErrors.email).toBeTypeOf("string");
+        expect(prepared.fieldErrors.password).toBeTypeOf("string");
+        expect(prepared.fieldErrors.password_confirmation).toBeTypeOf("string");
+        expect(Object.keys(prepared.fieldErrors).sort()).toEqual(
+          ["email", "name", "password", "password_confirmation"].sort(),
+        );
+      }),
+      { numRuns: 30 },
+    );
+  });
+});
+
+describe("shouldSkipAuthFieldBlur", () => {
+  it("omite validacion cuando relatedTarget es el boton submit", () => {
+    const submit = {
+      nodeType: 1,
+      type: "submit",
+      closest: () => submit,
+    };
+    const form = {
+      contains: (node: unknown) => node === submit,
+    } as HTMLFormElement;
+    expect(shouldSkipAuthFieldBlur(form, submit as unknown as EventTarget)).toBe(true);
+  });
+
+  it("omite validacion cuando relatedTarget sale del form", () => {
+    const outside = { nodeType: 1, closest: () => null };
+    const form = {
+      contains: () => false,
+    } as unknown as HTMLFormElement;
+    expect(shouldSkipAuthFieldBlur(form, outside as unknown as EventTarget)).toBe(true);
+  });
+
+  it("no omite validacion al mover foco a otro input del form", () => {
+    const other = {
+      nodeType: 1,
+      type: "email",
+      closest: () => other,
+    };
+    const form = {
+      contains: (node: unknown) => node === other,
+    } as HTMLFormElement;
+    expect(shouldSkipAuthFieldBlur(form, other as unknown as EventTarget)).toBe(false);
+  });
+});
+
+describe("carrera blur vs submit", () => {
+  it("blur hacia submit se omite y prepareAuthSubmit entrega todos los errores juntos", () => {
+    const submit = {
+      nodeType: 1,
+      type: "submit",
+      closest: () => submit,
+    };
+    const form = {
+      contains: (node: unknown) => node === submit,
+    } as HTMLFormElement;
+
+    expect(shouldSkipAuthFieldBlur(form, submit as unknown as EventTarget)).toBe(true);
+
+    const prepared = prepareAuthSubmit(
+      "register",
+      formData({
+        name: "",
+        email: "",
+        password: "",
+        password_confirmation: "",
+      }),
+    );
+    expect(prepared.ok).toBe(false);
+    if (prepared.ok) return;
+    expect(prepared.fieldErrors).toEqual({
+      name: v.nameRequired,
+      email: v.emailRequired,
+      password: v.passwordMin,
+      password_confirmation: v.passwordRequired,
+    });
+  });
+});
+
+describe("preventBlurOnMouseDown", () => {
+  it("llama preventDefault", () => {
+    const preventDefault = vi.fn();
+    preventBlurOnMouseDown({ preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
   });
 });

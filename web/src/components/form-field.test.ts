@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { FormField } from "./form-field";
 import type { FormFieldControlProps, FormFieldProps } from "@/types";
+import { messages } from "@/i18n/es";
 
 function render(
   props: Omit<FormFieldProps, "children">,
@@ -74,5 +75,30 @@ describe("FormField", () => {
     expect(html).not.toContain("aria-invalid");
     expect(html).not.toContain("aria-describedby");
     expect(html).not.toContain('role="alert"');
+  });
+
+  it("con required muestra asterisco aria-hidden y no hardcodea la leyenda de i18n", () => {
+    const html = render({ id: "email", label: "Correo", required: true }, () =>
+      createElement("input", { id: "email" }),
+    );
+
+    expect(html).toContain("aria-hidden");
+    expect(html).toContain("*");
+    expect(html).toContain("text-destructive");
+    // El asterisco no debe alterar el texto del label accesible más allá del visual.
+    expect(html).toContain(">Correo<");
+    // La leyenda de campos obligatorios vive en i18n, no en FormField.
+    expect(html).not.toContain(messages.auth.requiredFieldsHint);
+    expect(messages.auth.requiredFieldsHint.length).toBeGreaterThan(0);
+  });
+
+  it("sin required no muestra asterisco", () => {
+    const html = render({ id: "email", label: "Correo" }, () =>
+      createElement("input", { id: "email" }),
+    );
+
+    expect(html).not.toContain("aria-hidden");
+    expect(html).not.toContain(">*</span>");
+    expect(html).toContain(">Correo</label>");
   });
 });
