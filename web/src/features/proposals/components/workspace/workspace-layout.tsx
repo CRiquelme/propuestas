@@ -5,6 +5,11 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { messages } from "@/i18n/es";
 import { ProposalSidebar } from "@/features/proposals/components/sidebar/sidebar";
 import { WorkspaceHeader } from "@/features/proposals/components/workspace/workspace-header";
+import {
+  WORKSPACE_CONTENT_CONTAINER_CLASS,
+  WORKSPACE_SIDEBAR_INSET_CLASS,
+  WORKSPACE_SIDEBAR_PROVIDER_CLASS,
+} from "@/features/proposals/lib/workspace/workspace-layout-classes";
 import type { WorkspaceLayoutProps } from "@/types";
 
 export function WorkspaceLayout({
@@ -20,7 +25,7 @@ export function WorkspaceLayout({
   onLogout,
 }: WorkspaceLayoutProps) {
   return (
-    <SidebarProvider className="h-[calc(100svh-var(--trial-banner-height,0px))] min-h-0 overflow-hidden [--sidebar-width:18rem]">
+    <SidebarProvider className={WORKSPACE_SIDEBAR_PROVIDER_CLASS}>
       <ProposalSidebar
         proposals={proposals}
         currentProposalId={currentProposalId}
@@ -34,10 +39,10 @@ export function WorkspaceLayout({
       <SidebarInset
         id="contenido-principal"
         tabIndex={-1}
-        className="min-h-0 overflow-hidden bg-background"
+        className={WORKSPACE_SIDEBAR_INSET_CLASS}
       >
         <ScrollArea className="min-h-0 flex-1 overscroll-contain">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-11">
+          <div className={WORKSPACE_CONTENT_CONTAINER_CLASS}>
             <div className="md:hidden">
               <SidebarTrigger
                 aria-label={messages.proposals.sidebar.openMobile}

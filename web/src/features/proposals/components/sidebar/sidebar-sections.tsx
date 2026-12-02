@@ -11,6 +11,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { messages } from "@/i18n/es";
+import { WORKSPACE_SIDEBAR_GROUP_CLASS } from "@/features/proposals/lib/workspace/workspace-layout-classes";
 import { proposalTitle } from "@/features/proposals/lib/editor/proposal-title";
 import type { ProposalSidebarListProps } from "@/types";
 
@@ -22,7 +23,7 @@ export function ProposalSidebarList({
   return (
     <SidebarContent className="overflow-hidden">
       <ScrollArea className="min-h-0 flex-1 overscroll-contain">
-        <SidebarGroup className="px-3 py-2">
+        <SidebarGroup className={WORKSPACE_SIDEBAR_GROUP_CLASS}>
           <nav aria-label={messages.proposals.sidebar.listLabel}>
             <SidebarMenu>
               {proposals.map(({ id, title }) => (

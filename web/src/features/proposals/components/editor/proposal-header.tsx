@@ -6,6 +6,7 @@ import { ProposalDataSheet } from "@/features/proposals/components/editor/propos
 import { ProposalTitle } from "@/features/proposals/components/editor/proposal-title";
 import { useProposalHeader } from "@/features/proposals/hooks/use-proposal-header";
 import { messages } from "@/i18n/es";
+import { WORKSPACE_EDITOR_HEADER_CLASS } from "@/features/proposals/lib/workspace/workspace-layout-classes";
 import { updateProposalField } from "@/features/proposals/lib/editor/proposal-fields";
 import type { ProposalHeaderProps } from "@/types";
 
@@ -15,7 +16,7 @@ export function ProposalHeader({ proposal, onChange, onDelete }: ProposalHeaderP
   const { title } = proposal;
 
   return (
-    <header className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-start sm:justify-between">
+    <header className={WORKSPACE_EDITOR_HEADER_CLASS}>
       <div className="flex min-w-0 flex-col gap-1">
         <ProposalTitle
           title={title}

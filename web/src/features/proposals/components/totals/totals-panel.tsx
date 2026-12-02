@@ -2,6 +2,7 @@
 
 import { Text } from "@/components/text";
 import { messages } from "@/i18n/es";
+import { WORKSPACE_TOTALS_SECTION_CLASS } from "@/features/proposals/lib/workspace/workspace-layout-classes";
 import {
   buildProposalTotalsView,
   changeProposalAmountBasis,
@@ -15,7 +16,7 @@ import { TotalsSummary } from "./totals-summary";
 export function ProposalTotalsPanel({ proposal, rates, onChange }: ProposalTotalsPanelProps) {
   const { rows } = buildProposalTotalsView(proposal, rates);
   return (
-    <section aria-labelledby="proposal-totals-heading" className="grid gap-4 border-t pt-5">
+    <section aria-labelledby="proposal-totals-heading" className={WORKSPACE_TOTALS_SECTION_CLASS}>
       <Text as="h2" variant="section" id="proposal-totals-heading">
         {messages.totals.heading}
       </Text>
