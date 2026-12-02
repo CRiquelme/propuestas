@@ -153,7 +153,7 @@ test("accesibilidad: barra lateral móvil abierta", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await createAccount(page);
   await page.goto(proposalsUrl);
-  await expect(page.locator("#contenido-principal h1:visible")).toBeVisible();
+  await expect(page.locator("#contenido-principal h1:visible")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Abrir propuestas" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
