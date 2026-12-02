@@ -9,6 +9,7 @@ import { ProposalSidebarList } from "@/features/proposals/components/sidebar/sid
 import { ProposalSidebarLogout } from "@/features/proposals/components/sidebar/proposal-sidebar-logout";
 import { useProposalSidebar } from "@/features/proposals/hooks/use-proposal-sidebar";
 import { messages } from "@/i18n/es";
+import { WORKSPACE_SIDEBAR_HEADER_CLASS } from "@/features/proposals/lib/workspace/workspace-layout-classes";
 import type { ProposalSidebarProps } from "@/types";
 
 export function ProposalSidebar({
@@ -28,7 +29,7 @@ export function ProposalSidebar({
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="gap-3 px-3 py-4 md:px-4 md:pt-10 md:pb-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
+      <SidebarHeader className={WORKSPACE_SIDEBAR_HEADER_CLASS}>
         <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:w-full group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-1">
           <div className="flex min-h-8 min-w-0 items-center overflow-hidden whitespace-nowrap pl-2 transition-[opacity,max-width,padding] duration-200 ease-linear group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:min-h-0 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:opacity-0">
             <Text as="p" variant="section">

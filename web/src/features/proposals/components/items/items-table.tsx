@@ -12,6 +12,10 @@ import {
   VISIBLE_ITEM_ROWS,
 } from "@/features/proposals/lib/items/items-table-view";
 import { messages } from "@/i18n/es";
+import {
+  WORKSPACE_ITEMS_SECTION_CLASS,
+  WORKSPACE_ITEMS_TOOLBAR_CLASS,
+} from "@/features/proposals/lib/workspace/workspace-layout-classes";
 import { formatCurrency } from "@/shared/format/format";
 import type { ProposalItemsTableProps } from "@/types";
 import { buildItemColumns } from "./items-table-columns";
@@ -29,8 +33,8 @@ export function ProposalItemsTable({
   const canAdd = canAddProposalItem(items);
   const addTitle = addItemButtonTitle(canAdd);
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className={WORKSPACE_ITEMS_SECTION_CLASS}>
+      <div className={WORKSPACE_ITEMS_TOOLBAR_CLASS}>
         <Text as="h2" variant="section">
           {messages.proposals.items.heading}
         </Text>

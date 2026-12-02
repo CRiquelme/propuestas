@@ -2,6 +2,7 @@
 
 import { SelectField } from "@/components/select-field";
 import { messages } from "@/i18n/es";
+import { WORKSPACE_TOTALS_CONTROLS_CLASS } from "@/features/proposals/lib/workspace/workspace-layout-classes";
 import {
   amountBasisOptions,
   documentTypeOptions,
@@ -20,7 +21,7 @@ export function ProposalTotalsControls({
 }: ProposalTotalsControlsProps) {
   const { document_type, amount_basis, tax_year } = proposal;
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className={WORKSPACE_TOTALS_CONTROLS_CLASS}>
       <SelectField
         id="proposal-document-type"
         label={messages.totals.documentType.label}

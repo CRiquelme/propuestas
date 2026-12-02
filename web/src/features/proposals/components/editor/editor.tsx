@@ -5,6 +5,10 @@ import { ProposalItemsTable } from "@/features/proposals/components/items/items-
 import { SaveStatus } from "@/features/proposals/components/editor/save-status";
 import { ProposalTotalsPanel } from "@/features/proposals/components/totals/totals-panel";
 import { useProposalEditor } from "@/features/proposals/hooks/use-proposal-editor";
+import {
+  WORKSPACE_EDITOR_CLASS,
+  WORKSPACE_SAVE_ROW_CLASS,
+} from "@/features/proposals/lib/workspace/workspace-layout-classes";
 import type { ProposalEditorProps } from "@/types";
 
 export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalEditorProps) {
@@ -24,7 +28,7 @@ export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalE
   } = useProposalEditor({ initialProposal, source, onDeleted });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={WORKSPACE_EDITOR_CLASS}>
       <ProposalHeader proposal={proposal} onChange={updateProposal} onDelete={deleteProposal} />
       <ProposalItemsTable
         items={proposal.items}
@@ -35,7 +39,7 @@ export function ProposalEditor({ initialProposal, source, onDeleted }: ProposalE
         onRemove={removeItem}
       />
       <ProposalTotalsPanel proposal={proposal} rates={taxRates} onChange={updateProposal} />
-      <div className="flex items-center justify-between gap-3 border-t pt-4">
+      <div className={WORKSPACE_SAVE_ROW_CLASS}>
         <SaveStatus state={saveState} error={errorMessage} onRetry={retrySave} />
       </div>
     </div>
