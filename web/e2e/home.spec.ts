@@ -55,6 +55,7 @@ async function registerAndLoginViaUi(page: Page): Promise<void> {
   await expect(page.locator("#contenido-principal h1:visible")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
+  await page.goto("/login");
   await page.getByLabel("Correo").fill(userEmail);
   await page.locator("#password").fill(userPassword);
   await page.getByRole("button", { name: "Entrar" }).click();
@@ -139,6 +140,7 @@ test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar 
   await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
+  await page.goto("/login");
   const unauthenticatedStatus = await page.evaluate(async () => {
     const response = await fetch("/api/me", {
       credentials: "include",
