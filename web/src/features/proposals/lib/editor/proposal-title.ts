@@ -18,3 +18,30 @@ export function finishTitleEditOnKeyDown(
 export function preventBlurOnMouseDown(event: { preventDefault: () => void }): void {
   event.preventDefault();
 }
+
+export function proposalTitleAction(
+  editing: boolean,
+  onStartEdit: () => void,
+  onFinishEdit: () => void,
+): {
+  ariaLabel: string;
+  onClick: () => void;
+  onMouseDown: ((event: { preventDefault: () => void }) => void) | undefined;
+  icon: "check" | "pencil";
+} {
+  if (editing) {
+    return {
+      ariaLabel: messages.editor.header.saveTitle,
+      onClick: onFinishEdit,
+      onMouseDown: preventBlurOnMouseDown,
+      icon: "check",
+    };
+  }
+
+  return {
+    ariaLabel: messages.editor.header.editTitle,
+    onClick: onStartEdit,
+    onMouseDown: undefined,
+    icon: "pencil",
+  };
+}
