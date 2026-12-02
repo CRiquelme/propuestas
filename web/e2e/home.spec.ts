@@ -48,15 +48,15 @@ async function registerAndLoginViaUi(page: Page): Promise<void> {
   await page.goto("/register");
   await page.getByLabel("Nombre").fill("Carlos de prueba");
   await page.getByLabel("Correo").fill(userEmail);
-  await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
-  await page.getByLabel("Confirmar contraseña").fill(userPassword);
+  await page.locator("#password").fill(userPassword);
+  await page.locator("#password_confirmation").fill(userPassword);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
   await expect(page).toHaveURL(proposalsUrl, { timeout: 30_000 });
   await expect(page.locator("#contenido-principal h1:visible")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
   await page.getByLabel("Correo").fill(userEmail);
-  await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
+  await page.locator("#password").fill(userPassword);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page).toHaveURL(proposalsUrl, { timeout: 15_000 });
   await expect(page.locator("#contenido-principal h1:visible")).toBeVisible({ timeout: 30_000 });
@@ -148,12 +148,12 @@ test("permite registrarse, salir, rechazar una contraseña incorrecta e iniciar 
   });
   expect(unauthenticatedStatus).toBe(401);
   await page.getByLabel("Correo").fill(userEmail);
-  await page.getByLabel("Contraseña", { exact: true }).fill("Contraseña equivocada");
+  await page.locator("#password").fill("Contraseña equivocada");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.locator("p[role=alert]")).toHaveText("Correo o contraseña incorrectos", {
     timeout: 15_000,
   });
-  await page.getByLabel("Contraseña", { exact: true }).fill(userPassword);
+  await page.locator("#password").fill(userPassword);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page).toHaveURL(proposalsUrl, { timeout: 15_000 });
   await expect(page.locator("#contenido-principal h1:visible")).toBeVisible();
