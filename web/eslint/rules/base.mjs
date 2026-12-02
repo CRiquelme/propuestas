@@ -84,6 +84,8 @@ const config = [
       },
     },
     rules: {
+      // 046: handlers on* van en expresión sin bloque; no forzar llaves por void.
+      "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
       "no-restricted-imports": [
         "error",
         {

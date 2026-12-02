@@ -13,11 +13,6 @@ import {
 } from "@/features/proposals/lib/editor/proposal-title";
 import type { ProposalTitleProps } from "@/types";
 
-const ProposalTitleActionIconViews = {
-  check: CheckIcon,
-  pencil: PencilIcon,
-};
-
 export function ProposalTitle({
   title,
   editing,
@@ -25,32 +20,26 @@ export function ProposalTitle({
   onStartEdit,
   onFinishEdit,
 }: ProposalTitleProps) {
-  const { ariaLabel, onClick, onMouseDown, icon } = proposalTitleAction(
+  const { ariaLabel, onClick, onMouseDown } = proposalTitleAction(
     editing,
     onStartEdit,
     onFinishEdit,
   );
-  const ActionIcon = ProposalTitleActionIconViews[icon];
 
   return (
     <div className="flex min-w-0 items-center gap-2">
-      {editing && (
+      {editing ? (
         <Input
           id="proposal-title"
           aria-label={messages.editor.header.title}
           maxLength={PROPOSAL_TITLE_MAX}
           value={title}
           className="h-12 min-w-[16rem] flex-1 font-heading text-2xl font-semibold tracking-tight"
-          onChange={(event) => {
-            onChange(event.currentTarget.value);
-          }}
+          onChange={(event) => onChange(event.currentTarget.value)}
           onBlur={onFinishEdit}
-          onKeyDown={(event) => {
-            finishTitleEditOnKeyDown(event, onFinishEdit);
-          }}
+          onKeyDown={(event) => finishTitleEditOnKeyDown(event, onFinishEdit)}
         />
-      )}
-      {!editing && (
+      ) : (
         <Text as="h1" variant="title">
           {proposalTitle(title)}
         </Text>
@@ -63,7 +52,7 @@ export function ProposalTitle({
         onMouseDown={onMouseDown}
         onClick={onClick}
       >
-        <ActionIcon />
+        {editing ? <CheckIcon /> : <PencilIcon />}
       </Button>
     </div>
   );

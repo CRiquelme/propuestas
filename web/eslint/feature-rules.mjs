@@ -56,8 +56,12 @@ export const viewStateSyntax = [
     "Sin if en componentes: resuelve el estado de la vista fuera (mapa estado->componente) y el componente solo pinta.",
   ),
   sel(
-    "ConditionalExpression",
+    ":not(JSXExpressionContainer) > ConditionalExpression",
     "Sin ternarios en componentes: calcula el valor en el hook o en lib/, o usa un mapa.",
+  ),
+  sel(
+    "JSXExpressionContainer > ConditionalExpression:not([consequent.type=/^JSX/][alternate.type=/^JSX/])",
+    "Sin ternarios de valor en JSX: calcula el valor en el hook o en lib/, o usa un mapa. Para dos ramas UI usa cond ? <A /> : <B />.",
   ),
   sel(
     "LogicalExpression[operator=/^(\\|\\||\\?\\?)$/]",

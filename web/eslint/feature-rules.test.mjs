@@ -101,13 +101,14 @@ describe("punto 2: textos visibles en el copy", () => {
 
 describe("punto 3: el componente solo pinta", () => {
   const rules = viewStateSyntax;
-  it("marca if, ternarios, || y ??, funciones internas y handlers con lógica", () => {
+  it("marca if, ternarios de valor, || y ??, funciones internas y handlers con lógica", () => {
     expect(
       flagged("export function W() { if (loading) return <div />; return <p />; }", rules),
     ).toBe(true);
     expect(flagged("export function W() { return <p>{a}</p>; } const x = a ? 1 : 2;", rules)).toBe(
       true,
     );
+    expect(flagged('export function W() { return <p>{a ? "x" : "y"}</p>; }', rules)).toBe(true);
     expect(flagged("export function W({ v }) { return <p>{v ?? ''}</p>; }", rules)).toBe(true);
     expect(flagged("export function W({ v }) { return <p>{v || 'x'}</p>; }", rules)).toBe(true);
     expect(
@@ -124,7 +125,7 @@ describe("punto 3: el componente solo pinta", () => {
     ).toBe(true);
   });
 
-  it("deja pasar mapa de vistas, && para opcionales y handlers de una sola llamada", () => {
+  it("deja pasar mapa de vistas, &&, ternario JSX exclusivo y handlers de una sola llamada", () => {
     expect(
       flagged(
         "export function W({ view, p }) { const V = views[view]; return <V {...p} />; }",
@@ -133,6 +134,12 @@ describe("punto 3: el componente solo pinta", () => {
     ).toBe(false);
     expect(
       flagged("export function W({ show }) { return <div>{show && <p />}</div>; }", rules),
+    ).toBe(false);
+    expect(
+      flagged(
+        "export function W({ editing }) { return <div>{editing ? <A /> : <B />}</div>; }",
+        rules,
+      ),
     ).toBe(false);
     expect(
       flagged(

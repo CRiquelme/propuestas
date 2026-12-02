@@ -85,15 +85,21 @@ describe("norma 2: nada de html crudo", () => {
 });
 
 describe("norma 3: ternarios que pintan y ternarios anidados", () => {
-  it("marca los ternarios con JSX en consequent o alternate", () => {
-    const esperado =
-      "No pintes con ternario: usa un subcomponente con early return o cond && <X />.";
-    expect(messages("<div>{a ? <A /> : <B />}</div>")).toContain(esperado);
-    expect(messages("<div>{a ? <A /> : null}</div>")).toContain(esperado);
+  const opcional =
+    "Para una sola rama opcional usa cond && <X />; el ternario solo vale con dos ramas que pintan UI (cond ? <A /> : <B />).";
+
+  it("marca ternarios con una sola rama UI (null/false/undefined)", () => {
+    expect(messages("<div>{a ? <A /> : null}</div>")).toContain(opcional);
+    expect(messages("<div>{a ? <A /> : false}</div>")).toContain(opcional);
+    expect(messages("<div>{a ? null : <B />}</div>")).toContain(opcional);
   });
 
-  it("deja pasar cond && <A /> y el ternario de texto", () => {
+  it("deja pasar el ternario exclusivo de dos ramas JSX y cond &&", () => {
+    expect(lint("<div>{a ? <A /> : <B />}</div>")).toEqual([]);
     expect(lint("<div>{a && <A />}</div>")).toEqual([]);
+  });
+
+  it("deja pasar el ternario de texto (no pinta JSX)", () => {
     expect(lint('<div>{a ? "x" : "y"}</div>')).toEqual([]);
   });
 

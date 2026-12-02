@@ -52,9 +52,7 @@ export function SelectField({
           aria-invalid={invalid || undefined}
           value={value}
           disabled={disabled}
-          onChange={(event) => {
-            onValueChange(event.currentTarget.value);
-          }}
+          onChange={(event) => onValueChange(event.currentTarget.value)}
         >
           {options.map((option) => (
             <NativeSelectOption key={option.value} value={option.value}>

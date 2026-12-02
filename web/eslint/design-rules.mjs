@@ -21,8 +21,12 @@ export const designSyntax = [
     "Usa el componente de @/components/ui (NativeSelect, Label/FormField, Input, Textarea), no html crudo.",
   ),
   sel(
-    "JSXExpressionContainer > ConditionalExpression:matches([consequent.type=/^JSX/], [alternate.type=/^JSX/])",
-    "No pintes con ternario: usa un subcomponente con early return o cond && <X />.",
+    "JSXExpressionContainer > ConditionalExpression[consequent.type=/^JSX/]:not([alternate.type=/^JSX/])",
+    "Para una sola rama opcional usa cond && <X />; el ternario solo vale con dos ramas que pintan UI (cond ? <A /> : <B />).",
+  ),
+  sel(
+    "JSXExpressionContainer > ConditionalExpression[alternate.type=/^JSX/]:not([consequent.type=/^JSX/])",
+    "Para una sola rama opcional usa cond && <X />; el ternario solo vale con dos ramas que pintan UI (cond ? <A /> : <B />).",
   ),
   sel(
     "JSXAttribute[name.name='className'] > JSXExpressionContainer > :matches(ConditionalExpression, BinaryExpression, TemplateLiteral, LogicalExpression)",
