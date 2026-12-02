@@ -23,6 +23,7 @@ export function FormField({
   id,
   label,
   hideLabel = false,
+  required = false,
   error,
   children,
 }: FormFieldProps): JSX.Element {
@@ -36,6 +37,11 @@ export function FormField({
     <div className="flex flex-col gap-2">
       <Label htmlFor={id} className={cn(labelVariants({ hidden: hideLabel, invalid }))}>
         {label}
+        {required && (
+          <Text as="span" variant="error" aria-hidden="true">
+            *
+          </Text>
+        )}
       </Label>
       {content}
       {error && (

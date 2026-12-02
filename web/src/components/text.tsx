@@ -20,11 +20,24 @@ export const textVariants = cva("", {
   defaultVariants: { variant: "body" },
 });
 
-export function Text({ as: Tag = "p", variant = "body", id, children }: TextProps): JSX.Element {
-  const role = variant === "error" ? "alert" : undefined;
-  const ariaLive = variant === "error" ? "polite" : undefined;
+export function Text({
+  as: Tag = "p",
+  variant = "body",
+  id,
+  children,
+  "aria-hidden": ariaHidden,
+}: TextProps): JSX.Element {
+  const hidden = ariaHidden === true || ariaHidden === "true";
+  const role = variant === "error" && !hidden ? "alert" : undefined;
+  const ariaLive = variant === "error" && !hidden ? "polite" : undefined;
   return (
-    <Tag id={id} role={role} aria-live={ariaLive} className={textVariants({ variant })}>
+    <Tag
+      id={id}
+      role={role}
+      aria-live={ariaLive}
+      aria-hidden={ariaHidden}
+      className={textVariants({ variant })}
+    >
       {children}
     </Tag>
   );

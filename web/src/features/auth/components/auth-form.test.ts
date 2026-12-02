@@ -87,4 +87,18 @@ describe("AuthForm", () => {
     expect(source).not.toMatch(/\bautoFocus\b/);
     expect(source).not.toMatch(/\buseEffect\b/);
   });
+
+  it("marca campos requeridos y muestra la leyenda de i18n", () => {
+    mocks.useAuthForm.mockReturnValue(
+      authFormState({
+        nameInputRef: vi.fn(),
+        emailInputRef: undefined,
+        submitLabel: "Crear cuenta",
+      }),
+    );
+    const html = renderToStaticMarkup(createElement(AuthForm, { mode: "register" }));
+    expect(html).toContain(messages.auth.requiredFieldsHint);
+    expect(html).toContain("aria-hidden");
+    expect(html).toContain("*");
+  });
 });

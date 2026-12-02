@@ -13,6 +13,7 @@ export const messages = {
       password: "Contraseña",
       passwordConfirmation: "Confirmar contraseña",
     },
+    requiredFieldsHint: "Los campos marcados con * son obligatorios",
     tryWithoutAccount: "Probar sin cuenta",
     genericError: "No se pudo completar la solicitud.",
     login: {

@@ -18,6 +18,7 @@ import {
   mergeFieldError,
   prepareAuthSubmit,
   revalidateAuthField,
+  shouldSkipAuthFieldBlur,
 } from "@/features/auth/hooks/auth-form-helpers";
 import { ariaInvalid } from "@/shared/format/aria";
 import { messages } from "@/i18n/es";
@@ -101,11 +102,10 @@ export function useAuthForm(mode: AuthMode) {
   function handleFieldBlur(event: FocusEvent<HTMLInputElement>): void {
     const name = event.currentTarget.name as AuthFieldName;
     const form = event.currentTarget.form;
-    const related = event.relatedTarget;
     if (!form) return;
-    // Solo validar al mover el foco dentro del form. Si sale (Link del pie, etc.) un
-    // setState aquí re-renderiza y cancela el click de navegación.
-    if (!(related instanceof Node) || !form.contains(related)) {
+    // Solo validar al mover el foco dentro del form. Si sale (Link del pie, etc.) o
+    // va al submit, un setState aquí re-renderiza y cancela el click.
+    if (shouldSkipAuthFieldBlur(form, event.relatedTarget)) {
       return;
     }
     setTouched((current) => ({ ...current, [name]: true }));

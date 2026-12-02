@@ -4,6 +4,7 @@ import { FormField } from "@/components/form-field";
 import { Text } from "@/components/text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { preventBlurOnMouseDown } from "@/features/auth/hooks/auth-form-helpers";
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form";
 import { messages } from "@/i18n/es";
 import type { AuthMode } from "@/types";
@@ -31,7 +32,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     pending,
     submitLabel,
   } = useAuthForm(mode);
-  const { fields, tryWithoutAccount } = messages.auth;
+  const { fields, tryWithoutAccount, requiredFieldsHint } = messages.auth;
   const { name, password, passwordConfirmation } = fields;
   const {
     title,
@@ -54,10 +55,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           <Text variant="title" as="h1">
             {title}
           </Text>
+          <Text variant="muted" as="p">
+            {requiredFieldsHint}
+          </Text>
         </header>
         <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
           {showRegisterFields && (
-            <FormField id="name" label={name} error={nameError}>
+            <FormField id="name" label={name} error={nameError} required>
               <Input
                 ref={nameInputRef}
                 id="name"
@@ -72,7 +76,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               />
             </FormField>
           )}
-          <FormField id="email" label={email} error={emailError}>
+          <FormField id="email" label={email} error={emailError} required>
             <Input
               ref={emailInputRef}
               id="email"
@@ -87,7 +91,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               onBlur={handleFieldBlur}
             />
           </FormField>
-          <FormField id="password" label={password} error={passwordError}>
+          <FormField id="password" label={password} error={passwordError} required>
             <Input
               id="password"
               name="password"
@@ -105,6 +109,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               id="password_confirmation"
               label={passwordConfirmation}
               error={passwordConfirmationError}
+              required
             >
               <Input
                 id="password_confirmation"
@@ -120,7 +125,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             </FormField>
           )}
           {error && <Text variant="error">{error}</Text>}
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} onMouseDown={preventBlurOnMouseDown}>
             {submitLabel}
           </Button>
         </form>
