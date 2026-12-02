@@ -6,15 +6,15 @@ App para armar presupuestos y propuestas freelance en Chile: calcula boleta de h
 
 ## Cómo probarlo
 
-Con la app en marcha (http://localhost:3000 / http://localhost:8000):
+Con la app en marcha (orígenes `WEB_ORIGIN` y `API_ORIGIN` del `.env.example`):
 
 | Ruta | Qué hace |
 | --- | --- |
 | `/` | Redirige a `/proposals` o `/login` según la sesión |
 | `/login`, `/register` | Autenticación |
 | `/proposals` | Workspace de propuestas |
-| `/prueba` | Modo prueba (no persiste nada; también con "Probar sin cuenta") |
-| `/docs/api` | Documentación OpenAPI 3.1 + UI (API) |
+| `/prueba` | Modo prueba (no persiste nada; también con «Probar sin cuenta») |
+| `/docs/api` | Documentación OpenAPI 3.1 + UI en la API |
 | `/docs/api.json` | Esquema OpenAPI en JSON |
 | `GET /api/health` | Salud de la API |
 
@@ -37,11 +37,13 @@ cp .env.example .env
 docker compose up --build
 ```
 
-- Web: http://localhost:3000
-- API: http://localhost:8000
-- Docs: http://localhost:8000/docs/api
+Los orígenes y puertos públicos salen del `.env.example` (`WEB_ORIGIN`/`WEB_PORT`, `API_ORIGIN`/`API_PORT`). Con esos valores por defecto:
 
-El `.env` de la raíz solo define orígenes y puertos públicos (web `3000`, API `8000`). El contenedor de la API genera su propio `.env` desde `api/.env.example`, crea la key, migra y hace seed.
+- Web: `WEB_ORIGIN`
+- API: `API_ORIGIN`
+- Docs: `API_ORIGIN` + `/docs/api`
+
+El contenedor de la API genera su propio `.env` desde `api/.env.example`, crea la key, migra y hace seed.
 
 Para bajar:
 
@@ -98,4 +100,4 @@ Mapa de funcionalidades de la UI: [`docs/feature-map.md`](docs/feature-map.md).
 
 ## API
 
-Documentación interactiva en `/docs/api`. El esquema es OpenAPI 3.1 generado con Scramble (`/docs/api.json`).
+Documentación interactiva en `/docs/api` sobre `API_ORIGIN`. El esquema es OpenAPI 3.1 generado con Scramble (`/docs/api.json`).
