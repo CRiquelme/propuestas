@@ -1,8 +1,19 @@
-import type { ErrorMessageFor } from "@/types";
+import type { ErrorMessageFor, FieldErrors } from "@/types";
 import { z } from "zod";
 
 export const TITLE_TOO_LONG_MESSAGE = "El título admite hasta 255 caracteres";
 const UNEXPECTED_RESPONSE_MESSAGE = "Respuesta inesperada del servidor.";
+const REVIEW_DATA_MESSAGE = "Revisa los datos ingresados.";
+
+export class ApiValidationError extends Error {
+  readonly fieldErrors: FieldErrors;
+
+  constructor(fieldErrors: FieldErrors, message = REVIEW_DATA_MESSAGE) {
+    super(message);
+    this.name = "ApiValidationError";
+    this.fieldErrors = fieldErrors;
+  }
+}
 
 function hasTitleLengthError(payload: unknown): boolean {
   if (typeof payload !== "object" || payload === null || !("errors" in payload)) return false;
@@ -27,8 +38,19 @@ function hasMessage(payload: unknown): payload is { message: string } {
   );
 }
 
-function hasErrors(payload: unknown): boolean {
-  return typeof payload === "object" && payload !== null && "errors" in payload;
+function fieldErrorsFromPayload(payload: unknown): FieldErrors | null {
+  if (typeof payload !== "object" || payload === null || !("errors" in payload)) return null;
+  const errors = payload.errors;
+  if (typeof errors !== "object" || errors === null) return null;
+  const fieldErrors: FieldErrors = {};
+  for (const [field, messages] of Object.entries(errors)) {
+    if (!Array.isArray(messages)) continue;
+    const first = messages.find(
+      (message): message is string => typeof message === "string" && message.length > 0,
+    );
+    if (first !== undefined) fieldErrors[field] = first;
+  }
+  return Object.keys(fieldErrors).length > 0 ? fieldErrors : null;
 }
 
 export function apiResponseSchema<Schema extends z.ZodType>(schema: Schema) {
@@ -36,7 +58,17 @@ export function apiResponseSchema<Schema extends z.ZodType>(schema: Schema) {
 }
 
 export function firstZodMessage(error: z.ZodError): string {
-  return error.issues[0]?.message ?? "Revisa los datos ingresados.";
+  return error.issues[0]?.message ?? REVIEW_DATA_MESSAGE;
+}
+
+export function fieldErrorsFromZod(error: z.ZodError): FieldErrors {
+  const fieldErrors: FieldErrors = {};
+  for (const issue of error.issues) {
+    const key = issue.path[0];
+    if (typeof key !== "string" || key in fieldErrors) continue;
+    fieldErrors[key] = issue.message;
+  }
+  return fieldErrors;
 }
 
 export function csrfHeaderValue(): string | undefined {
@@ -72,8 +104,15 @@ export async function request<Schema extends z.ZodType>(
   if (!response.ok) {
     const mapped = messageFor?.(response.status, payload);
     if (mapped !== undefined) throw new Error(mapped);
+    if (response.status === 422) {
+      const fieldErrors = fieldErrorsFromPayload(payload);
+      if (fieldErrors !== null) {
+        const message = hasMessage(payload) ? payload.message : REVIEW_DATA_MESSAGE;
+        throw new ApiValidationError(fieldErrors, message);
+      }
+    }
     if (hasMessage(payload)) throw new Error(payload.message);
-    if (hasErrors(payload)) throw new Error("Revisa los datos ingresados.");
+    if (fieldErrorsFromPayload(payload) !== null) throw new Error(REVIEW_DATA_MESSAGE);
     throw new Error("No se pudo completar la solicitud.");
   }
   const parsed = schema.safeParse(payload);

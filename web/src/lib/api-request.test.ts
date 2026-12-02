@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  ApiValidationError,
   apiResponseSchema,
   request,
   TITLE_TOO_LONG_MESSAGE,
@@ -50,6 +51,34 @@ describe("contrato del cliente API", () => {
 
     await expect(request("/api/proposals", {}, item, titleTooLongError)).rejects.toThrow(
       TITLE_TOO_LONG_MESSAGE,
+    );
+  });
+
+  it("lanza ApiValidationError con fieldErrors ante 422 con errors", async () => {
+    const payload = {
+      message: "The given data was invalid.",
+      errors: { email: ["Ese correo ya está registrado."], name: ["Escribe tu nombre."] },
+    };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(payload, 422)));
+
+    const error = await request("/api/register", {}, item).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ApiValidationError);
+    if (error instanceof ApiValidationError) {
+      expect(error.fieldErrors).toEqual({
+        email: "Ese correo ya está registrado.",
+        name: "Escribe tu nombre.",
+      });
+    }
+  });
+
+  it("mantiene Error con message ante 422 sin errors", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse({ message: "Correo o contraseña incorrectos" }, 422)),
+    );
+
+    await expect(request("/api/login", {}, item)).rejects.toThrow(
+      "Correo o contraseña incorrectos",
     );
   });
 });

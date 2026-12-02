@@ -1,39 +1,59 @@
 "use client";
-import { messages } from "@/i18n/es";
-
 import { FormField } from "@/components/form-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { fieldValue } from "@/features/proposals/lib/editor/proposal-fields";
-import { createProposalFieldHandler } from "@/features/proposals/lib/editor/proposal-field-handler";
+import { useProposalDataFields } from "@/features/proposals/hooks/use-proposal-data-fields";
+import { messages } from "@/i18n/es";
 import type { ProposalDataFieldsProps } from "@/types";
+
 export function ProposalDataFields({ proposal, onChange }: ProposalDataFieldsProps) {
-  const { applicant, email, description } = proposal;
+  const {
+    applicantProps,
+    emailProps,
+    descriptionProps,
+    applicantError,
+    emailError,
+    descriptionError,
+    applicantInvalid,
+    emailInvalid,
+    descriptionInvalid,
+    applicantDescribedBy,
+    emailDescribedBy,
+    descriptionDescribedBy,
+  } = useProposalDataFields(proposal, onChange);
+
   return (
     <div className="grid gap-4 px-4">
       <div className="grid gap-4 xl:grid-cols-2">
-        <FormField id="applicant" label={messages.editor.header.applicant}>
+        <FormField id="applicant" label={messages.editor.header.applicant} error={applicantError}>
           <Input
             id="applicant"
-            value={fieldValue(applicant)}
-            onChange={createProposalFieldHandler(proposal, "applicant", onChange)}
+            aria-invalid={applicantInvalid}
+            aria-describedby={applicantDescribedBy}
+            {...applicantProps}
           />
         </FormField>
-        <FormField id="email" label={messages.common.email}>
+        <FormField id="email" label={messages.common.email} error={emailError}>
           <Input
             id="email"
             type="email"
             spellCheck={false}
-            value={fieldValue(email)}
-            onChange={createProposalFieldHandler(proposal, "email", onChange)}
+            aria-invalid={emailInvalid}
+            aria-describedby={emailDescribedBy}
+            {...emailProps}
           />
         </FormField>
       </div>
-      <FormField id="description" label={messages.editor.header.description}>
+      <FormField
+        id="description"
+        label={messages.editor.header.description}
+        error={descriptionError}
+      >
         <Textarea
           id="description"
-          value={fieldValue(description)}
-          onChange={createProposalFieldHandler(proposal, "description", onChange)}
+          aria-invalid={descriptionInvalid}
+          aria-describedby={descriptionDescribedBy}
+          {...descriptionProps}
         />
       </FormField>
     </div>

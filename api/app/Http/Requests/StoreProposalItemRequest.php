@@ -23,4 +23,18 @@ final class StoreProposalItemRequest extends FormRequest
             'hourly_rate' => ['required', 'integer', 'min:1'],
         ];
     }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'work.string' => 'El trabajo no es válido.',
+            'work.max' => 'El trabajo admite hasta 255 caracteres.',
+            'hours.integer' => 'Las horas deben ser un entero de al menos 1.',
+            'hours.min' => 'Las horas deben ser un entero de al menos 1.',
+            'hourly_rate.required' => 'El valor hora debe ser un entero de al menos 1.',
+            'hourly_rate.integer' => 'El valor hora debe ser un entero de al menos 1.',
+            'hourly_rate.min' => 'El valor hora debe ser un entero de al menos 1.',
+        ];
+    }
 }
