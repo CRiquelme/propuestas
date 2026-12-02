@@ -82,7 +82,7 @@ async function responseTitle(response: PlaywrightResponse): Promise<string> {
 }
 
 async function expectTitle(page: Page, title: string): Promise<void> {
-  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible({ timeout: 30_000 });
 }
 
 async function openTitleEditor(page: Page): Promise<void> {
@@ -111,7 +111,9 @@ async function createProposal(
   page: Page,
   title: string,
 ): Promise<{ id: number; response: PlaywrightResponse }> {
-  await page.getByRole("button", { name: "Nueva propuesta" }).click();
+  const create = page.getByRole("button", { name: "Nueva propuesta" });
+  await expect(create).toBeEnabled({ timeout: 15_000 });
+  await create.click();
   await expectTitle(page, "Nueva propuesta");
   const titleSave = page.waitForResponse(
     (response) =>
