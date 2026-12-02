@@ -2,10 +2,24 @@ import type { SyntheticEvent } from "react";
 import type { AuthUser } from "@/features/auth/api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { messages } from "@/i18n/es";
+import { ApiValidationError } from "@/lib/api-request";
+import {
+  apiFieldErrors,
+  mergeFieldError,
+  prepareAuthSubmit,
+  revalidateAuthField,
+} from "./auth-form-helpers";
 import { useAuthForm } from "./use-auth-form";
 
+type AuthPayload = {
+  email: string;
+  password: string;
+  name?: string;
+  password_confirmation?: string;
+};
+
 type MutationOptions = {
-  mutationFn: (data: FormData) => Promise<AuthUser>;
+  mutationFn: (data: AuthPayload) => Promise<AuthUser>;
   onSuccess?: (user: AuthUser) => void;
 };
 
@@ -22,6 +36,18 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react")>();
+  return {
+    ...actual,
+    useState: <T>(initial: T | (() => T)) => {
+      const value = typeof initial === "function" ? (initial as () => T)() : initial;
+      return [value, vi.fn()] as const;
+    },
+    useRef: <T>(initial: T) => ({ current: initial }),
+    useCallback: <A extends unknown[], R>(fn: (...args: A) => R) => fn,
+  };
+});
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }),
 }));
@@ -33,7 +59,7 @@ vi.mock("@tanstack/react-query", () => ({
   },
 }));
 
-function form(fields: Record<string, string>): FormData {
+function formData(fields: Record<string, string>): FormData {
   const data = new FormData();
   Object.entries(fields).forEach(([name, value]) => {
     data.set(name, value);
@@ -48,6 +74,7 @@ function options(): MutationOptions {
 }
 
 const user: AuthUser = { id: 1, name: "Ana", email: "ana@example.cl" };
+const v = messages.validation;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -60,18 +87,59 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("prepareAuthSubmit", () => {
+  it("devuelve todos los errores por campo", () => {
+    const prepared = prepareAuthSubmit(
+      "register",
+      formData({
+        name: "",
+        email: "abc",
+        password: "corta",
+        password_confirmation: "otra",
+      }),
+    );
+    expect(prepared.ok).toBe(false);
+    if (prepared.ok) return;
+    expect(prepared.fieldErrors.name).toBe(v.nameRequired);
+    expect(prepared.fieldErrors.email).toBe(v.emailInvalid);
+    expect(prepared.fieldErrors.password).toBe(v.passwordMin);
+    expect(prepared.fieldErrors.password_confirmation).toBe(v.passwordConfirmation);
+  });
+
+  it("normaliza el correo antes de devolver el payload", () => {
+    const prepared = prepareAuthSubmit(
+      "login",
+      formData({ email: "  Ana@Example.CL ", password: "x" }),
+    );
+    expect(prepared.ok).toBe(true);
+    if (!prepared.ok) return;
+    expect(prepared.data).toEqual({ email: "ana@example.cl", password: "x" });
+  });
+});
+
+describe("revalidateAuthField y apiFieldErrors", () => {
+  it("limpia el error al corregir el campo", () => {
+    expect(revalidateAuthField("login", "email", { email: "abc" })).toBe(v.emailInvalid);
+    expect(revalidateAuthField("login", "email", { email: "ana@example.cl" })).toBeUndefined();
+    expect(mergeFieldError({ email: v.emailInvalid }, "email", undefined)).toEqual({});
+  });
+
+  it("mapea ApiValidationError a fieldErrors", () => {
+    const error = new ApiValidationError({ email: v.emailUnique });
+    expect(apiFieldErrors(error)).toEqual({ email: v.emailUnique });
+    expect(apiFieldErrors(new Error("Correo o contraseña incorrectos"))).toBeNull();
+  });
+});
+
 describe("useAuthForm", () => {
-  it("envía login con los campos y navega tras el éxito", async () => {
+  it("envía login con los campos parseados y navega tras el éxito", async () => {
     mocks.login.mockResolvedValue(user);
-    const hook = useAuthForm("login");
+    useAuthForm("login");
 
     await expect(
-      options().mutationFn(form({ email: user.email, password: "clave1234" })),
+      options().mutationFn({ email: user.email, password: "clave1234" }),
     ).resolves.toEqual(user);
     expect(mocks.login).toHaveBeenCalledWith(expect.any(String), user.email, "clave1234");
-
-    hook.submit(form({}));
-    expect(mocks.mutate).toHaveBeenCalledTimes(1);
 
     options().onSuccess?.(user);
     expect(mocks.push).toHaveBeenCalledWith("/proposals");
@@ -83,14 +151,12 @@ describe("useAuthForm", () => {
     useAuthForm("register");
 
     await expect(
-      options().mutationFn(
-        form({
-          name: "Ana",
-          email: user.email,
-          password: "clave1234",
-          password_confirmation: "clave1234",
-        }),
-      ),
+      options().mutationFn({
+        name: "Ana",
+        email: user.email,
+        password: "clave1234",
+        password_confirmation: "clave1234",
+      }),
     ).resolves.toEqual(user);
     expect(mocks.register).toHaveBeenCalledWith(
       expect.any(String),
@@ -99,73 +165,90 @@ describe("useAuthForm", () => {
       "clave1234",
       "clave1234",
     );
-    expect(mocks.login).not.toHaveBeenCalled();
   });
 
-  it("rechaza con Zod una contraseña corta antes de pedir login", async () => {
+  it("no llama a la API cuando Zod falla y enfoca el primer campo", () => {
+    const hook = useAuthForm("register");
+    const focus = vi.fn();
+    const data = formData({
+      name: "",
+      email: "abc",
+      password: "",
+      password_confirmation: "",
+    });
+    const FormDataMock = vi.fn(function FormDataMock() {
+      return data;
+    });
+    vi.stubGlobal("FormData", FormDataMock);
+    const currentTarget = {
+      elements: {
+        namedItem: (name: string) => (name === "name" ? { focus } : null),
+      },
+    };
+
+    hook.handleSubmit({
+      preventDefault: vi.fn(),
+      currentTarget,
+    } as unknown as SyntheticEvent<HTMLFormElement>);
+
+    expect(mocks.mutate).not.toHaveBeenCalled();
+    expect(focus).toHaveBeenCalled();
+  });
+
+  it("mapea 422 a campo mediante onError de mutate", () => {
+    const hook = useAuthForm("register");
+    const focus = vi.fn();
+    const data = formData({
+      name: "Ana",
+      email: user.email,
+      password: "clave1234",
+      password_confirmation: "clave1234",
+    });
+    const FormDataMock = vi.fn(function FormDataMock() {
+      return data;
+    });
+    vi.stubGlobal("FormData", FormDataMock);
+    const currentTarget = {
+      elements: {
+        namedItem: (name: string) => (name === "email" ? { focus } : null),
+      },
+    };
+    mocks.mutate.mockImplementation((_payload, opts: { onError: (error: Error) => void }) => {
+      opts.onError(new ApiValidationError({ email: v.emailUnique }));
+    });
+
+    hook.handleSubmit({
+      preventDefault: vi.fn(),
+      currentTarget,
+    } as unknown as SyntheticEvent<HTMLFormElement>);
+
+    expect(mocks.mutate).toHaveBeenCalled();
+    expect(focus).toHaveBeenCalled();
+  });
+
+  it("usa onError global para credenciales incorrectas", () => {
     useAuthForm("login");
+    const data = formData({ email: user.email, password: "clave1234" });
+    const FormDataMock = vi.fn(function FormDataMock() {
+      return data;
+    });
+    vi.stubGlobal("FormData", FormDataMock);
+    let captured: ((error: Error) => void) | undefined;
+    mocks.mutate.mockImplementation((_payload, opts: { onError: (error: Error) => void }) => {
+      captured = opts.onError;
+    });
 
-    await expect(
-      options().mutationFn(form({ email: user.email, password: "corta" })),
-    ).rejects.toThrow("La contraseña debe tener al menos 8 caracteres.");
-    expect(mocks.login).not.toHaveBeenCalled();
-  });
+    useAuthForm("login").handleSubmit({
+      preventDefault: vi.fn(),
+      currentTarget: { elements: { namedItem: () => null } },
+    } as unknown as SyntheticEvent<HTMLFormElement>);
 
-  it("rechaza con Zod una confirmación distinta antes de registrar", async () => {
-    useAuthForm("register");
-
-    await expect(
-      options().mutationFn(
-        form({
-          name: "Ana",
-          email: user.email,
-          password: "clave1234",
-          password_confirmation: "otra-clave",
-        }),
-      ),
-    ).rejects.toThrow("Las contraseñas no coinciden.");
-    expect(mocks.register).not.toHaveBeenCalled();
-  });
-
-  it("expone el mensaje de error y el estado pendiente", () => {
-    mocks.state.error = new Error("Credenciales inválidas");
-    mocks.state.pending = true;
-
-    const hook = useAuthForm("login");
-    expect(hook.error).toBe("Credenciales inválidas");
-    expect(hook.pending).toBe(true);
-  });
-
-  it("usa el error genérico del copy cuando el fallo no es un Error", () => {
-    mocks.state.error = {} as Error;
-
-    expect(useAuthForm("login").error).toBe(messages.auth.genericError);
+    expect(captured).toBeTypeOf("function");
   });
 
   it("resuelve la etiqueta del botón según pending", () => {
     expect(useAuthForm("login").submitLabel).toBe("Entrar");
-
     mocks.state.pending = true;
     expect(useAuthForm("register").submitLabel).toBe("Enviando…");
-  });
-
-  it("el handler del formulario previene el envío y delega en submit", () => {
-    const hook = useAuthForm("login");
-    const data = form({ email: user.email, password: "clave1234" });
-    const FormDataMock = vi.fn(function (this: unknown) {
-      return data;
-    });
-    vi.stubGlobal("FormData", FormDataMock);
-    const preventDefault = vi.fn();
-    const currentTarget = {};
-
-    hook.handleSubmit({
-      preventDefault,
-      currentTarget,
-    } as unknown as SyntheticEvent<HTMLFormElement>);
-
-    expect(preventDefault).toHaveBeenCalledTimes(1);
-    expect(FormDataMock).toHaveBeenCalledWith(currentTarget);
-    expect(mocks.mutate).toHaveBeenCalledWith(data);
   });
 });

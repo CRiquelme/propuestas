@@ -1,0 +1,5 @@
+export const PROPOSAL_TITLE_MAX = 255;
+export const PROPOSAL_APPLICANT_MAX = 255;
+export const PROPOSAL_EMAIL_MAX = 255;
+export const PROPOSAL_DESCRIPTION_MAX = 5000;
+export const PROPOSAL_WORK_MAX = 255;

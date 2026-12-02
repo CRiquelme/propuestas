@@ -1,6 +1,11 @@
 import type { ChangeEvent, ComponentType, FunctionComponent, ReactNode } from "react";
 import { z } from "zod";
-import { authUserSchema } from "@/features/auth/api/schemas/auth";
+import {
+  authUserSchema,
+  loginFormSchema,
+  registerFormSchema,
+} from "@/features/auth/api/schemas/auth";
+import { proposalDataFieldsSchema } from "@/features/proposals/api/schemas/proposal-data";
 
 /* -------------------------------------------------------------------------- */
 /* Auth                                                                        */
@@ -342,12 +347,17 @@ export type ConfirmDialogProps = {
   onConfirm: () => void;
 };
 
+export type FormFieldControlProps = {
+  invalid: boolean;
+  describedBy?: string;
+};
+
 export type FormFieldProps = {
   id: string;
   label: string;
   hideLabel?: boolean;
   error?: string | null;
-  children: ReactNode;
+  children: ReactNode | ((control: FormFieldControlProps) => ReactNode);
 };
 
 export type SelectFieldOption = {
@@ -428,3 +438,12 @@ export type OriginName = "WEB_ORIGIN" | "E2E_ORIGIN" | "API_ORIGIN" | "API_INTER
 export type PendingOpenRequest = { kind: "id"; id: number } | { kind: "invalid" };
 
 export type RgbLinear = readonly [number, number, number];
+
+export type FieldErrors = Record<string, string>;
+export type LoginFormValues = z.infer<typeof loginFormSchema>;
+export type RegisterFormValues = z.infer<typeof registerFormSchema>;
+export type ProposalDataFieldsValues = z.infer<typeof proposalDataFieldsSchema>;
+export type AuthFieldName = "name" | "email" | "password" | "password_confirmation";
+export type AuthPayload = LoginFormValues | RegisterFormValues;
+export type ProposalDataField = "applicant" | "email" | "description";
+export type ProposalDataFieldsDraft = Record<ProposalDataField, string>;

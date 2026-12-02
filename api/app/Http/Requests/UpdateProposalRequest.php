@@ -35,4 +35,44 @@ final class UpdateProposalRequest extends FormRequest
             'item.hours' => ['sometimes', 'nullable', 'integer', 'min:1'],
         ];
     }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'title.required' => 'Escribe un título.',
+            'title.string' => 'Escribe un título.',
+            'title.max' => 'El título admite hasta 255 caracteres.',
+            'applicant.string' => 'El solicitante no es válido.',
+            'applicant.max' => 'El solicitante admite hasta 255 caracteres.',
+            'email.email' => 'El correo no es válido.',
+            'email.max' => 'El correo admite hasta 255 caracteres.',
+            'description.string' => 'La descripción no es válida.',
+            'description.max' => 'La descripción admite hasta 5000 caracteres.',
+            'document_type.required' => 'Elige un tipo de documento.',
+            'document_type.string' => 'Elige un tipo de documento.',
+            'document_type.in' => 'El tipo de documento no es válido.',
+            'amount_basis.required' => 'Elige una base del monto.',
+            'amount_basis.string' => 'Elige una base del monto.',
+            'amount_basis.in' => 'La base del monto no es válida.',
+            'tax_year.required' => 'Elige un año de tasas.',
+            'tax_year.integer' => 'El año de tasas no es válido.',
+            'tax_year.exists' => 'El año de tasas no es válido.',
+            'items.array' => 'Los ítems no son válidos.',
+            'items.*.id.integer' => 'El ítem no es válido.',
+            'items.*.id.min' => 'El ítem no es válido.',
+            'items.*.work.string' => 'El trabajo no es válido.',
+            'items.*.work.max' => 'El trabajo admite hasta 255 caracteres.',
+            'items.*.hours.integer' => 'Las horas deben ser un entero de al menos 1.',
+            'items.*.hours.min' => 'Las horas deben ser un entero de al menos 1.',
+            'items.*.hourly_rate.required' => 'El valor hora debe ser un entero de al menos 1.',
+            'items.*.hourly_rate.integer' => 'El valor hora debe ser un entero de al menos 1.',
+            'items.*.hourly_rate.min' => 'El valor hora debe ser un entero de al menos 1.',
+            'item.array' => 'El ítem no es válido.',
+            'item.work.string' => 'El trabajo no es válido.',
+            'item.work.max' => 'El trabajo admite hasta 255 caracteres.',
+            'item.hours.integer' => 'Las horas deben ser un entero de al menos 1.',
+            'item.hours.min' => 'Las horas deben ser un entero de al menos 1.',
+        ];
+    }
 }

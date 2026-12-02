@@ -7,8 +7,30 @@ import { Input } from "@/components/ui/input";
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form";
 import { messages } from "@/i18n/es";
 import type { AuthMode } from "@/types";
+
 export function AuthForm({ mode }: { mode: AuthMode }) {
-  const { error, handleSubmit, pending, submitLabel } = useAuthForm(mode);
+  const {
+    error,
+    nameError,
+    emailError,
+    passwordError,
+    passwordConfirmationError,
+    nameInvalid,
+    emailInvalid,
+    passwordInvalid,
+    passwordConfirmationInvalid,
+    nameDescribedBy,
+    emailDescribedBy,
+    passwordDescribedBy,
+    passwordConfirmationDescribedBy,
+    handleSubmit,
+    handleFieldChange,
+    handleFieldBlur,
+    nameInputRef,
+    emailInputRef,
+    pending,
+    submitLabel,
+  } = useAuthForm(mode);
   const { fields, tryWithoutAccount } = messages.auth;
   const { name, password, passwordConfirmation } = fields;
   const {
@@ -33,41 +55,67 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             {title}
           </Text>
         </header>
-        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
           {showRegisterFields && (
-            <FormField id="name" label={name}>
-              <Input id="name" name="name" autoComplete="name" required maxLength={255} />
+            <FormField id="name" label={name} error={nameError}>
+              <Input
+                ref={nameInputRef}
+                id="name"
+                name="name"
+                autoComplete="name"
+                required
+                maxLength={255}
+                aria-invalid={nameInvalid}
+                aria-describedby={nameDescribedBy}
+                onChange={handleFieldChange}
+                onBlur={handleFieldBlur}
+              />
             </FormField>
           )}
-          <FormField id="email" label={email}>
+          <FormField id="email" label={email} error={emailError}>
             <Input
+              ref={emailInputRef}
               id="email"
               name="email"
               type="email"
               autoComplete="email"
               spellCheck={false}
               required
+              aria-invalid={emailInvalid}
+              aria-describedby={emailDescribedBy}
+              onChange={handleFieldChange}
+              onBlur={handleFieldBlur}
             />
           </FormField>
-          <FormField id="password" label={password}>
+          <FormField id="password" label={password} error={passwordError}>
             <Input
               id="password"
               name="password"
               type="password"
               autoComplete={passwordAutoComplete}
-              minLength={8}
               required
+              aria-invalid={passwordInvalid}
+              aria-describedby={passwordDescribedBy}
+              onChange={handleFieldChange}
+              onBlur={handleFieldBlur}
             />
           </FormField>
           {showRegisterFields && (
-            <FormField id="password_confirmation" label={passwordConfirmation}>
+            <FormField
+              id="password_confirmation"
+              label={passwordConfirmation}
+              error={passwordConfirmationError}
+            >
               <Input
                 id="password_confirmation"
                 name="password_confirmation"
                 type="password"
                 autoComplete="new-password"
-                minLength={8}
                 required
+                aria-invalid={passwordConfirmationInvalid}
+                aria-describedby={passwordConfirmationDescribedBy}
+                onChange={handleFieldChange}
+                onBlur={handleFieldBlur}
               />
             </FormField>
           )}
@@ -76,24 +124,28 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             {submitLabel}
           </Button>
         </form>
-        <div className="mt-6 flex flex-col gap-2 border-t pt-4">
-          <Text variant="muted" as="p">
-            {alternativePrompt + " "}
-            <Link
-              className="font-medium text-foreground underline underline-offset-4"
-              href={alternativeHref}
-            >
-              {alternativeLabel}
-            </Link>
-          </Text>
-          <Text variant="muted" as="p">
-            <Link
-              className="font-medium text-foreground underline underline-offset-4"
-              href="/prueba"
-            >
-              {tryWithoutAccount}
-            </Link>
-          </Text>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-4">
+          <div className="min-w-0">
+            <Text variant="muted" as="p">
+              {alternativePrompt + " "}
+              <Link
+                className="font-medium text-foreground underline underline-offset-4"
+                href={alternativeHref}
+              >
+                {alternativeLabel}
+              </Link>
+            </Text>
+          </div>
+          <div className="shrink-0">
+            <Text variant="muted" as="p">
+              <Link
+                className="font-medium text-foreground underline underline-offset-4"
+                href="/prueba"
+              >
+                {tryWithoutAccount}
+              </Link>
+            </Text>
+          </div>
         </div>
       </div>
     </main>
